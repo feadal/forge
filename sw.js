@@ -1,4 +1,4 @@
-const CACHE='forge-v23';
+const CACHE='forge-v24';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon-180.png','./favicon.svg','./favicon-64.png'];
 const NETWORK_WAIT=3000;
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
@@ -29,4 +29,21 @@ self.addEventListener('fetch',function(e){
   var isNav=req.mode==='navigate'||(req.headers.get('accept')||'').indexOf('text/html')>=0;
   if(isNav){ e.respondWith(page(req)); return; }
   e.respondWith(caches.match(req).then(function(cached){return cached||fetch(req).then(function(resp){if(resp && resp.ok){var copy=resp.clone();caches.open(CACHE).then(function(c){c.put(req,copy);});}return resp;}).catch(function(){});}));
+});
+
+// Every push is a visible notification. No exercise or profile is sent in the payload.
+self.addEventListener('push',function(e){
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(clients){
+    var visible=clients.some(function(c){return c.url.indexOf(self.registration.scope)===0&&c.visibilityState==='visible';});
+    // In the foreground the existing FORGE chime plays; do not make a second sound.
+    return self.registration.showNotification('FORGE · Отдых завершён',{body:'Пора делать следующий подход.',tag:'forge-rest',icon:'./icon-192.png',silent:visible,data:{url:self.registration.scope}});
+  }));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({type:'window',includeUncontrolled:true}).then(function(clients){
+    var app=clients.find(function(c){return c.url.indexOf(self.registration.scope)===0;});
+    if(app&&app.focus)return app.focus();
+    return self.clients.openWindow(self.registration.scope);
+  }));
 });

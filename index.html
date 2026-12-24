@@ -624,6 +624,16 @@ button.row:active{background:var(--band)}
 .paper-answer{padding:12px 13px 14px;display:grid;gap:9px;max-width:100%;min-width:0}.paper-answer-label{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:12px;font-weight:700;letter-spacing:.04em}.paper-answer-label .paper-feature-icon{width:28px;height:28px;border-radius:8px}.paper-answer-label .ic{width:18px;height:18px}.paper-answer .msg-m{font-size:15px;line-height:23px}.paper-answer .msg-wait{font-size:25px}
 .paper-ask-error{background:var(--pocket);border:1px solid var(--danger);padding:9px;border-radius:10px}.view-ask .ask-bar{margin:8px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);padding:8px;background:var(--pocket);border-radius:15px;box-shadow:0 5px 25px rgba(var(--shade),.09)}.view-ask .ask-row .icon-btn{background:var(--band);border-radius:11px}.view-ask .send{background:var(--accent);color:var(--on-accent);border-radius:11px}.view-ask .send:disabled{background:var(--band);color:var(--ink-3)}.paper-ask-privacy{text-align:center;color:var(--ink-3);font-size:10px;line-height:15px;padding:1px 5px 2px}
 @media(max-width:359px){.paper-energy-text strong{font-size:43px}.paper-energy-ring{width:88px;height:88px}.paper-energy-ring>span{width:70px;height:70px}.paper-food-target{padding:12px}.paper-macro{padding:8px 5px}.paper-macro-label{font-size:10px}.paper-macro b{font-size:20px}.paper-stat{padding:10px 6px}.paper-stat-label{font-size:10px}.paper-meal-toggle{gap:6px}.paper-meal-index{width:29px}.paper-meal-title small{font-size:10px}.paper-data-row{gap:6px}}
+
+/* Opt-in native notification settings, matching Paper */
+.paper-rest-notify{padding:14px;background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px;display:grid;gap:8px}
+.paper-rest-notify-head{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.paper-rest-badge{border-radius:7px;padding:2px 8px;font-size:12px;background:var(--band);color:var(--ink-2)}
+.paper-rest-badge.is-on{color:var(--accent);background:var(--accent-tint)}
+.paper-rest-notify p{font-size:13px;line-height:18px;color:var(--ink-2)}
+.paper-rest-notify-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.paper-rest-notify-actions .btn{min-height:44px;font-size:14px}
+.platform .rest-push-status{font-size:11px;line-height:15px;color:var(--ink-2);text-align:center;padding:0 12px 5px}
 </style>
 </head>
 <body>
@@ -1610,7 +1620,7 @@ function fresh(){
     profile:null, program:null, nutrition:null, nutI:0,
     log:{}, past:[], cycle:1, sessions:[], week:1, day:0, focus:null, session:null, rest:null, summary:null, undo:null,
     restCfg:{comp:150, iso:90, warm:60}, restEx:{}, tab:"train", theme:"auto", ask:"on", askOk:false,
-    uid:null, seen:null, rerunFrom:null};
+    uid:null, seen:null, rerunFrom:null, restPushEnabled:false, restPushToken:null, restPushRev:0, restPushServerEnd:null, restPushCancelPending:false};
 }
 var mem=null, storageOk=true;
 function load(){
@@ -1621,9 +1631,10 @@ function load(){
   // Damaged data is not a storage problem: keep a copy aside and start clean, saving as usual.
   catch(e){ try{ localStorage.setItem(KEY+"_broken", r); }catch(e2){} return null; }
 }
-function save(){
+function save(skipPush){
   try{ localStorage.setItem(KEY, JSON.stringify(S)); }
   catch(e){ mem=S; if(storageOk){ storageOk=false; storageWarning(); } }
+  if(!skipPush && typeof pushSynced==="boolean")syncRestPush(false);
 }
 // Theme: "auto" follows the phone; "light" or "dark" pins it. The page head applies it before first paint.
 var THEME_BAR={light:"#F7F8FA", dark:"#0E1116"};
@@ -1911,6 +1922,114 @@ function keepAwake(){
 }
 function dropAwake(){ try{ if(wakeLock && wakeLock.release) wakeLock.release(); }catch(e){} wakeLock=null; }
 
+/* ---------- optional Web Push rest alert (server stores only a temporary endpoint + deadline) ---------- */
+var REST_PUSH_URL=window.FORGE_REST_PUSH_URL||"https://forge-rest.feadal.workers.dev";
+var pushWantedEnd=S.restPushServerEnd||null, pushSynced=!(S.restPushServerEnd||S.restPushCancelPending), pushInflight=false, pushGen=0, pushRetryAt=0, pushTestEnd=null, pushStatus="", pushEnabling=false;
+function pushSupported(){return !!(window.isSecureContext && "Notification" in window && "PushManager" in window && navigator.serviceWorker);}
+function pushAvailable(){return pushSupported() && Notification.permission==="granted";}
+function pushBytes(b64){return Uint8Array.from(atob(b64.replace(/-/g,"+").replace(/_/g,"/").padEnd(Math.ceil(b64.length/4)*4,"=")),function(c){return c.charCodeAt(0);});}
+function pushToken(){var a=crypto.getRandomValues(new Uint8Array(32));return btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function pushReg(){
+  return Promise.race([navigator.serviceWorker.ready,new Promise(function(_,reject){setTimeout(function(){reject(Error("sw"));},8000);})]);
+}
+function pushRequest(path,body){
+  return fetch(REST_PUSH_URL+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{}),keepalive:true,signal:window.AbortSignal && AbortSignal.timeout ? AbortSignal.timeout(8000):undefined})
+    .then(function(r){if(!r.ok)throw Error("server");return r.json();});
+}
+function pushStatusText(){
+  if(!pushSupported())return "Для фонового сигнала на iPhone открой FORGE с экрана «Домой» (iOS 16.4+).";
+  if(Notification.permission==="denied")return "Разреши уведомления FORGE в системных настройках.";
+  return pushStatus||(S.restPushEnabled?"Разрешены. Нужен интернет; звук зависит от настроек телефона.":"Оповещение при свёрнутом приложении или заблокированном экране.");
+}
+function setPushStatus(t){
+  pushStatus=t;
+  document.querySelectorAll(".rest-push-status").forEach(function(e){e.textContent=pushStatusText();});
+}
+function pushRevision(){
+  S.restPushRev=Math.max(Date.now(),(S.restPushRev||0)+1);save(true);return S.restPushRev;
+}
+function postRestTimer(end,token,rev){
+  if(end==null)return pushRequest("/timer",{token:token,rev:rev,delay:null});
+  return pushReg().then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){
+    if(!sub)throw Error("subscription");
+    var delay=end-Date.now();if(delay<0)throw Error("expired");
+    return pushRequest("/timer",{token:token,rev:rev,delay:delay,endpoint:sub.endpoint});
+  });
+}
+function syncRestPush(force){
+  if(!S.restPushEnabled || !S.restPushToken)return;
+  if(!pushAvailable()){setPushStatus("Фоновый сигнал не активен: нет разрешения.");return;}
+  if(S.rest)pushTestEnd=null;
+  var end=S.rest&&S.rest.end>Date.now()?S.rest.end:(pushTestEnd&&pushTestEnd>Date.now()?pushTestEnd:null);
+  // Natural expiry is not a cancellation: the server must still be allowed to deliver its signal.
+  if(end===null&&pushWantedEnd!==null&&pushWantedEnd<=Date.now()){
+    pushWantedEnd=null;pushSynced=true;pushInflight=false;pushGen++;S.restPushServerEnd=null;S.restPushCancelPending=false;save(true);return;
+  }
+  if(end!==pushWantedEnd){pushWantedEnd=end;pushSynced=false;pushInflight=false;pushRetryAt=0;pushGen++;}
+  if(pushSynced||pushInflight||(!force&&Date.now()<pushRetryAt))return;
+  if(navigator.onLine===false){setPushStatus("Нет сети: фоновый сигнал не подтверждён.");return;}
+  S.restPushServerEnd=end;S.restPushCancelPending=end===null;
+  var gen=++pushGen, token=S.restPushToken, rev=pushRevision();
+  pushInflight=true;
+  setPushStatus(end?"Запланирую фоновый сигнал…":"Отменяю фоновый сигнал…");
+  postRestTimer(end,token,rev).then(function(){
+    if(gen!==pushGen)return;pushInflight=false;pushSynced=true;S.restPushCancelPending=false;save(true);
+    setPushStatus(end===null?"Фоновый сигнал отменён.":pushTestEnd?"Проверка через 10 секунд. Можешь свернуть FORGE.":"Фоновый сигнал запланирован.");
+  },function(){
+    if(gen!==pushGen)return;pushInflight=false;pushSynced=false;pushRetryAt=Date.now()+5000;
+    setPushStatus("Не удалось связаться с сервером. Обычный таймер работает.");
+  });
+}
+function enableRestPush(){
+  if(!pushSupported()||pushEnabling)return;
+  pushEnabling=true;setPushStatus("Запрашиваю разрешение…");
+  // Must be called directly from the settings button, before any asynchronous work on iOS.
+  var permissionRequest;try{permissionRequest=Notification.requestPermission();}catch(e){pushEnabling=false;setPushStatus("Не удалось запросить разрешение.");return;}
+  Promise.resolve(permissionRequest).then(function(permission){
+    if(permission!=="granted")throw Error("permission");
+    return Promise.all([pushReg(),pushRequest("/key",{})]);
+  }).then(function(v){
+    var reg=v[0], key=pushBytes(v[1].publicKey);
+    return reg.pushManager.getSubscription().then(function(sub){
+      if(sub){
+        var old=sub.options&&sub.options.applicationServerKey;
+        if(!old||String(new Uint8Array(old))===String(key))return sub;
+        return sub.unsubscribe().then(function(){return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});});
+      }
+      return reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    });
+  }).then(function(){
+    S.restPushToken=S.restPushToken||pushToken();S.restPushEnabled=true;pushEnabling=false;pushStatus="";save(true);
+    pushWantedEnd=null;pushSynced=true;pushInflight=false;pushGen++;syncRestPush(true);render();
+  },function(){
+    pushEnabling=false;setPushStatus(Notification.permission==="denied"?"Уведомления запрещены. Проверь системные настройки.":"Не удалось включить фоновые уведомления. Проверь интернет и разрешение.");
+  });
+}
+function disableRestPush(redraw){
+  pushGen++;pushInflight=false;pushSynced=true;pushWantedEnd=null;pushTestEnd=null;
+  var token=S.restPushToken, rev=token?pushRevision():0;
+  S.restPushEnabled=false;S.restPushServerEnd=null;S.restPushCancelPending=false;pushStatus="";save(true);
+  if(token)postRestTimer(null,token,rev).catch(function(){});
+  if(pushSupported())pushReg().then(function(reg){return reg.pushManager.getSubscription();}).then(function(sub){if(sub)return sub.unsubscribe();}).catch(function(){});
+  if(redraw!==false)render();
+}
+function testRestPush(){
+  if(!S.restPushEnabled||!pushAvailable()||S.rest)return;
+  pushTestEnd=Date.now()+10000;syncRestPush(true);
+}
+function restPushSettings(){
+  var supported=pushSupported(), enabled=S.restPushEnabled&&pushAvailable();
+  return h("div",{class:"paper-rest-notify"},
+    h("div",{class:"paper-rest-notify-head"},h("b",null,"Фоновый сигнал"),h("span",{class:"paper-rest-badge"+(enabled?" is-on":"")},enabled?"Вкл":"Выкл")),
+    h("p",{class:"rest-push-status","aria-live":"polite"},pushStatusText()),
+    h("div",{class:"paper-rest-notify-actions"},
+      (supported||S.restPushEnabled)?btn("btn btn-quiet",S.restPushEnabled?"Выключить":"Включить уведомления",S.restPushEnabled?function(){disableRestPush(true);}:enableRestPush):null,
+      enabled?btn("btn btn-quiet","Проверить · 10 с",testRestPush,{disabled:!!S.rest}):null),
+    h("p",{class:"fine"},"Нужен интернет. При завершении отдыха телефон покажет уведомление и воспроизведёт системный звук, если это разрешено. Без сети работает обычный таймер. На сервер передаются только адрес подписки, случайный идентификатор таймера и время сигнала."));
+}
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")syncRestPush(true);});
+window.addEventListener("online",function(){syncRestPush(true);});
+
 /* ---------- program model ---------- */
 
 var PHASES=[
@@ -2077,12 +2196,14 @@ var ticker=null;
 function tick(){
   if(!ticker) ticker=setInterval(tick, 1000);
   if(S.rest && restLeft()<=0){
-    S.rest=null; save(); chime(); buzz([18,60,18]); announce("Отдых окончен"); reveal="smooth"; render(); return;
+    var armed=S.restPushEnabled&&pushSynced&&pushWantedEnd===S.rest.end;
+    S.rest=null; save(); if(!(armed&&document.visibilityState==="hidden"))chime(); buzz([18,60,18]); announce("Отдых окончен"); reveal="smooth"; render(); return;
   }
   var t=$("dock-rest"); if(t && S.rest) t.textContent=mmss(restLeft());
   var k=document.querySelector("#dock .b-knurl-fill");
   if(k && S.rest) k.setAttribute("width", (parseFloat(k.getAttribute("data-span"))*restLeft()/S.rest.total).toFixed(2));
   var c=$("dock-clock"); if(c && S.session) c.textContent=clock(Date.now()-S.session.start);
+  if(S.rest)syncRestPush(false);
   if(!S.rest && !S.session){ clearInterval(ticker); ticker=null; }
 }
 document.addEventListener("visibilitychange", function(){
@@ -2496,7 +2617,8 @@ function platform(){
     h("div",{class:"pl-bar", html:barSVG(load, {w:322, h:66, rest:left/S.rest.total, label:"Остаток отдыха"})}),
     h("div",{class:"pl-bottom"},
       h("span",{class:"nx"}, nx ? [nx.title, nx.r!=null ? [" · ", h("b",null, setXR(nx.w, nx.r, nx.x))] : null] : "Последний подход позади"),
-      btn("skip", "Пропустить", stopRest, {"data-fk":"rest-skip"})));
+      btn("skip", "Пропустить", stopRest, {"data-fk":"rest-skip"})),
+    S.restPushEnabled?h("p",{class:"rest-push-status","aria-live":"polite"},pushStatusText()):null);
 }
 function setDockSpace(){
   var d=$("dock");
@@ -3038,16 +3160,18 @@ function renderSettings(root){
   root.appendChild(h("section",{class:"group"},
     h("h2",{class:"section-title"},"Отдых"),
     restRows,
+    restPushSettings(),
     nEx ? btn("link", "Сбросить отдых у "+nEx+" "+plural(nEx,"упражнения","упражнений","упражнений"), function(){ S.restEx={}; save(); render(); }) : null));
   root.appendChild(h("section",{class:"group group-actions"},
     btn("btn btn-quiet", "Пройти анкету заново", rerunWizard),
     btn("btn btn-quiet is-danger", "Удалить все данные", function(){
       confirmSheet({title:"Удалить все данные?", text:"Программа, питание и история тренировок сотрутся с этого телефона.", ok:"Удалить", danger:true, onOk:function(){
+        if(S.restPushEnabled)disableRestPush(false);
         try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+"_broken"); }catch(e){}
         setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
       }});
     })));
-  root.appendChild(h("p",{class:"fine about"}, "Данные хранятся только на этом телефоне."+(PING_URL ? " Чтобы считать пользователей, раз в день уходит анонимный номер установки." : "")));
+  root.appendChild(h("p",{class:"fine about"}, "Программа, питание и история хранятся только на этом телефоне."+(PING_URL ? " Чтобы считать пользователей, раз в день уходит анонимный номер установки." : "")));
 }
 
 /* ---------- install count: once a day a random install number goes to the proxy, nothing else ---------- */
@@ -3582,6 +3706,7 @@ document.body.appendChild(liveEl);
 window.FORGE_UI={render:render, state:function(){ return S; }};
 render();
 if(S.rest || S.session) tick();
+syncRestPush(true);
 })();
 </script>
 <script>

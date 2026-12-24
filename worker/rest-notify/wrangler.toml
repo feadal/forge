@@ -1,0 +1,29 @@
+name = "forge-rest"
+main = "src/index.js"
+compatibility_date = "2026-09-01"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://feadal.github.io"
+
+[[durable_objects.bindings]]
+name = "TIMERS"
+class_name = "RestTimer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RestTimer"]
+
+[[ratelimits]]
+name = "PER_IP"
+namespace_id = "2001"
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[[ratelimits]]
+name = "GLOBAL"
+namespace_id = "2002"
+  [ratelimits.simple]
+  limit = 300
+  period = 60

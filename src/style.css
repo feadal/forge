@@ -604,3 +604,13 @@ button.row:active{background:var(--band)}
 .paper-answer{padding:12px 13px 14px;display:grid;gap:9px;max-width:100%;min-width:0}.paper-answer-label{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:12px;font-weight:700;letter-spacing:.04em}.paper-answer-label .paper-feature-icon{width:28px;height:28px;border-radius:8px}.paper-answer-label .ic{width:18px;height:18px}.paper-answer .msg-m{font-size:15px;line-height:23px}.paper-answer .msg-wait{font-size:25px}
 .paper-ask-error{background:var(--pocket);border:1px solid var(--danger);padding:9px;border-radius:10px}.view-ask .ask-bar{margin:8px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);padding:8px;background:var(--pocket);border-radius:15px;box-shadow:0 5px 25px rgba(var(--shade),.09)}.view-ask .ask-row .icon-btn{background:var(--band);border-radius:11px}.view-ask .send{background:var(--accent);color:var(--on-accent);border-radius:11px}.view-ask .send:disabled{background:var(--band);color:var(--ink-3)}.paper-ask-privacy{text-align:center;color:var(--ink-3);font-size:10px;line-height:15px;padding:1px 5px 2px}
 @media(max-width:359px){.paper-energy-text strong{font-size:43px}.paper-energy-ring{width:88px;height:88px}.paper-energy-ring>span{width:70px;height:70px}.paper-food-target{padding:12px}.paper-macro{padding:8px 5px}.paper-macro-label{font-size:10px}.paper-macro b{font-size:20px}.paper-stat{padding:10px 6px}.paper-stat-label{font-size:10px}.paper-meal-toggle{gap:6px}.paper-meal-index{width:29px}.paper-meal-title small{font-size:10px}.paper-data-row{gap:6px}}
+
+/* Opt-in native notification settings, matching Paper */
+.paper-rest-notify{padding:14px;background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px;display:grid;gap:8px}
+.paper-rest-notify-head{display:flex;align-items:center;justify-content:space-between;font-size:16px}
+.paper-rest-badge{border-radius:7px;padding:2px 8px;font-size:12px;background:var(--band);color:var(--ink-2)}
+.paper-rest-badge.is-on{color:var(--accent);background:var(--accent-tint)}
+.paper-rest-notify p{font-size:13px;line-height:18px;color:var(--ink-2)}
+.paper-rest-notify-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
+.paper-rest-notify-actions .btn{min-height:44px;font-size:14px}
+.platform .rest-push-status{font-size:11px;line-height:15px;color:var(--ink-2);text-align:center;padding:0 12px 5px}

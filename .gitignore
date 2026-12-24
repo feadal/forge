@@ -3,3 +3,7 @@ node_modules/
 worker/.wrangler/
 worker/.dev.vars
 .env
+
+worker/rest-notify/.wrangler/
+worker/rest-notify/.dev.vars
+worker/rest-notify/.dev.vars.*
