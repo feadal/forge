@@ -85,9 +85,13 @@ export class RestTimer {
       // A newer timer or a skip may have arrived while signing.
       const current=await this.storage.get("timer");
       if(!current||current.rev!==t.rev)return;
+      // Older Workers compatibility dates reject redirect: "error" before fetching.
+      // Manual mode never follows redirects (including off-allowlist targets).
       let res;
-      try{res=await fetch(t.endpoint,{method:"POST",headers:{Authorization:auth,TTL:"30",Urgency:"high",Topic:"forge-rest"},redirect:"error",signal:AbortSignal.timeout(8000)});}
-      catch{const latest=await this.storage.get("timer");if(latest?.rev===t.rev)throw Error("push transport");return;}
+      try{res=await fetch(t.endpoint,{method:"POST",headers:{Authorization:auth,TTL:"30",Urgency:"high",Topic:"forge-rest"},redirect:"manual",signal:AbortSignal.timeout(8000)});}
+      catch(e){console.warn("rest push transport failure",e instanceof TypeError?"TypeError":e?.name==="TimeoutError"?"TimeoutError":"Other");const latest=await this.storage.get("timer");if(latest?.rev===t.rev)throw Error("push transport");return;}
+      // Only status, never endpoint, token, or any device information.
+      console.log("rest push HTTP status",res.status);
       if(res.status>=500||res.status===429){const latest=await this.storage.get("timer");if(latest?.rev===t.rev)throw Error("push retry");return;}
       // Permanent failures (including expired subscription) are not retried.
     }
