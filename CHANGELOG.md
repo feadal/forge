@@ -1,0 +1,69 @@
+# История изменений FORGE / Changelog
+
+[Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
+
+## 24 декабря 2026 · Paper + фоновые уведомления
+
+### Новый дизайн
+
+- **Тренировки:** общий прогресс рабочих подходов, отдельная карточка активного упражнения, выпадающий список и полный список упражнений с отметками выполнения. Крупные поля веса и повторов, кнопки +/− с шагом 2,5 кг и 1 повтор, привычная цифровая клавиатура и кнопка записи подхода.
+- **Визуализация:** компактная гантель с пропорциональными весу головками, навесной турник с широким хватом вместо условного рисунка подтягиваний, сохранены графика штанги, стек тренажёра и визуальный таймер отдыха.
+- **Питание:** дневная норма, кольцевая диаграмма долей энергии, карточки БЖУ, раскрывающиеся приёмы пищи с калориями и граммовками, обновление меню и быстрый переход к оценке еды по фото.
+- **Прогресс:** суммарное число тренировок, рабочих подходов и тоннаж, карточка лучшего результата с прибавкой и графиком по неделям, список упражнений и история с датами, длительностью и объёмом.
+- **«Спросить»:** стартовая карточка, подсказки для быстрых вопросов, обновлённые сообщения, состояние ожидания, ошибки и поле ввода с фотографией.
+- Интерфейс обновлён с сохранением светлой, тёмной и автоматической темы. Данные не переносятся в новый ключ: `forge_v2`, адрес PWA и манифест сохранены.
+
+### Отдых и уведомления
+
+- Добавлена опциональная настройка фонового сигнала: **Настройки → Отдых → Включить уведомления**; тест на 10 секунд.
+- Новый отдельный Cloudflare Worker `forge-rest`: `/key` выдаёт публичный ключ VAPID, `/timer` создаёт, продлевает или отменяет таймер. SQLite Durable Object запускает отправку Web Push по alarm. Случайный токен, ревизии, лимиты и список разрешённых push-служб защищают от устаревших запросов и произвольных адресов.
+- При пропуске отдыха или его изменении серверный таймер отменяется или переносится. Без сети локальный таймер остаётся рабочим.
+- Service worker показывает фиксированное уведомление, открывает приложение при нажатии и не воспроизводит второй звук поверх встроенного сигнала, если приложение видно.
+- Исправлена несовместимость `redirect: "error"` с датой совместимости Workers: применяется `manual`, редиректы не выполняются. Добавлена безопасная диагностика HTTP-статуса push без адресов и токенов. VAPID-ключ сохранён, повторная подписка не нужна.
+- Проверены подпись VAPID, расписание, продление, отмена, ревизии, отсутствие перехода по редиректам и обработчик service worker. На проде служба доставки вернула HTTP 201; получение уведомления на iPhone подтверждено.
+- Cache обновлён до `forge-v24`. Программа, рацион, журнал, настройки и установленный ярлык сохраняются при обычном обновлении.
+
+Коммиты: [`5dd1f13`](https://github.com/feadal/forge/commit/5dd1f1306e7ca468c688ffc0c4c02be260b67e8d), [`381a734`](https://github.com/feadal/forge/commit/381a7345e28452a0a7b50b71b2c2afc8f42f50d1), [`bf6a6b4`](https://github.com/feadal/forge/commit/bf6a6b4), [`6e5cbe2`](https://github.com/feadal/forge/commit/6e5cbe2).
+
+## Октябрь 2026 · помощник и надёжность
+
+- «Спросить»: вопросы о технике и рационе, фото еды, новый чат, обработка ошибок и повторное согласие при изменении поставщиков.
+- Переключение между Gemini и Cloudflare Workers AI при недоступности моделей и исчерпании квот; лимиты запросов и защита статистики.
+- Анонимный ежедневный пинг установок, дата готовой программы, закрытая страница `/stats`, учёт успешных запросов к помощнику. Cookie для уменьшения двойного подсчёта при установке PWA.
+- Исправления генератора: ограничения инвентаря и здоровья, лимиты тренировки, объём основных мышц. Уточнения журнала, подсчёта массы тела в прогрессе, обработки повреждённых данных, фокуса и доступности.
+- Новая визуализация нагрузки штанги, гантелей и стеков; автоматическая, светлая и тёмная темы.
+
+## Июль–август 2026 · тренировочный цикл
+
+- Быстрая запись подходов с подстановкой предыдущих результатов, разные типы подходов, разминка, длительность сессии, итог и личные рекорды.
+- Настраиваемое время отдыха, цифровая клавиатура, графики e1RM, подбор стартового веса.
+- Улучшение рационов и порций, более разнообразные источники жиров; логотип с наковальней.
+
+Полная история: [GitHub commits](https://github.com/feadal/forge/commits/main/).
+
+---
+
+## English
+
+### December 24, 2026 · Paper + background notifications
+
+- **Workout:** set progress, active exercise card, selector and full exercise list, large +/− controls (2.5 kg / one rep), keypad and quick logging. Proportional dumbbell artwork and wide-grip wall-mounted pull-up bar.
+- **Nutrition:** calorie target with macro energy ring, macro cards, expandable meal cards with portions, menu refresh and photo estimation shortcut.
+- **Progress:** total sessions, working sets and volume; personal record card with gain and graph, exercise breakdown and recent session history.
+- **Ask:** updated welcome, suggested questions, chat, waiting/error states and photo composer. Paper layout spans all four areas with light, dark and automatic themes.
+- **Background rest:** opt-in Web Push with a ten-second test, dedicated `forge-rest` Worker, VAPID, Durable Object alarms, revision ordering and scheduling/extension/cancellation. Offline local timer remains available; system notification sound depends on device settings.
+- Fixed Workers redirect compatibility using manual, non-following redirects; safe HTTP-status diagnostics; retained VAPID key. Production push accepted (HTTP 201) and delivery confirmed on iPhone. Automated tests cover the timer, signing, endpoint restrictions, redirects and notification handling.
+- Service worker cache `forge-v24`, same PWA identity and `forge_v2` storage. Existing installations and history remain intact during normal updates.
+
+### October 2026 · assistant and reliability
+
+- Ask with photo support, consent, new chat, model fallback and error handling; Gemini and Workers AI.
+- Anonymous install statistics, authenticated `/stats`, program-ready date, daily successful Ask totals and duplicate-install mitigation via cookie.
+- Workout generation and logging fixes, injury/equipment/session constraints, body-weight progress, storage handling, accessibility and cache/network reliability. Equipment artwork and theme selector.
+
+### July–August 2026 · training cycle
+
+- Fast logging, prefilled sets, warm-ups, session timer, post-workout summary and records; configurable rest, keypad, e1RM charts and starting-weight finder.
+- Improved nutrition portions and food variety; anvil logo.
+
+[Complete commit history](https://github.com/feadal/forge/commits/main/).

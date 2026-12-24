@@ -4,51 +4,83 @@
 
 # FORGE
 
-**A workout program and meal plan made for you, then a log for the gym.**
+**Personal workout program, meal plan and gym log in one offline-first PWA.**
 
-English · [Русский](README.ru.md)
+English · [Русский](README.ru.md) · [Changelog](CHANGELOG.md#english)
 
-[Open the app](https://feadal.github.io/forge/) (the interface is in Russian)
+[Open FORGE](https://feadal.github.io/forge/) · Russian interface · Install on iPhone or Android
 
-<img src="screenshots/train.png" width="200" alt="Workout: the current set with the loaded bar"> <img src="screenshots/rest.png" width="200" alt="Rest: time runs down the knurling of the bar"> <img src="screenshots/progress.png" width="200" alt="Progress: estimated one-rep max"> <img src="screenshots/ask-exercise.png" width="200" alt="Ask: how to squat, answered for the open exercise">
+<img src="screenshots/train.png" width="190" alt="Paper workout screen"> <img src="screenshots/nutrition.png" width="190" alt="Daily nutrition and macros"> <img src="screenshots/progress.png" width="190" alt="Progress and personal records"> <img src="screenshots/ask.png" width="190" alt="Ask assistant">
+
+[Rest timer](screenshots/rest.png) · [Notification settings](screenshots/notifications.png)
+
+Screenshots use a fictional example profile.
 
 </div>
 
-## What it does
+## What's new · Paper, December 2026
 
-A questionnaire of 9 short screens builds an 8-week program. The app picks a split for you (full body, upper/lower, push/pull/legs or a body-part split) or uses the one you choose. Volume, phases and exercises follow your experience, goal, training days, equipment and injuries.
+- A consistent Paper design across **Workout, Nutrition, Progress and Ask**, with light/dark themes, clear cards and larger controls.
+- Switch exercises from a selector or the full list, see today's set progress, adjust weights and reps with +/− or the numeric keypad. Dumbbells grow visually with weight; pull-ups use a wide-grip wall-mounted bar.
+- Nutrition now shows the daily calorie target, macro energy distribution, meal cards and a quick link to estimate a dish from a photo.
+- Progress shows total sessions, working sets and volume, personal records, a strength chart and recent workout history.
+- Ask has suggested questions, an updated chat layout and a photo composer.
+- **Opt-in background rest notifications** work with the app minimized or the phone screen locked: a separate Web Push service schedules the alert. Tested on iPhone. The existing installation and training history are preserved.
 
-In the gym a set takes one tap: weight and reps are already filled in from your previous set or from last week. To change them there is a custom keypad with 2.5 kg steps. The app also tells warm-up, drop and to-failure sets apart.
+See the [full release notes](CHANGELOG.md#english).
 
-The current set is drawn. At 72.5 kg you see what to load: 20, 5 and 1.25 per side. Dumbbells, cable stacks and weighted pull-ups get their own drawings.
+## Features
 
-During rest the knurling on the drawn bar runs down with the time. The timer counts from a timestamp, so a locked screen does not reset it. The screen stays awake during a workout, and a chime marks the end of rest.
+| Area | What FORGE does |
+| --- | --- |
+| Personal program | A nine-screen questionnaire generates an eight-week cycle with a suitable split, training volume, exercises and progression. It accounts for experience, goal, time, equipment and reported limitations. |
+| Workout log | Prefills weights and reps from previous sets or weeks; tracks warm-ups, working sets, drop sets and sets to failure; suggests starting weights and draws the equipment/load. |
+| Rest & recovery | Configurable timers for compound, isolation, warm-up and individual exercises; +30 seconds, skip, wake-lock when supported, in-app chime and optional background notification. |
+| Progress | Workout duration, volume and personal records; estimated one-rep max (including body weight for pull-ups and dips), eight-week charts and session history. |
+| Nutrition | Calorie and macro targets, daily menu with portions, 16 dietary restrictions, different menus and nutrition settings. |
+| Ask | Online questions about technique, workouts, nutrition and recovery; approximate meal/photo calorie and macro estimates. |
 
-After a workout the app shows your records. The Progress tab shows the estimated one-rep max of the exercises in your program; for pull-ups and dips it includes your body weight.
+Exercises are filtered for reported physical limitations. Warning symptoms in the questionnaire prompt the user to consult a doctor first.
 
-Nutrition covers calories, protein, fat, carbs and a daily menu. The menu respects 16 restrictions, from allergies and intolerances to vegetarian diets.
+## Install and update
 
-If you have an injury, risky exercises stay out of the program. If you report warning symptoms in the questionnaire, the app sends you to a doctor first.
+Open [feadal.github.io/forge](https://feadal.github.io/forge/).
 
-The Ask screen answers questions about technique, the program and food. Send it a photo of a meal and it estimates the portion, calories and macros. The estimate is rough, and the app says so.
+- **iPhone:** Safari → Share → Add to Home Screen.
+- **Android:** Chrome → menu → Install app / Add to Home screen.
+- First launch requires internet. Once cached, the program, workout log, local timer, nutrition and progress work offline. Ask and Web Push require a connection; anonymous install pings are also online-only.
+- Updates are delivered by the service worker when online. Keep the existing installation; do not delete the app or clear its site data to update it. Reopen if the old interface is still displayed.
 
-## Install
+### Background rest notifications
 
-Open [feadal.github.io/forge](https://feadal.github.io/forge/) and add it to your home screen.
+1. Open installed FORGE, then **Settings → Rest → Enable notifications** and accept the system permission.
+2. Tap **Test · 10 s**. Wait until FORGE confirms that the alert is scheduled, then lock the phone or minimize the app.
+3. A system notification tells you to start the next set. Its sound follows the phone's notification, volume and Focus settings.
 
-- iPhone: in Safari tap Share, then Add to Home Screen.
-- Android: in Chrome open the menu and tap Install app.
+On iPhone this requires a Home Screen web app on iOS 16.4 or newer; other browsers need Push API support. The phone must be powered on and reachable online for timely delivery. With no network, the ordinary local timer still works, but background alerts are not guaranteed. You can turn notifications off in the same settings. The in-app chime remains available.
 
-The first launch needs an internet connection. After that the app works offline, except for the Ask screen.
+## Privacy and data
 
-## Privacy
+No accounts are required. The profile, program, nutrition and training history are stored locally under `forge_v2` in `localStorage`; clearing site data removes them. There is no cross-device synchronization.
 
-The app has no accounts. Your profile, program and workout history stay on your phone, in `localStorage`.
+Three features use the network:
 
-Two things leave the phone, both through a small proxy (`worker/`):
+- **Ask (`POST /`):** after consent, the question, optional JPEG, up to six recent chat messages, goal and current exercise context are sent to the configured proxy. It tries Google Gemini and Cloudflare Workers AI models in the order configured, using fallbacks if a provider is busy or quota is exhausted. The full training history and profile are not sent. Chat is held in memory; the assistant can be disabled in Settings.
+- **Install statistics (`POST /ping`):** a random installation ID and whether a program exists are sent once per Moscow calendar day and again on the day a program is created. D1 stores the ID, first/last active day, active days, program-ready flag/date, plus daily aggregate successful Ask counts. The ID is also kept in a site cookie to help avoid duplicate counting when installing from Safari; it accompanies requests for site files. This is installation activity, not named user accounts. `/stats` is password-protected.
+- **Rest notifications (`POST /key`, `POST /timer`):** only after opt-in. The separate Worker receives a random timer token, revision, remaining time and the browser's push endpoint. It stores the endpoint temporarily for scheduling; cancellation or completed delivery clears it, retaining only an ordering marker for about an hour. Pushes contain no workout/profile content; the service worker supplies the fixed message. Provider acceptance does not guarantee delivery at an exact second.
 
-- On the Ask screen, your question and the photo if you attach one go to Google Gemini, or to Cloudflare Workers AI when Gemini does not answer. Also sent: your goal, the exercise you asked about, and the last few messages of the current chat, so follow-up questions make sense. The app asks before the first question, and you can turn the assistant off in Settings.
-- Once a day, when online, the app sends a random install number and whether a program has been built, so the owner can count how many people use it. On the day you build a program it sends once more. The proxy keeps the number, the days the app was opened, and that one flag. Nothing else goes with it: no weight, workouts, questions or device details. The number is made on the phone and is replaced when you delete all data. The phone also keeps it in a cookie: when you add the app to the Home Screen, iPhone copies cookies but no other data, so Safari and the Home Screen app count as one install. Like any cookie of the site, it goes to GitHub Pages with requests for the app's files.
+## Architecture
+
+```text
+Questionnaire ──→ engine.js (training) ──┐
+             └─→ nutrition.js (menu) ───┼─→ ui.js → localStorage (forge_v2)
+                                       └─→ workout, nutrition, progress
+                                                │
+                  Ask + anonymous ping ────────┼─→ forge-ask → Gemini / Workers AI + D1
+                  Optional rest timer ──────────┴─→ forge-rest → Durable Object alarm → Web Push → sw.js
+```
+
+The frontend is vanilla HTML/CSS/JavaScript with no runtime framework. `src/build.sh` inlines the CSS and scripts into one `index.html`. The service worker caches the app shell and static assets, attempts network navigation first, and falls back to the cached application offline. It also handles incoming push notifications and opens the app when tapped.
 
 ## Evidence behind the rules
 
@@ -61,25 +93,40 @@ Two things leave the phone, both through a small proxy (`worker/`):
 
 ## Development
 
-```
-index.html                the built app, a single file
-sw.js                     service worker, offline cache
-manifest.webmanifest      PWA manifest
+```text
+index.html                 generated, self-contained application
+sw.js                      offline cache (forge-v24) and push handling
+manifest.webmanifest       PWA installation metadata
 src/
-  engine.js               training: splits, volume, exercise selection, injuries
-  nutrition.js            nutrition: calories, macros, menu, restrictions
-  ui.js                   interface and log
-  style.css               styles
-  index.template.html     page template
-  build.sh                builds index.html
-worker/                   proxy for the Ask screen (Cloudflare Worker)
+  engine.js                program generation and exercise library
+  nutrition.js             calorie, macro and menu generation
+  ui.js                    questionnaire, state, logging, interface, network requests
+  style.css                Paper styles and themes
+  index.template.html      page template
+  build.sh                 assembles index.html
+worker/
+  src/index.js             Ask, /ping, /stats proxy
+  src/stats.js             private statistics pages
+  schema.sql               D1 tables and migration note
+  wrangler.toml            model order, bindings, origins and rate limits
+  rest-notify/             separate Web Push Worker, alarms, configuration and tests
+screenshots/               demo screenshots
+CHANGELOG.md               release history (RU / EN)
 ```
 
-Build with `bash src/build.sh`. It needs only `bash` and `python3`; there is nothing to install.
+Build and preview locally (requires `bash` and `python3`, no frontend dependencies):
 
-### Proxy
+```bash
+bash src/build.sh
+python3 -m http.server 8000
+# Open http://localhost:8000/
+```
 
-The Worker in `worker/` serves the Ask screen, the daily install ping (`/ping`) and the owner's stats page (`/stats`). The Gemini key lives in Cloudflare secrets, never in the repository or the app. To deploy your own proxy:
+Edit files in `src/`, not the generated HTML. When changing app assets, rebuild and bump the cache version in `sw.js`. Commit the generated HTML with its sources. Production frontend: GitHub Pages from `main`. Deploy backend changes independently before publishing a frontend that needs them.
+
+### Backend services
+
+**Ask / statistics** (`worker/`):
 
 ```bash
 cd worker
@@ -88,17 +135,27 @@ npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-Then set `ASK_URL` in `src/ui.js` to the Worker address and rebuild. Allowed origins, the models (tried in order when one is busy) and the rate limits are in `worker/wrangler.toml`. Models whose names start with `@cf/` run on Cloudflare Workers AI through the `AI` binding and need no extra key. With `ASK_URL` empty the Ask screen and the install count are off.
-
-The install count needs a D1 database and a password for the stats page:
+Configure the `ASK_URL` default in `src/ui.js`, allowed origins, model list and rate limits in `worker/wrangler.toml`. Models beginning with `@cf/` use the `AI` binding. The Gemini key and stats password must be Worker secrets, never committed. For a new D1 database:
 
 ```bash
 npx wrangler d1 create forge-stats
+# Put the returned database_id into wrangler.toml.
 npx wrangler d1 execute forge-stats --remote --file schema.sql
 npx wrangler secret put STATS_KEY
+npx wrangler deploy
 ```
 
-Put the database id into `worker/wrangler.toml` and deploy again. The counts are at `/stats` on the Worker address, behind that password.
+Use the migration comment in `worker/schema.sql` for older databases. Set `ASK_URL` to an empty string in the source to disable Ask and install statistics.
+
+**Rest Web Push** (`worker/rest-notify/`): separate Worker `forge-rest`, SQLite Durable Objects, rate limits, VAPID signing. Set `REST_PUSH_URL` in `src/ui.js` and `ALLOWED_ORIGINS` in its configuration if self-hosting. Configure a stable private VAPID JWK as a Worker secret; do not regenerate it on normal deploys because existing subscriptions depend on it. Follow the [deployment and testing guide](worker/rest-notify/README.md).
+
+```bash
+cd worker/rest-notify
+npm test
+node sw.test.mjs
+```
+
+The tests cover VAPID signatures, endpoint restrictions, timer scheduling/extension/cancellation, stale revisions, redirect handling and the service worker notification handler. Real-device delivery is tested from the installed app.
 
 ## Disclaimer
 
