@@ -225,22 +225,26 @@ function setMax(x, r){ return e1rm((r.w||0)+(bodyLift(x) && S.profile ? S.profil
 function loadArt(x, w, o){
   o=o||{};
   var kind=loadKind(x), ghost=w==null, cls=(o.cls||"")+(ghost?" is-ghost":"");
-  if(kind==="bar") return barSVG(ghost || w<BAR_KG ? BAR_KG : w, {w:402, len:470, h:o.h||76, cls:"bleed "+cls, label:ghost ? "Пустой гриф" : null});
+  if(kind==="bar") return barSVG(ghost || w<BAR_KG ? BAR_KG : w, {w:o.compact?470:402, len:o.compact?430:470, h:o.h||76, cls:"bleed "+cls, label:ghost ? "Пустой гриф" : null});
   if(kind==="db") return dumbbellSVG(ghost ? 0 : w, cls);
   if(kind==="stack") return ghost || !(w>0) ? "" : stackSVG(w, cls);
+  if(kind==="bw" && x && x.id==="pullup") return pullupSVG(w, cls);
   if(kind==="bw" && w>0) return beltSVG(w, cls);
   return "";
 }
 function dumbbellSVG(w, cls){
-  var W=402, H=76, cy=H/2, c=W/2, hw=56, out=[];
-  var band=w>=20 ? 1 : w>=10 ? 2 : 3, head=w>0 ? Math.min(64, 34+w*1.1) : 34;
-  out.push('<rect class="b-steel" x="'+(c-hw)+'" y="'+(cy-3)+'" width="'+(2*hw)+'" height="6" rx="3"/>');
-  [-1,1].forEach(function(s){
-    var x1=s<0 ? c-hw-22 : c+hw, x2=s<0 ? c-hw-36 : c+hw+22;
-    out.push('<g class="plate" style="--i:0;--o:1;--s:'+s+'"><rect class="b-plate b-p'+band+'" x="'+x1+'" y="'+(cy-head/2)+'" width="22" height="'+head+'" rx="5"/></g>');
-    out.push('<g class="plate" style="--i:1;--o:0;--s:'+s+'"><rect class="b-plate b-p'+band+'" x="'+x2+'" y="'+(cy-head/2+8)+'" width="14" height="'+(head-16)+'" rx="4"/></g>');
-  });
-  return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гантели по "+esc(kg(w)) : "Гантели")+'">'+out.join("")+'</svg>';
+  var W=402, H=76, cy=H/2, c=W/2, head=Math.min(54,34+Math.sqrt(Math.max(0,w))*3.2), width=Math.min(49,31+Math.sqrt(Math.max(0,w))*2.5);
+  var left=c-23-width, right=c+23, top=cy-head/2, bottom=cy+head/2, cut=Math.min(10,width*.24), out=[];
+  function shape(x){return '<path d="M'+(x+cut)+' '+top+' H'+(x+width-cut)+' L'+(x+width)+' '+(top+cut)+' V'+(bottom-cut)+' L'+(x+width-cut)+' '+bottom+' H'+(x+cut)+' L'+x+' '+(bottom-cut)+' V'+(top+cut)+' Z" class="b-plate b-p1"/>';}
+  out.push('<rect class="b-chrome" x="'+(c-27)+'" y="'+(cy-6)+'" width="54" height="12" rx="4"/>');
+  for(var k=c-19;k<c+19;k+=4) out.push('<path d="M'+k+' '+(cy-4)+'l5 8M'+k+' '+(cy+4)+'l5 -8" class="b-steel" stroke="var(--steel-dark)" opacity=".32" stroke-width=".7"/>');
+  out.push(shape(left),shape(right));
+  [left,right].forEach(function(x){out.push('<path class="b-glint" d="M'+(x+cut)+' '+(top+2)+'H'+(x+width-cut)+'L'+(x+width-2)+' '+(top+cut)+'V'+(bottom-cut)+'L'+(x+width-cut)+' '+(bottom-2)+'H'+(x+width*.62)+'V'+(top+2)+'Z"/>');});
+  out.push('<rect class="b-collar" x="'+(c-23)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>','<rect class="b-collar" x="'+(c+20)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>');
+  return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гантель "+esc(kg(w)) : "Гантель")+'">'+out.join("")+'</svg>';
+}
+function pullupSVG(w, cls){
+  return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 320 74" role="img" aria-label="Навесной турник с широким хватом"><g stroke-linecap="round" stroke-linejoin="round"><rect x="101" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><rect x="195" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><g class="b-collar"><circle cx="106" cy="12" r="1.8"/><circle cx="106" cy="46" r="1.8"/><circle cx="200" cy="12" r="1.8"/><circle cx="200" cy="46" r="1.8"/></g><path d="M108 16L128 38M202 16L222 38" stroke="var(--steel-dark)" stroke-width="5.5" fill="none"/><path d="M108 43L128 38M202 43L222 38" stroke="var(--steel)" stroke-width="4" fill="none"/><path d="M53 51L85 38H248L279 51" stroke="var(--steel-dark)" stroke-width="6.5" fill="none"/><path d="M53 51L80 40M253 40L279 51" stroke="var(--plate-1)" stroke-width="9.5" fill="none"/><path d="M85 36.2H247" stroke="var(--steel)" stroke-width="1.5" opacity=".8" fill="none"/></g></svg>';
 }
 function stackSVG(w, cls){
   var W=402, H=104, c=W/2, n=12, step=5, on=w>0 ? Math.min(n, Math.max(1, Math.round(w/step))) : 0, out=[];
@@ -935,8 +939,20 @@ function renderTrain(root){
       btn("btn btn-quiet", "Изменить инвентарь", function(){ editStep("gym"); })));
     return;
   }
-  var focus=focusOf(plan), list=h("div",{class:"list"});
-  plan.forEach(function(p){ list.appendChild(p.x.id===focus ? exOpen(p) : exRow(p)); });
+  var focus=focusOf(plan), list=h("div",{class:"list paper-list"});
+  var done=0, total=0;
+  plan.forEach(function(p){ var pr=exProgress(p); done+=pr.done; total+=pr.total; });
+  root.appendChild(h("div",{class:"paper-progress"},
+    h("div",{class:"paper-progress-line"},h("span",null,"Подходы сегодня"),h("b",null,done+" / "+total)),
+    h("div",{class:"paper-track",role:"progressbar","aria-label":"Рабочие подходы","aria-valuemin":"0","aria-valuemax":String(total),"aria-valuenow":String(done)},
+      h("i",{style:"width:"+(total?done/total*100:0)+"%"}))));
+  var select=h("select",{id:"exercise-picker","data-fk":"exercise-picker","aria-label":"Выбрать упражнение",onchange:function(){S.focus=select.value;reveal="auto";save();render();}},
+    plan.map(function(p){var pr=exProgress(p);return h("option",{value:p.x.id,selected:p.x.id===focus?true:null},p.x.name+" · "+pr.done+"/"+pr.total);}));
+  root.appendChild(h("div",{class:"paper-picker"},h("label",{for:"exercise-picker"},"Упражнение"),select));
+  var open=plan.filter(function(p){return p.x.id===focus;})[0];
+  if(open)root.appendChild(exOpen(open));
+  root.appendChild(h("div",{class:"paper-list-head"},h("h2",{class:"section-title"},"Все упражнения"),h("span",null,plan.length+NB+plural(plan.length,"упражнение","упражнения","упражнений"))));
+  plan.forEach(function(p){ list.appendChild(exRow(p,p.x.id===focus)); });
   root.appendChild(list);
 }
 
@@ -950,12 +966,12 @@ function repMarks(p){
   }
   return h("span",{class:"marks","aria-hidden":"true"}, out);
 }
-function exRow(p){
+function exRow(p, selected){
   var pr=exProgress(p);
-  return h("button",{class:"ex"+(pr.complete?" done":pr.done?" started":""), type:"button", "data-fk":"ex-"+p.x.id,
+  return h("button",{class:"ex"+(selected?" paper-selected":"")+(pr.complete?" done":pr.done?" started":""), type:"button", "data-fk":"ex-list-"+p.x.id,"aria-pressed":String(!!selected),
       "aria-label":p.x.name+(pr.complete ? ", выполнено" : pr.done ? ", сделано "+pr.done+" из "+pr.total : ""),
-      onclick:function(){ S.focus=p.x.id; save(); render(); }},
-    h("span",{class:"nm"}, p.x.name), pr.done ? repMarks(p) : null);
+      onclick:function(){ S.focus=p.x.id; reveal="auto"; save(); render(); }},
+    h("span",{class:"paper-ex-status","aria-hidden":"true"},pr.complete?"✓":selected?"•":""),h("span",{class:"nm"}, p.x.name),h("b",{class:"paper-ex-count"},pr.done+"/"+pr.total));
 }
 
 function setLabel(si){ return si==="w" ? "Разминка" : String(si+1); }
@@ -970,11 +986,13 @@ function exOpen(p){
   if(active===null) for(var si=0; si<p.n; si++){ var r=cur(p,si); if(!(r && r.done)){ active=si; break; } }
   var sets=h("div",{class:"sets", role:"list"}), order=(p.warm ? ["w"] : []);
   for(var j=0;j<p.n;j++) order.push(j);
-  order.forEach(function(si){
+  if(active!==null)sets.appendChild(S.rest ? nextRow(p,active) : activeSet(p,active));
+  else sets.appendChild(h("p",{class:"paper-complete"},icon("tick","i-sm"),"Все рабочие подходы выполнены"));
+  var history=order.filter(function(si){return si!==active;});
+  if(history.length)sets.appendChild(h("div",{class:"paper-set-head"},"Подходы"));
+  history.forEach(function(si){
     var rec=cur(p, si);
-    if(rec && rec.done) sets.appendChild(doneRow(p, si, rec));
-    else if(si===active) sets.appendChild(S.rest ? nextRow(p, si) : activeSet(p, si));
-    else sets.appendChild(todoRow(p, si));
+    sets.appendChild(rec&&rec.done?doneRow(p,si,rec):todoRow(p,si));
   });
   sec.appendChild(sets);
   return sec;
@@ -1015,6 +1033,18 @@ function activeSet(p, si){
       h("span",{class:"fig"+(ghost||v==null?" is-ghost":"")+(shown.replace(",","").length>=4?" is-long":"")}, shown),
       unit ? h("span",{class:"unit"}, unit) : null);
   }
+  function stepValue(field, delta){
+    var k=lkey(S.week,S.day,p.x.id,si), record=S.log[k]||{}, g=planned(p,si), value=field==="w" ? (g&&g.w!=null?g.w:(isBarbell(p.x)?BAR_KG:0)) : (g&&g.r!=null?g.r:(si==="w"?8:midReps(p.x.reps)));
+    record[field]=Math.max(field==="w"?0:1,Math.round((value+delta)*100)/100);
+    S.log[k]=record; save(); buzz(6); render();
+  }
+  function paperValue(v,field,ghost,unit){
+    var step=field==="w"?2.5:1,name=field==="w"?(weightNote(p.x)||"Вес"):"Повторы";
+    return h("div",{class:"paper-counter"},pocket(v,field,ghost,unit),
+      h("div",{class:"paper-counter-buttons"},
+        btn("paper-step","−",function(){stepValue(field,-step);},{"aria-label":"Уменьшить "+name,"data-fk":"paper-"+field+"-"}),
+        btn("paper-step","+",function(){stepValue(field,step);},{"aria-label":"Увеличить "+name,"data-fk":"paper-"+field+"+"})));
+  }
   return h("div",{class:"act", role:"listitem"},
     h("div",{class:"act-top"},
       h("span",{class:"lab"}, setLabel(si)),
@@ -1022,14 +1052,12 @@ function activeSet(p, si){
         onclick:function(){ var k=lkey(S.week,S.day,p.x.id,si), rc=S.log[k]||{}; rc.w=last.w; rc.r=last.r; S.log[k]=rc; buzz(8); save(); render(); }},
         icon("again","i-sm"), setXR(last.w,last.r,p.x))
       : (!hasHistory(p.x.id) && !exProgress(p).done ? btn("link", ["Подобрать стартовый вес", icon("next","i-sm")], function(){ openFinder(p.x); }) : null)),
-    loadArt(p.x, w) ? h("div",{class:"act-bar", html:loadArt(p.x, w)}) : null,
-    h("div",{class:"entry"},
-      pocket(w, "w", gw, "кг"),
-      h("span",{class:"times","aria-hidden":"true"},"×"),
-      pocket(r, "r", gr, null),
-      h("button",{class:"go", type:"button", "data-fk":"go-"+p.x.id, onclick:function(){ toggleSet(p, si); },
-        "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")}, icon("tick","i-go"))),
-    weightNote(p.x) ? h("p",{class:"act-hint","aria-hidden":"true"}, weightNote(p.x,"short")) : null);
+    loadArt(p.x, w, {compact:true}) ? h("div",{class:"act-bar", html:loadArt(p.x, w, {compact:true})}) : null,
+    h("div",{class:"entry paper-entry"},
+      paperValue(w,"w",gw,"кг"), h("span",{class:"times","aria-hidden":"true"},"×"),paperValue(r,"r",gr,"повт.")),
+    weightNote(p.x) ? h("p",{class:"act-hint","aria-hidden":"true"},weightNote(p.x,"short")):null,
+    h("button",{class:"go paper-go",type:"button","data-fk":"go-"+p.x.id,onclick:function(){toggleSet(p,si);},
+      "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")},icon("tick","i-go"),si==="w"?"Записать разминку":"Записать подход"));
 }
 
 function openDayPicker(){
@@ -1105,8 +1133,10 @@ function mealNow(n){
 function renderFood(root){
   var n=S.nutrition, e=n.energy, m=n.macros;
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
-  root.appendChild(h("button",{class:"kcal", type:"button", onclick:function(){ go("food-details"); }, "aria-label":"Подробнее о норме"},
-    h("span",{class:"kcal-num"}, big(e.target)), h("span",{class:"kcal-unit"}, "ккал", icon("next","i-sm")),
+  var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=proteinPct+Math.round(m.fat*9/macroEnergy*100);
+  root.appendChild(h("button",{class:"kcal paper-kcal", type:"button", onclick:function(){ go("food-details"); }, "aria-label":"Подробнее о норме"},
+    h("span",{class:"paper-nutrition-label"},"Дневная норма"),h("span",{class:"kcal-num"}, big(e.target)), h("span",{class:"kcal-unit"}, "ккал", icon("next","i-sm")),
+    h("span",{class:"paper-nut-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,fatPct)+"%","aria-hidden":"true"},h("span",null,"КБЖУ")),
     h("span",{class:"macros"},
       h("span",null, h("b",null, m.protein), NB+"г белка"),
       h("span",null, h("b",null, m.fat), NB+"г жиров"),
@@ -1204,7 +1234,7 @@ function renderProgress(root){
       h("span",{class:"hero-name"}, ex.name),
       h("span",{class:"hero-num"}, String(Math.round(top.best)), h("span",{class:"hero-unit"}, NB+"кг")),
       h("span",{class:"hero-sub"}, (bodyLift(ex) ? "Максимум с весом тела" : "Расчётный максимум")+(gain>0 ? " · +"+gain+NB+"кг за"+NB+weeksAgo(top.firstAt||top.at) : "")),
-      loadArt(ex, top.w, {cls:"is-ink"}) ? h("span",{class:"hero-art", html:loadArt(ex, top.w, {cls:"is-ink"})}) : null,
+      chartSVG(seriesFor(top.id)) ? h("span",{class:"hero-art paper-hero-chart",html:chartSVG(seriesFor(top.id))}) : null,
       top.r ? h("span",{class:"hero-cap"}, "Лучший подход: "+setXR(top.w, top.r, ex)) : null));
   }
   var rest=bests.filter(function(o){ return o!==top; }).slice(0,8);

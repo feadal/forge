@@ -1,8 +1,8 @@
-const CACHE='forge-v21';
+const CACHE='forge-v22';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon-180.png','./favicon.svg','./favicon-64.png'];
 const NETWORK_WAIT=3000;
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
-self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){if(k!==CACHE)return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(keys){return Promise.all(keys.map(function(k){if(k.indexOf('forge-')===0&&k!==CACHE)return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 // Pages: give the network a moment so updates arrive, but never let a dead
 // connection in the gym hold the launch. Only good responses replace the cached app.
 // Only the app's own page may replace the cached app, not some other file opened in a tab.
