@@ -1130,43 +1130,46 @@ function mealNow(n){
   hrs.forEach(function(t, i){ if(hr>=t-1) idx=i; });
   return Math.min(idx, n-1);
 }
+function paperMacro(label, value, pct, cls){
+  return h("div",{class:"paper-macro "+cls},h("span",{class:"paper-macro-label"},h("i",{"aria-hidden":"true"}),label),
+    h("b",null,big(value),h("small",null," г")),h("span",{class:"paper-macro-pct"},pct+"% энергии"));
+}
 function renderFood(root){
   var n=S.nutrition, e=n.energy, m=n.macros;
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
-  var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=proteinPct+Math.round(m.fat*9/macroEnergy*100);
-  root.appendChild(h("button",{class:"kcal paper-kcal", type:"button", onclick:function(){ go("food-details"); }, "aria-label":"Подробнее о норме"},
-    h("span",{class:"paper-nutrition-label"},"Дневная норма"),h("span",{class:"kcal-num"}, big(e.target)), h("span",{class:"kcal-unit"}, "ккал", icon("next","i-sm")),
-    h("span",{class:"paper-nut-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,fatPct)+"%","aria-hidden":"true"},h("span",null,"КБЖУ")),
-    h("span",{class:"macros"},
-      h("span",null, h("b",null, m.protein), NB+"г белка"),
-      h("span",null, h("b",null, m.fat), NB+"г жиров"),
-      h("span",null, h("b",null, m.carbs), NB+"г углеводов"))));
+  var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=Math.round(m.fat*9/macroEnergy*100), carbPct=Math.max(0,100-proteinPct-fatPct);
+  root.appendChild(h("section",{class:"paper-food-target"},
+    h("div",{class:"paper-food-top"},h("span",{class:"paper-eyebrow"},"ПЛАН НА ДЕНЬ"),
+      btn("paper-small-link",["Настроить",icon("next","i-sm")],function(){go("food-details");})),
+    h("div",{class:"paper-energy-body"},
+      h("div",{class:"paper-energy-text"}, h("span",{class:"paper-muted"},"Дневная норма"), h("strong",null,big(e.target)), h("span",{class:"paper-muted"},"ккал в день")),
+      h("div",{class:"paper-energy-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,proteinPct+fatPct)+"%","aria-label":"Доли энергии: белки "+proteinPct+"%, жиры "+fatPct+"%, углеводы "+carbPct+"%"},h("span",null,icon("bowl"),h("small",null,"КБЖУ")))),
+    h("div",{class:"paper-macro-grid"},paperMacro("Белки",m.protein,proteinPct,"protein"),paperMacro("Жиры",m.fat,fatPct,"fat"),paperMacro("Углеводы",m.carbs,carbPct,"carbs"))));
   var alerts=[];
   if(e.floored) alerts.push("Калории подняты до безопасного минимума.");
   (n.fitNotes||[]).forEach(function(t){ alerts.push(t); });
-  if(alerts.length) root.appendChild(h("div",{class:"notes"}, alerts.map(function(t){ return h("p",{class:"note"}, t); })));
+  if(alerts.length) root.appendChild(h("div",{class:"paper-food-note"}, alerts.map(function(t){ return h("p",null,t); })));
   if(n.day && n.day.error){
-    root.appendChild(h("section",{class:"empty"}, h("p",null, n.day.error), btn("btn btn-quiet","Изменить ограничения", function(){ editStep("food"); })));
+    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Изменить ограничения",function(){editStep("food");})));
     return;
   }
   var list=n.day.meals, open=mealOpen==null || mealOpen>=list.length ? mealNow(list.length) : mealOpen;
-  var meals=h("div",{class:"meals"});
-  list.forEach(function(meal, i){
-    var kcal=Math.round(meal.total.kcal)+NB+"ккал";
-    if(i!==open){
-      meals.appendChild(h("button",{class:"meal-row", type:"button", "aria-expanded":"false", "data-fk":"meal-"+i, onclick:function(){ mealOpen=i; render(); }},
-        h("span",{class:"meal-name"}, meal.name), h("span",{class:"meal-kcal"}, kcal)));
-      return;
-    }
-    meals.appendChild(h("section",{class:"meal is-open", "aria-label":meal.name},
-      h("div",{class:"meal-head"}, h("h2",{class:"meal-name", tabindex:"-1", "data-fk":"meal-"+i}, meal.name), h("span",{class:"meal-kcal"}, kcal)),
-      h("ul",{class:"meal-items"}, meal.items.map(function(it){
-        return h("li",null, h("span",null,it.ru), h("b",null, it.grams+NB+"г"));
-      }))));
+  var menuKcal=list.reduce(function(total,meal){return total+meal.total.kcal;},0);
+  root.appendChild(h("div",{class:"paper-section-head"},h("div",null,h("h2",null,"Меню на день"),h("p",null,list.length+NB+plural(list.length,"приём","приёма","приёмов")+" пищи · "+big(Math.round(menuKcal))+NB+"ккал")),btn("paper-round-action",icon("refresh"),function(){S.nutI++;regenNutrition(true);save();render();},{"aria-label":"Другое меню"})));
+  var meals=h("div",{class:"paper-meals"});
+  list.forEach(function(meal,i){
+    var isOpen=i===open, t=meal.total, pct=Math.max(0,Math.min(100,Math.round(t.kcal/Math.max(1,menuKcal)*100)));
+    var toggle=btn("paper-meal-toggle",[
+      h("span",{class:"paper-meal-index"},String(i+1).padStart(2,"0")),
+      h("span",{class:"paper-meal-title"},h("b",null,meal.name),h("small",null,"Б "+t.p+" · Ж "+t.f+" · У "+t.c+" г")),
+      h("span",{class:"paper-meal-energy"},h("b",null,Math.round(t.kcal)),h("small",null,"ккал")),icon(isOpen?"down":"next","i-sm")],
+      function(){mealOpen=isOpen?-1:i;render();},{"aria-expanded":String(isOpen),"data-fk":"meal-"+i});
+    meals.appendChild(h("section",{class:"paper-meal"+(isOpen?" is-open":""),"aria-label":meal.name},
+      toggle,h("div",{class:"paper-meal-track","aria-hidden":"true"},h("i",{style:"width:"+pct+"%"})),
+      isOpen?h("ul",{class:"paper-meal-items"},meal.items.map(function(it){return h("li",null,h("span",null,it.ru),h("b",null,it.grams+NB+"г"));})):null));
   });
   root.appendChild(meals);
-  root.appendChild(btn("btn btn-quiet btn-icon", [icon("refresh"), "Другое меню"], function(){ S.nutI++; regenNutrition(true); save(); render(); }));
-  if(askOn()) root.appendChild(btn("btn btn-quiet btn-icon", [icon("photo"), "Оценить блюдо по фото"], function(){ openAsk({}); pickPhoto(); }));
+  if(askOn()) root.appendChild(btn("paper-feature-action",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Оценить блюдо по фото"),h("small",null,"Приблизительные калории и КБЖУ")),icon("next","i-sm")],function(){openAsk({});pickPhoto();}));
 }
 function renderFoodDetails(root){
   var n=S.nutrition, e=n.energy, p=S.profile;
@@ -1220,46 +1223,46 @@ function bestByExercise(){
   });
 }
 function weeksAgo(ts){ var n=Math.max(1, Math.round((Date.now()-ts)/(7*864e5))); return n===1 ? "неделю" : n+NB+plural(n,"неделю","недели","недель"); }
-function renderProgress(root){
-  root.appendChild(pageHead("Прогресс", null, {action:headAct()}));
-  if(!S.sessions.length){
-    root.appendChild(h("section",{class:"empty"}, h("p",null,"Здесь появятся рекорды и история после первой тренировки.")));
-    return;
-  }
-  var bests=bestByExercise().filter(function(o){ return findExercise(o.id); }).sort(function(a,b){ return b.at-a.at; });
-  var top=bests.filter(function(o){ return Math.round(o.best)>Math.round(o.first||o.best); })[0] || bests[0];
-  if(top){
-    var ex=findExercise(top.id).x, gain=Math.round(top.best)-Math.round(top.first||top.best);
-    root.appendChild(h("button",{class:"hero", type:"button", onclick:function(){ go("ex/"+top.id); }},
-      h("span",{class:"hero-name"}, ex.name),
-      h("span",{class:"hero-num"}, String(Math.round(top.best)), h("span",{class:"hero-unit"}, NB+"кг")),
-      h("span",{class:"hero-sub"}, (bodyLift(ex) ? "Максимум с весом тела" : "Расчётный максимум")+(gain>0 ? " · +"+gain+NB+"кг за"+NB+weeksAgo(top.firstAt||top.at) : "")),
-      chartSVG(seriesFor(top.id)) ? h("span",{class:"hero-art paper-hero-chart",html:chartSVG(seriesFor(top.id))}) : null,
-      top.r ? h("span",{class:"hero-cap"}, "Лучший подход: "+setXR(top.w, top.r, ex)) : null));
-  }
-  var rest=bests.filter(function(o){ return o!==top; }).slice(0,8);
-  if(rest.length){
-    root.appendChild(h("section",{class:"group"},
-      h("h2",{class:"section-title"}, "Расчётный максимум на 1 повтор"),
-      h("div",{class:"rows"}, rest.map(function(o){
-        var x=findExercise(o.id).x, gain=Math.round(o.best)-Math.round(o.first||o.best);
-        return h("button",{class:"row", type:"button", onclick:function(){ go("ex/"+o.id); }},
-          h("span",{class:"row-label"}, x.name, bodyLift(x) ? h("small",null,"с весом тела") : null),
-          gain>0 ? h("span",{class:"row-delta"}, "+"+gain+NB+"кг") : null,
-          h("span",{class:"row-value"}, Math.round(o.best)+NB+"кг"),
-          icon("next","i-sm"));
-      }))));
-  }
-  root.appendChild(h("section",{class:"group"},
-    h("h2",{class:"section-title"}, "История"),
-    h("div",{class:"rows"}, S.sessions.slice().reverse().slice(0,30).map(function(s){
-      return h("div",{class:"row"},
-        h("span",{class:"row-label"}, s.name, h("small",null, dayLabel(s.at))),
-        // Body-weight-only workouts move no counted load, so show their sets instead of «0 кг».
-        h("span",{class:"row-value"}, s.tonnage ? big(s.tonnage)+NB+"кг" : s.sets+NB+plural(s.sets,"подход","подхода","подходов"), h("small",null, s.min+NB+"мин")));
-    }))));
+function paperStat(label,value,unit,ico){
+  return h("div",{class:"paper-stat"},h("span",{class:"paper-stat-label"},icon(ico,"i-sm"),label),h("b",null,value),h("small",null,unit));
 }
-
+function renderProgress(root){
+  root.appendChild(pageHead("Прогресс","Дневник и личные рекорды",{action:headAct()}));
+  var sessions=S.sessions, sets=sessions.reduce(function(v,x){return v+(Number(x.sets)||0);},0), tonnage=sessions.reduce(function(v,x){return v+(Number(x.tonnage)||0);},0);
+  root.appendChild(h("div",{class:"paper-section-head paper-overview-head"},h("div",null,h("h2",null,"Твоя статистика"),h("p",null,"Все завершённые тренировки"))));
+  root.appendChild(h("div",{class:"paper-stat-grid"},
+    paperStat("Тренировки",big(sessions.length),"завершено","tick"),paperStat("Подходы",big(sets),"рабочих","bar"),paperStat("Объём",big(Math.round(tonnage)),"кг","steps")));
+  var bests=bestByExercise().filter(function(o){return findExercise(o.id);}).sort(function(a,b){return b.at-a.at;});
+  var top=bests.filter(function(o){return Math.round(o.best)>Math.round(o.first||o.best);})[0]||bests[0];
+  if(top){
+    var ex=findExercise(top.id).x, gain=Math.round(top.best)-Math.round(top.first||top.best), graph=chartSVG(seriesFor(top.id));
+    root.appendChild(h("div",{class:"paper-section-head"},h("h2",null,"Личные рекорды")));
+    root.appendChild(h("button",{class:"hero paper-record",type:"button",onclick:function(){go("ex/"+top.id);}},
+      h("span",{class:"paper-record-top"},h("span",{class:"paper-eyebrow"},"ЛУЧШИЙ РЕЗУЛЬТАТ"),icon("next","i-sm")),
+      h("span",{class:"hero-name"},ex.name),
+      h("span",{class:"paper-record-value"},h("span",null,h("b",{class:"hero-num"},String(Math.round(top.best))),h("span",{class:"hero-unit"},NB+"кг")),gain>0?h("span",{class:"paper-gain"},"+"+gain+NB+"кг"):null),
+      h("span",{class:"hero-sub"},bodyLift(ex)?"Максимум с весом тела":"Расчётный максимум на 1 повтор"),
+      graph?h("span",{class:"hero-art paper-hero-chart",html:graph}):null,
+      top.r?h("span",{class:"hero-cap"},"Лучший подход: "+setXR(top.w,top.r,ex)):null));
+  } else {
+    root.appendChild(h("section",{class:"paper-empty"},h("span",{class:"paper-feature-icon"},icon("steps")),h("h2",null,"Первый рекорд впереди"),h("p",null,"Запиши рабочие подходы, чтобы увидеть график силы."),btn("btn btn-primary","К тренировке",function(){S.tab="train";save();render();})));
+  }
+  var rest=bests.filter(function(o){return o!==top;}).slice(0,8);
+  if(rest.length){
+    root.appendChild(h("div",{class:"paper-section-head"},h("h2",null,"По упражнениям")));
+    root.appendChild(h("div",{class:"paper-data-list"},rest.map(function(o){
+      var x=findExercise(o.id).x,gain=Math.round(o.best)-Math.round(o.first||o.best);
+      return btn("paper-data-row",[h("span",{class:"paper-feature-icon"},icon("bar")),h("span",{class:"paper-data-name"},h("b",null,x.name),h("small",null,bodyLift(x)?"С весом тела":"Расчётный максимум")),h("span",{class:"paper-data-value"},h("b",null,Math.round(o.best)+NB+"кг"),gain>0?h("small",{class:"paper-positive"},"+"+gain+NB+"кг"):null),icon("next","i-sm")],function(){go("ex/"+o.id);});
+    })));
+  }
+  root.appendChild(h("div",{class:"paper-section-head"},h("div",null,h("h2",null,"История"),h("p",null,"Последние тренировки"))));
+  if(!sessions.length){root.appendChild(h("p",{class:"paper-empty-history"},"Завершённые тренировки появятся здесь."));return;}
+  root.appendChild(h("div",{class:"paper-data-list"},sessions.slice().reverse().slice(0,30).map(function(x){
+    return h("div",{class:"paper-data-row"},h("span",{class:"paper-date"},h("b",null,new Date(x.at).getDate()),h("small",null,MONTHS[new Date(x.at).getMonth()])),
+      h("span",{class:"paper-data-name"},h("b",null,x.name),h("small",null,dayLabel(x.at)+" · "+x.min+NB+"мин")),
+      h("span",{class:"paper-data-value"},h("b",null,x.tonnage?big(x.tonnage)+NB+"кг":x.sets+NB+plural(x.sets,"подход","подхода","подходов")),h("small",null,x.tonnage?"Объём":"Рабочие подходы")));
+  })));
+}
 function seriesFor(id){
   var weeks=[], f=findExercise(id);
   for(var w=1; w<=8; w++) weeks.push(0);
@@ -1579,25 +1582,30 @@ function renderAsk(root){
       var t=document.querySelector("#app .head-title"); if(t){ t.setAttribute("tabindex","-1"); t.focus(); }
     }, {"aria-label":"Новый чат"})}));
   var log=h("div",{class:"chat"});
-  // Ideas hide once a photo is attached: a tapped idea would carry the photo with it.
+  // Suggestions hide when a photo is attached: a tapped idea would send the photo.
   if(!chat.length && !askBusy && !askImg){
-    var ideas=ex ? ["Как делать правильно?", "Чем заменить?"] : ["Сколько отдыхать между подходами?", "Что съесть перед тренировкой?"];
-    log.appendChild(h("div",{class:"chips"},
-      ideas.map(function(t){ return btn("chip", t, function(){ askSend(t); }); }),
-      ex ? null : btn("chip chip-icon", [icon("photo","i-chip"), "Фото блюда"], pickPhoto)));
+    log.appendChild(h("section",{class:"paper-ask-intro"},
+      h("span",{class:"paper-ai-icon","aria-hidden":"true"},icon("ask")),
+      h("span",{class:"paper-eyebrow"},"FORGE · ПОМОЩНИК"),
+      h("h2",null,ex?"Разберём упражнение":"Чем помочь?"),
+      h("p",null,ex?"Спроси про технику, нагрузку или замену упражнения.":"Спроси про тренировку, питание или восстановление.")));
+    var ideas=ex?[["bar","Как делать правильно?","Техника выполнения"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
+    log.appendChild(h("div",{class:"paper-ask-ideas"},ideas.map(function(idea){
+      return btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon(idea[0])),h("span",null,h("b",null,idea[1]),h("small",null,idea[2])),icon("next","i-sm")],function(){askSend(idea[1]);});
+    }),ex?null:btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Фото блюда"),h("small",null,"Оценить калории и КБЖУ")),icon("next","i-sm")],pickPhoto)));
   }
   chat.forEach(function(m){
     if(m.r==="u") log.appendChild(h("div",{class:"msg msg-u"},
-      m.img ? h("img",{class:"msg-img", src:m.img, alt:"Фото к вопросу"}) : null,
-      m.t ? h("p",null, m.t) : null));
-    else log.appendChild(h("p",{class:"msg msg-m"}, m.t));
+      m.img?h("img",{class:"msg-img",src:m.img,alt:"Фото к вопросу"}):null,
+      m.t?h("p",null,m.t):null));
+    else log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t)));
   });
-  if(askBusy) log.appendChild(h("p",{class:"msg msg-m msg-wait"}, h("span",{"aria-hidden":"true"}, "…"), h("span",{class:"sr-only"}, "Ждём ответ")));
-  if(askErr) log.appendChild(h("p",{class:"msg-err", role:"alert"}, askErr));
+  if(askBusy) log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m msg-wait"},h("span",{"aria-hidden":"true"},"…"),h("span",{class:"sr-only"},"Ждём ответ"))));
+  if(askErr) log.appendChild(h("p",{class:"msg-err paper-ask-error",role:"alert"},askErr));
   root.appendChild(log);
 
   var send=btn("send", icon("up"), function(){ askSend(); }, {"aria-label":"Отправить", disabled:askBusy || (!askDraft.trim() && !askImg) ? "" : null});
-  var ta=h("textarea",{class:"ask-input", rows:"1", maxlength:"600", placeholder:askImg ? "Вопрос к фото" : "Вопрос", enterkeyhint:"send",
+  var ta=h("textarea",{class:"ask-input", rows:"1", maxlength:"600", placeholder:askImg ? "Вопрос к фото" : "Напиши вопрос…", enterkeyhint:"send",
     "aria-label":"Вопрос", "data-fk":"ask-q"});
   ta.value=askDraft;
   function grow(){ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight, 132)+"px"; }
@@ -1609,7 +1617,7 @@ function renderAsk(root){
       btn("att-x", icon("close","i-sm"), function(){ askImg=null; render(); }, {"aria-label":"Убрать фото"})) : null,
     h("div",{class:"ask-row"},
       btn("icon-btn", icon("photo"), pickPhoto, {"aria-label":askImg ? "Заменить фото" : "Добавить фото"}),
-      ta, send)));
+      ta, send),h("p",{class:"paper-ask-privacy"},"История тренировок остаётся на устройстве.")));
   requestAnimationFrame(grow);
 }
 

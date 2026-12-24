@@ -577,6 +577,53 @@ button.row:active{background:var(--band)}
 .meals{padding:6px var(--m) 0;display:grid;gap:7px}.meal-row,.meal.is-open{background:var(--pocket);border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding:12px 14px;margin:0}.meal-row{min-height:48px}.meal.is-open{padding:15px}.meal-name{font-size:18px;line-height:23px}.meal-items li{font-size:15px}
 .hero{width:calc(100% - 2*var(--m));margin:14px var(--m) 4px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 8%,transparent);background:var(--pocket);padding:16px;box-shadow:0 4px 14px rgba(var(--shade),.035)}.hero .paper-hero-chart{margin:8px 0 0}.hero .paper-hero-chart .chart-line{stroke:var(--accent);stroke-width:2.5}.hero .paper-hero-chart .chart-pr{fill:var(--accent)}.hero-num{font-size:52px;line-height:53px}.hero .hero-name{font-size:18px}
 @media(max-width:359px){.cur{margin-left:10px;margin-right:10px}.paper-counter .fig{font-size:35px;line-height:40px}.paper-counter .fig.is-long{font-size:29px;line-height:38px}.paper-nut-ring{width:49px;height:49px;right:9px;top:16px}.paper-nut-ring span{width:37px;height:37px;font-size:9px}.paper-kcal .kcal-num{font-size:39px}}
+
+/* Paper — food, records and coach, using the same card system as the workout journal. */
+.paper-eyebrow{font-size:11px;font-weight:700;letter-spacing:.065em;color:var(--ink-3)}
+.paper-muted{font-size:14px;color:var(--ink-2)}
+.paper-food-target,.paper-record,.paper-empty,.paper-data-list,.paper-meal,.paper-ask-intro,.paper-answer{background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:16px}
+.paper-food-target{margin:16px var(--m) 0;padding:16px;box-shadow:0 6px 20px rgba(var(--shade),.035)}
+.paper-food-top,.paper-record-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.paper-small-link{font-size:13px;font-weight:600;display:flex;align-items:center;color:var(--accent);min-height:32px}
+.paper-energy-body{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 16px}
+.paper-energy-text{display:grid;gap:2px;min-width:0}.paper-energy-text strong{font-size:51px;line-height:1;font-weight:800;letter-spacing:-.055em}
+.paper-energy-ring{width:104px;height:104px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--accent) 0 var(--protein),var(--plate-2) var(--protein) var(--fat),var(--pending) var(--fat) 100%)}
+.paper-energy-ring>span{width:83px;height:83px;background:var(--pocket);border-radius:50%;display:grid;place-content:center;justify-items:center;gap:1px;color:var(--accent)}
+.paper-energy-ring small{font-size:10px;letter-spacing:.05em;color:var(--ink-2);font-weight:600}
+.paper-macro-grid,.paper-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.paper-macro{background:var(--band);border-radius:10px;padding:10px 8px;display:grid;gap:3px;min-width:0}
+.paper-macro-label{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap;letter-spacing:-.035em}
+.paper-macro-label i{width:6px;height:6px;background:var(--accent);border-radius:50%;flex:none}.paper-macro.fat i{background:var(--plate-2)}.paper-macro.carbs i{background:var(--pending)}
+.paper-macro b{font-size:23px;line-height:27px;font-weight:750;letter-spacing:-.045em}.paper-macro b small{font-size:12px;color:var(--ink-2);font-weight:500}.paper-macro-pct{font-size:10px;line-height:15px;color:var(--ink-3)}
+.paper-food-note{margin:10px var(--m);padding:11px 13px;border-radius:10px;background:var(--accent-tint);color:var(--ink-2);font-size:13px;line-height:18px;display:grid;gap:5px}
+.paper-section-head{padding:21px var(--m) 10px;display:flex;align-items:center;justify-content:space-between;gap:10px}.paper-section-head h2{font-size:19px;line-height:24px;font-weight:750;letter-spacing:-.035em}.paper-section-head p{font-size:12px;color:var(--ink-3);line-height:19px}
+.paper-round-action{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);color:var(--accent);flex:none}.paper-round-action:active{background:var(--accent-tint)}
+.paper-meals{display:grid;gap:9px;margin:0 var(--m)}.paper-meal{overflow:hidden;padding:0 13px 10px}.paper-meal.is-open{border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+.paper-meal-toggle{width:100%;display:flex;align-items:center;gap:10px;min-height:64px;text-align:left}.paper-meal-index,.paper-date{display:grid;place-content:center;justify-items:center;width:34px;height:37px;background:var(--band);border-radius:9px;flex:none;color:var(--ink-2);font-size:13px;font-weight:700}
+.paper-meal.is-open .paper-meal-index{background:var(--accent-tint);color:var(--accent)}
+.paper-meal-title,.paper-data-name{min-width:0;flex:1;display:grid;gap:2px}.paper-meal-title b,.paper-data-name b{font-size:15px;line-height:20px;font-weight:650;overflow-wrap:anywhere}
+.paper-meal-title small,.paper-meal-energy small,.paper-data-name small,.paper-data-value small{font-size:11px;line-height:15px;color:var(--ink-3);font-weight:500}
+.paper-meal-energy,.paper-data-value{display:grid;gap:1px;text-align:right;flex:none}.paper-meal-energy b,.paper-data-value b{font-size:16px;line-height:21px;font-weight:750}
+.paper-meal-toggle>.ic,.paper-data-row>.ic{color:var(--ink-3);width:15px;height:15px}.paper-meal-track{height:3px;background:var(--band);border-radius:5px;overflow:hidden}.paper-meal-track i{height:100%;display:block;background:var(--plate-2);border-radius:5px}.paper-meal.is-open .paper-meal-track i{background:var(--accent)}
+.paper-meal-items{padding-top:8px;display:grid;gap:2px}.paper-meal-items li{padding:7px 0;display:flex;align-items:baseline;justify-content:space-between;gap:8px;border-bottom:1px solid color-mix(in srgb,var(--ink) 6%,transparent);font-size:14px;line-height:19px}.paper-meal-items li:last-child{border:0}.paper-meal-items b{font-weight:650;flex:none}
+.paper-feature-action,.paper-idea{display:flex;align-items:center;gap:10px;text-align:left;background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:13px;padding:12px;min-height:60px;color:var(--ink)}
+.paper-feature-action{margin:13px var(--m) 0;width:calc(100% - 2*var(--m))}
+.paper-feature-action>span:nth-child(2),.paper-idea>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}.paper-feature-action b,.paper-idea b{font-weight:650;font-size:15px;line-height:20px}.paper-feature-action small,.paper-idea small{font-size:12px;line-height:17px;color:var(--ink-3)}
+.paper-feature-icon{display:grid;place-items:center;width:36px;height:36px;flex:none;border-radius:10px;background:var(--accent-tint);color:var(--accent)}
+.paper-overview-head{padding-top:16px}.paper-stat-grid{margin:0 var(--m)}.paper-stat{background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:13px;min-width:0;padding:12px 9px;display:grid;gap:4px}
+.paper-stat-label{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--ink-2);letter-spacing:-.04em}.paper-stat-label .ic{width:14px;height:14px;color:var(--accent)}
+.paper-stat b{font-size:clamp(20px,5.5vw,26px);font-weight:800;line-height:1.13;letter-spacing:-.045em;overflow-wrap:anywhere}.paper-stat small{color:var(--ink-3);font-size:11px;line-height:15px}
+.paper-record{margin-top:0;padding:16px;gap:6px}.paper-record .hero-name{font-size:17px;font-weight:650;line-height:23px}.paper-record-value{display:flex;align-items:center;justify-content:space-between;gap:9px}.paper-gain{color:var(--accent);background:var(--accent-tint);border-radius:8px;padding:6px 9px;font-size:14px;font-weight:700;white-space:nowrap}.paper-record .hero-num{font-size:48px;line-height:52px}
+.paper-record .paper-hero-chart{margin:4px 0 0;background:linear-gradient(180deg,var(--ground),transparent);border-radius:9px;padding:7px 7px 0}.paper-record .chart-area{fill:var(--accent-tint)}
+.paper-data-list{margin:0 var(--m);padding:0 11px}.paper-data-row{width:100%;min-height:65px;display:flex;align-items:center;gap:9px;text-align:left;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.paper-data-row:last-child{border-bottom:0}.paper-data-row:active{background:var(--band)}.paper-data-value .paper-positive{color:var(--accent);font-weight:650}.paper-date{width:38px;height:42px;gap:0;line-height:17px;background:var(--band)}.paper-date b{font-size:17px;font-weight:750}.paper-date small{font-size:10px;font-weight:500}
+.paper-empty{margin:16px var(--m) 0;padding:20px;display:grid;gap:11px;color:var(--ink-2)}.paper-empty h2{font-size:20px;line-height:25px;color:var(--ink)}.paper-empty p{font-size:14px;line-height:20px}.paper-empty-history{margin:0 var(--m);font-size:14px;color:var(--ink-3);padding:12px;background:var(--band);border-radius:10px}
+.view-food-details .facts,.view-ex .facts,.view-ex .rows,.view-ex .chart-wrap{margin:12px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);background:var(--pocket);border-radius:14px;padding:9px 12px}.view-ex .group .rows,.view-ex .group .chart-wrap{margin:0}.view-ex .row{padding-left:0;padding-right:0}
+#app.view-ask{min-height:100svh}.view-ask .head-nav{margin-bottom:0}.view-ask .chat{padding-top:16px;gap:12px}.paper-ask-intro{padding:18px 17px 19px;display:grid;gap:6px;background:linear-gradient(145deg,var(--pocket),var(--accent-tint))}
+.paper-ai-icon{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);width:49px;height:49px;border-radius:15px;margin-bottom:5px}.paper-ai-icon .ic{width:30px;height:30px}.paper-ask-intro h2{font-weight:800;font-size:26px;line-height:29px;letter-spacing:-.04em}.paper-ask-intro p{font-size:15px;color:var(--ink-2);line-height:21px}.paper-ask-ideas{display:grid;gap:8px}.paper-idea{width:100%}.paper-idea:active,.paper-feature-action:active{background:var(--accent-tint)}.paper-idea>.ic,.paper-feature-action>.ic{width:16px;height:16px;color:var(--ink-3)}
+.view-ask .msg-u p{background:var(--accent);color:var(--on-accent);border-radius:15px 15px 4px 15px;font-size:15px;line-height:22px;padding:11px 13px}
+.paper-answer{padding:12px 13px 14px;display:grid;gap:9px;max-width:100%;min-width:0}.paper-answer-label{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:12px;font-weight:700;letter-spacing:.04em}.paper-answer-label .paper-feature-icon{width:28px;height:28px;border-radius:8px}.paper-answer-label .ic{width:18px;height:18px}.paper-answer .msg-m{font-size:15px;line-height:23px}.paper-answer .msg-wait{font-size:25px}
+.paper-ask-error{background:var(--pocket);border:1px solid var(--danger);padding:9px;border-radius:10px}.view-ask .ask-bar{margin:8px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 11%,transparent);padding:8px;background:var(--pocket);border-radius:15px;box-shadow:0 5px 25px rgba(var(--shade),.09)}.view-ask .ask-row .icon-btn{background:var(--band);border-radius:11px}.view-ask .send{background:var(--accent);color:var(--on-accent);border-radius:11px}.view-ask .send:disabled{background:var(--band);color:var(--ink-3)}.paper-ask-privacy{text-align:center;color:var(--ink-3);font-size:10px;line-height:15px;padding:1px 5px 2px}
+@media(max-width:359px){.paper-energy-text strong{font-size:43px}.paper-energy-ring{width:88px;height:88px}.paper-energy-ring>span{width:70px;height:70px}.paper-food-target{padding:12px}.paper-macro{padding:8px 5px}.paper-macro-label{font-size:10px}.paper-macro b{font-size:20px}.paper-stat{padding:10px 6px}.paper-stat-label{font-size:10px}.paper-meal-toggle{gap:6px}.paper-meal-index{width:29px}.paper-meal-title small{font-size:10px}.paper-data-row{gap:6px}}
 </style>
 </head>
 <body>
@@ -2681,43 +2728,46 @@ function mealNow(n){
   hrs.forEach(function(t, i){ if(hr>=t-1) idx=i; });
   return Math.min(idx, n-1);
 }
+function paperMacro(label, value, pct, cls){
+  return h("div",{class:"paper-macro "+cls},h("span",{class:"paper-macro-label"},h("i",{"aria-hidden":"true"}),label),
+    h("b",null,big(value),h("small",null," г")),h("span",{class:"paper-macro-pct"},pct+"% энергии"));
+}
 function renderFood(root){
   var n=S.nutrition, e=n.energy, m=n.macros;
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
-  var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=proteinPct+Math.round(m.fat*9/macroEnergy*100);
-  root.appendChild(h("button",{class:"kcal paper-kcal", type:"button", onclick:function(){ go("food-details"); }, "aria-label":"Подробнее о норме"},
-    h("span",{class:"paper-nutrition-label"},"Дневная норма"),h("span",{class:"kcal-num"}, big(e.target)), h("span",{class:"kcal-unit"}, "ккал", icon("next","i-sm")),
-    h("span",{class:"paper-nut-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,fatPct)+"%","aria-hidden":"true"},h("span",null,"КБЖУ")),
-    h("span",{class:"macros"},
-      h("span",null, h("b",null, m.protein), NB+"г белка"),
-      h("span",null, h("b",null, m.fat), NB+"г жиров"),
-      h("span",null, h("b",null, m.carbs), NB+"г углеводов"))));
+  var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=Math.round(m.fat*9/macroEnergy*100), carbPct=Math.max(0,100-proteinPct-fatPct);
+  root.appendChild(h("section",{class:"paper-food-target"},
+    h("div",{class:"paper-food-top"},h("span",{class:"paper-eyebrow"},"ПЛАН НА ДЕНЬ"),
+      btn("paper-small-link",["Настроить",icon("next","i-sm")],function(){go("food-details");})),
+    h("div",{class:"paper-energy-body"},
+      h("div",{class:"paper-energy-text"}, h("span",{class:"paper-muted"},"Дневная норма"), h("strong",null,big(e.target)), h("span",{class:"paper-muted"},"ккал в день")),
+      h("div",{class:"paper-energy-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,proteinPct+fatPct)+"%","aria-label":"Доли энергии: белки "+proteinPct+"%, жиры "+fatPct+"%, углеводы "+carbPct+"%"},h("span",null,icon("bowl"),h("small",null,"КБЖУ")))),
+    h("div",{class:"paper-macro-grid"},paperMacro("Белки",m.protein,proteinPct,"protein"),paperMacro("Жиры",m.fat,fatPct,"fat"),paperMacro("Углеводы",m.carbs,carbPct,"carbs"))));
   var alerts=[];
   if(e.floored) alerts.push("Калории подняты до безопасного минимума.");
   (n.fitNotes||[]).forEach(function(t){ alerts.push(t); });
-  if(alerts.length) root.appendChild(h("div",{class:"notes"}, alerts.map(function(t){ return h("p",{class:"note"}, t); })));
+  if(alerts.length) root.appendChild(h("div",{class:"paper-food-note"}, alerts.map(function(t){ return h("p",null,t); })));
   if(n.day && n.day.error){
-    root.appendChild(h("section",{class:"empty"}, h("p",null, n.day.error), btn("btn btn-quiet","Изменить ограничения", function(){ editStep("food"); })));
+    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Изменить ограничения",function(){editStep("food");})));
     return;
   }
   var list=n.day.meals, open=mealOpen==null || mealOpen>=list.length ? mealNow(list.length) : mealOpen;
-  var meals=h("div",{class:"meals"});
-  list.forEach(function(meal, i){
-    var kcal=Math.round(meal.total.kcal)+NB+"ккал";
-    if(i!==open){
-      meals.appendChild(h("button",{class:"meal-row", type:"button", "aria-expanded":"false", "data-fk":"meal-"+i, onclick:function(){ mealOpen=i; render(); }},
-        h("span",{class:"meal-name"}, meal.name), h("span",{class:"meal-kcal"}, kcal)));
-      return;
-    }
-    meals.appendChild(h("section",{class:"meal is-open", "aria-label":meal.name},
-      h("div",{class:"meal-head"}, h("h2",{class:"meal-name", tabindex:"-1", "data-fk":"meal-"+i}, meal.name), h("span",{class:"meal-kcal"}, kcal)),
-      h("ul",{class:"meal-items"}, meal.items.map(function(it){
-        return h("li",null, h("span",null,it.ru), h("b",null, it.grams+NB+"г"));
-      }))));
+  var menuKcal=list.reduce(function(total,meal){return total+meal.total.kcal;},0);
+  root.appendChild(h("div",{class:"paper-section-head"},h("div",null,h("h2",null,"Меню на день"),h("p",null,list.length+NB+plural(list.length,"приём","приёма","приёмов")+" пищи · "+big(Math.round(menuKcal))+NB+"ккал")),btn("paper-round-action",icon("refresh"),function(){S.nutI++;regenNutrition(true);save();render();},{"aria-label":"Другое меню"})));
+  var meals=h("div",{class:"paper-meals"});
+  list.forEach(function(meal,i){
+    var isOpen=i===open, t=meal.total, pct=Math.max(0,Math.min(100,Math.round(t.kcal/Math.max(1,menuKcal)*100)));
+    var toggle=btn("paper-meal-toggle",[
+      h("span",{class:"paper-meal-index"},String(i+1).padStart(2,"0")),
+      h("span",{class:"paper-meal-title"},h("b",null,meal.name),h("small",null,"Б "+t.p+" · Ж "+t.f+" · У "+t.c+" г")),
+      h("span",{class:"paper-meal-energy"},h("b",null,Math.round(t.kcal)),h("small",null,"ккал")),icon(isOpen?"down":"next","i-sm")],
+      function(){mealOpen=isOpen?-1:i;render();},{"aria-expanded":String(isOpen),"data-fk":"meal-"+i});
+    meals.appendChild(h("section",{class:"paper-meal"+(isOpen?" is-open":""),"aria-label":meal.name},
+      toggle,h("div",{class:"paper-meal-track","aria-hidden":"true"},h("i",{style:"width:"+pct+"%"})),
+      isOpen?h("ul",{class:"paper-meal-items"},meal.items.map(function(it){return h("li",null,h("span",null,it.ru),h("b",null,it.grams+NB+"г"));})):null));
   });
   root.appendChild(meals);
-  root.appendChild(btn("btn btn-quiet btn-icon", [icon("refresh"), "Другое меню"], function(){ S.nutI++; regenNutrition(true); save(); render(); }));
-  if(askOn()) root.appendChild(btn("btn btn-quiet btn-icon", [icon("photo"), "Оценить блюдо по фото"], function(){ openAsk({}); pickPhoto(); }));
+  if(askOn()) root.appendChild(btn("paper-feature-action",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Оценить блюдо по фото"),h("small",null,"Приблизительные калории и КБЖУ")),icon("next","i-sm")],function(){openAsk({});pickPhoto();}));
 }
 function renderFoodDetails(root){
   var n=S.nutrition, e=n.energy, p=S.profile;
@@ -2771,46 +2821,46 @@ function bestByExercise(){
   });
 }
 function weeksAgo(ts){ var n=Math.max(1, Math.round((Date.now()-ts)/(7*864e5))); return n===1 ? "неделю" : n+NB+plural(n,"неделю","недели","недель"); }
-function renderProgress(root){
-  root.appendChild(pageHead("Прогресс", null, {action:headAct()}));
-  if(!S.sessions.length){
-    root.appendChild(h("section",{class:"empty"}, h("p",null,"Здесь появятся рекорды и история после первой тренировки.")));
-    return;
-  }
-  var bests=bestByExercise().filter(function(o){ return findExercise(o.id); }).sort(function(a,b){ return b.at-a.at; });
-  var top=bests.filter(function(o){ return Math.round(o.best)>Math.round(o.first||o.best); })[0] || bests[0];
-  if(top){
-    var ex=findExercise(top.id).x, gain=Math.round(top.best)-Math.round(top.first||top.best);
-    root.appendChild(h("button",{class:"hero", type:"button", onclick:function(){ go("ex/"+top.id); }},
-      h("span",{class:"hero-name"}, ex.name),
-      h("span",{class:"hero-num"}, String(Math.round(top.best)), h("span",{class:"hero-unit"}, NB+"кг")),
-      h("span",{class:"hero-sub"}, (bodyLift(ex) ? "Максимум с весом тела" : "Расчётный максимум")+(gain>0 ? " · +"+gain+NB+"кг за"+NB+weeksAgo(top.firstAt||top.at) : "")),
-      chartSVG(seriesFor(top.id)) ? h("span",{class:"hero-art paper-hero-chart",html:chartSVG(seriesFor(top.id))}) : null,
-      top.r ? h("span",{class:"hero-cap"}, "Лучший подход: "+setXR(top.w, top.r, ex)) : null));
-  }
-  var rest=bests.filter(function(o){ return o!==top; }).slice(0,8);
-  if(rest.length){
-    root.appendChild(h("section",{class:"group"},
-      h("h2",{class:"section-title"}, "Расчётный максимум на 1 повтор"),
-      h("div",{class:"rows"}, rest.map(function(o){
-        var x=findExercise(o.id).x, gain=Math.round(o.best)-Math.round(o.first||o.best);
-        return h("button",{class:"row", type:"button", onclick:function(){ go("ex/"+o.id); }},
-          h("span",{class:"row-label"}, x.name, bodyLift(x) ? h("small",null,"с весом тела") : null),
-          gain>0 ? h("span",{class:"row-delta"}, "+"+gain+NB+"кг") : null,
-          h("span",{class:"row-value"}, Math.round(o.best)+NB+"кг"),
-          icon("next","i-sm"));
-      }))));
-  }
-  root.appendChild(h("section",{class:"group"},
-    h("h2",{class:"section-title"}, "История"),
-    h("div",{class:"rows"}, S.sessions.slice().reverse().slice(0,30).map(function(s){
-      return h("div",{class:"row"},
-        h("span",{class:"row-label"}, s.name, h("small",null, dayLabel(s.at))),
-        // Body-weight-only workouts move no counted load, so show their sets instead of «0 кг».
-        h("span",{class:"row-value"}, s.tonnage ? big(s.tonnage)+NB+"кг" : s.sets+NB+plural(s.sets,"подход","подхода","подходов"), h("small",null, s.min+NB+"мин")));
-    }))));
+function paperStat(label,value,unit,ico){
+  return h("div",{class:"paper-stat"},h("span",{class:"paper-stat-label"},icon(ico,"i-sm"),label),h("b",null,value),h("small",null,unit));
 }
-
+function renderProgress(root){
+  root.appendChild(pageHead("Прогресс","Дневник и личные рекорды",{action:headAct()}));
+  var sessions=S.sessions, sets=sessions.reduce(function(v,x){return v+(Number(x.sets)||0);},0), tonnage=sessions.reduce(function(v,x){return v+(Number(x.tonnage)||0);},0);
+  root.appendChild(h("div",{class:"paper-section-head paper-overview-head"},h("div",null,h("h2",null,"Твоя статистика"),h("p",null,"Все завершённые тренировки"))));
+  root.appendChild(h("div",{class:"paper-stat-grid"},
+    paperStat("Тренировки",big(sessions.length),"завершено","tick"),paperStat("Подходы",big(sets),"рабочих","bar"),paperStat("Объём",big(Math.round(tonnage)),"кг","steps")));
+  var bests=bestByExercise().filter(function(o){return findExercise(o.id);}).sort(function(a,b){return b.at-a.at;});
+  var top=bests.filter(function(o){return Math.round(o.best)>Math.round(o.first||o.best);})[0]||bests[0];
+  if(top){
+    var ex=findExercise(top.id).x, gain=Math.round(top.best)-Math.round(top.first||top.best), graph=chartSVG(seriesFor(top.id));
+    root.appendChild(h("div",{class:"paper-section-head"},h("h2",null,"Личные рекорды")));
+    root.appendChild(h("button",{class:"hero paper-record",type:"button",onclick:function(){go("ex/"+top.id);}},
+      h("span",{class:"paper-record-top"},h("span",{class:"paper-eyebrow"},"ЛУЧШИЙ РЕЗУЛЬТАТ"),icon("next","i-sm")),
+      h("span",{class:"hero-name"},ex.name),
+      h("span",{class:"paper-record-value"},h("span",null,h("b",{class:"hero-num"},String(Math.round(top.best))),h("span",{class:"hero-unit"},NB+"кг")),gain>0?h("span",{class:"paper-gain"},"+"+gain+NB+"кг"):null),
+      h("span",{class:"hero-sub"},bodyLift(ex)?"Максимум с весом тела":"Расчётный максимум на 1 повтор"),
+      graph?h("span",{class:"hero-art paper-hero-chart",html:graph}):null,
+      top.r?h("span",{class:"hero-cap"},"Лучший подход: "+setXR(top.w,top.r,ex)):null));
+  } else {
+    root.appendChild(h("section",{class:"paper-empty"},h("span",{class:"paper-feature-icon"},icon("steps")),h("h2",null,"Первый рекорд впереди"),h("p",null,"Запиши рабочие подходы, чтобы увидеть график силы."),btn("btn btn-primary","К тренировке",function(){S.tab="train";save();render();})));
+  }
+  var rest=bests.filter(function(o){return o!==top;}).slice(0,8);
+  if(rest.length){
+    root.appendChild(h("div",{class:"paper-section-head"},h("h2",null,"По упражнениям")));
+    root.appendChild(h("div",{class:"paper-data-list"},rest.map(function(o){
+      var x=findExercise(o.id).x,gain=Math.round(o.best)-Math.round(o.first||o.best);
+      return btn("paper-data-row",[h("span",{class:"paper-feature-icon"},icon("bar")),h("span",{class:"paper-data-name"},h("b",null,x.name),h("small",null,bodyLift(x)?"С весом тела":"Расчётный максимум")),h("span",{class:"paper-data-value"},h("b",null,Math.round(o.best)+NB+"кг"),gain>0?h("small",{class:"paper-positive"},"+"+gain+NB+"кг"):null),icon("next","i-sm")],function(){go("ex/"+o.id);});
+    })));
+  }
+  root.appendChild(h("div",{class:"paper-section-head"},h("div",null,h("h2",null,"История"),h("p",null,"Последние тренировки"))));
+  if(!sessions.length){root.appendChild(h("p",{class:"paper-empty-history"},"Завершённые тренировки появятся здесь."));return;}
+  root.appendChild(h("div",{class:"paper-data-list"},sessions.slice().reverse().slice(0,30).map(function(x){
+    return h("div",{class:"paper-data-row"},h("span",{class:"paper-date"},h("b",null,new Date(x.at).getDate()),h("small",null,MONTHS[new Date(x.at).getMonth()])),
+      h("span",{class:"paper-data-name"},h("b",null,x.name),h("small",null,dayLabel(x.at)+" · "+x.min+NB+"мин")),
+      h("span",{class:"paper-data-value"},h("b",null,x.tonnage?big(x.tonnage)+NB+"кг":x.sets+NB+plural(x.sets,"подход","подхода","подходов")),h("small",null,x.tonnage?"Объём":"Рабочие подходы")));
+  })));
+}
 function seriesFor(id){
   var weeks=[], f=findExercise(id);
   for(var w=1; w<=8; w++) weeks.push(0);
@@ -3130,25 +3180,30 @@ function renderAsk(root){
       var t=document.querySelector("#app .head-title"); if(t){ t.setAttribute("tabindex","-1"); t.focus(); }
     }, {"aria-label":"Новый чат"})}));
   var log=h("div",{class:"chat"});
-  // Ideas hide once a photo is attached: a tapped idea would carry the photo with it.
+  // Suggestions hide when a photo is attached: a tapped idea would send the photo.
   if(!chat.length && !askBusy && !askImg){
-    var ideas=ex ? ["Как делать правильно?", "Чем заменить?"] : ["Сколько отдыхать между подходами?", "Что съесть перед тренировкой?"];
-    log.appendChild(h("div",{class:"chips"},
-      ideas.map(function(t){ return btn("chip", t, function(){ askSend(t); }); }),
-      ex ? null : btn("chip chip-icon", [icon("photo","i-chip"), "Фото блюда"], pickPhoto)));
+    log.appendChild(h("section",{class:"paper-ask-intro"},
+      h("span",{class:"paper-ai-icon","aria-hidden":"true"},icon("ask")),
+      h("span",{class:"paper-eyebrow"},"FORGE · ПОМОЩНИК"),
+      h("h2",null,ex?"Разберём упражнение":"Чем помочь?"),
+      h("p",null,ex?"Спроси про технику, нагрузку или замену упражнения.":"Спроси про тренировку, питание или восстановление.")));
+    var ideas=ex?[["bar","Как делать правильно?","Техника выполнения"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
+    log.appendChild(h("div",{class:"paper-ask-ideas"},ideas.map(function(idea){
+      return btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon(idea[0])),h("span",null,h("b",null,idea[1]),h("small",null,idea[2])),icon("next","i-sm")],function(){askSend(idea[1]);});
+    }),ex?null:btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Фото блюда"),h("small",null,"Оценить калории и КБЖУ")),icon("next","i-sm")],pickPhoto)));
   }
   chat.forEach(function(m){
     if(m.r==="u") log.appendChild(h("div",{class:"msg msg-u"},
-      m.img ? h("img",{class:"msg-img", src:m.img, alt:"Фото к вопросу"}) : null,
-      m.t ? h("p",null, m.t) : null));
-    else log.appendChild(h("p",{class:"msg msg-m"}, m.t));
+      m.img?h("img",{class:"msg-img",src:m.img,alt:"Фото к вопросу"}):null,
+      m.t?h("p",null,m.t):null));
+    else log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t)));
   });
-  if(askBusy) log.appendChild(h("p",{class:"msg msg-m msg-wait"}, h("span",{"aria-hidden":"true"}, "…"), h("span",{class:"sr-only"}, "Ждём ответ")));
-  if(askErr) log.appendChild(h("p",{class:"msg-err", role:"alert"}, askErr));
+  if(askBusy) log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m msg-wait"},h("span",{"aria-hidden":"true"},"…"),h("span",{class:"sr-only"},"Ждём ответ"))));
+  if(askErr) log.appendChild(h("p",{class:"msg-err paper-ask-error",role:"alert"},askErr));
   root.appendChild(log);
 
   var send=btn("send", icon("up"), function(){ askSend(); }, {"aria-label":"Отправить", disabled:askBusy || (!askDraft.trim() && !askImg) ? "" : null});
-  var ta=h("textarea",{class:"ask-input", rows:"1", maxlength:"600", placeholder:askImg ? "Вопрос к фото" : "Вопрос", enterkeyhint:"send",
+  var ta=h("textarea",{class:"ask-input", rows:"1", maxlength:"600", placeholder:askImg ? "Вопрос к фото" : "Напиши вопрос…", enterkeyhint:"send",
     "aria-label":"Вопрос", "data-fk":"ask-q"});
   ta.value=askDraft;
   function grow(){ ta.style.height="auto"; ta.style.height=Math.min(ta.scrollHeight, 132)+"px"; }
@@ -3160,7 +3215,7 @@ function renderAsk(root){
       btn("att-x", icon("close","i-sm"), function(){ askImg=null; render(); }, {"aria-label":"Убрать фото"})) : null,
     h("div",{class:"ask-row"},
       btn("icon-btn", icon("photo"), pickPhoto, {"aria-label":askImg ? "Заменить фото" : "Добавить фото"}),
-      ta, send)));
+      ta, send),h("p",{class:"paper-ask-privacy"},"История тренировок остаётся на устройстве.")));
   requestAnimationFrame(grow);
 }
 
