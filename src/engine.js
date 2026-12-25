@@ -77,47 +77,66 @@ const EX = [
 
   {id:"hanging_leg_raise", n:"Подъём ног в висе", m:"core", eq:["bw"], t:"iso", pat:"core_flex", cue:"Без раскачки, скручивай таз"},
   {id:"cable_crunch", n:"Скручивания на блоке", m:"core", eq:["cable"], t:"iso", pat:"core_flex", cue:"Скругляй спину"},
-  {id:"plank", n:"Планка", m:"core", eq:["bw"], t:"iso", pat:"core_brace", cue:"Таз не проваливай"}
+  {id:"plank", n:"Планка", m:"core", eq:["bw"], t:"iso", pat:"core_brace", cue:"Таз не проваливай"},
+
+  // One kettlebell is enough; unilateral exercises count reps on each side.
+  {id:"kb_floor_press", n:"Жим гири лёжа на полу", m:"chest", sec:["fdelt","triceps"], eq:["kb"], t:"comp", pat:"hpress", cue:"Поочерёдно каждой рукой; запястье ровное, локоть контролируемо на пол"},
+  {id:"kb_row", n:"Тяга гири одной рукой", m:"lats", sec:["biceps","upback"], eq:["kb"], t:"comp", pat:"hpull", cue:"Свободная рука на бедре или опоре; тяни локоть к тазу, обе стороны"},
+  {id:"kb_pullover", n:"Пуловер с гирей лёжа на полу", m:"lats", eq:["kb"], t:"iso", pat:"pullover", cue:"Держи рукоять двумя руками, не прогибай поясницу"},
+  {id:"kb_wide_row", n:"Тяга гири в упоре к рёбрам", m:"upback", sec:["rdelt","biceps"], eq:["kb"], t:"comp", pat:"hpull_wide", cue:"Свободная рука в упоре, локоть чуть в сторону, обе стороны"},
+  {id:"kb_rear_row", n:"Тяга гири на заднюю дельту", m:"rdelt", sec:["upback"], eq:["kb"], t:"iso", pat:"rear", cue:"Лёгкая гиря, свободная рука в упоре; веди локтем в сторону, обе стороны"},
+  {id:"kb_press", n:"Жим гири стоя одной рукой", m:"sdelt", sec:["triceps"], eq:["kb"], t:"comp", pat:"vpress", cue:"Нейтральное запястье, рёбра вниз; не помогай ногами, обе стороны"},
+  {id:"kb_curl", n:"Сгибание руки с гирей", m:"biceps", eq:["kb"], t:"iso", pat:"curl", cue:"Локоть у корпуса, без раскачки; повторы на каждую руку"},
+  {id:"kb_overhead_ext", n:"Разгибание рук с гирей из-за головы", m:"triceps", eq:["kb"], t:"iso", pat:"tri_stretch", stretch:true, cue:"Держи гирю двумя руками, локти не разводи"},
+  {id:"kb_goblet_squat", n:"Гоблет-присед с гирей", m:"quads", sec:["glutes"], eq:["kb"], t:"comp", pat:"squat", stretch:true, cue:"Гиря у груди, колени по носкам, глубина без боли"},
+  {id:"kb_reverse_lunge", n:"Выпады назад с гирей", m:"quads", sec:["glutes"], eq:["kb"], t:"comp", pat:"lunge", stretch:true, cue:"Гиря у груди; шаг назад без рывка, повторы на каждую ногу"},
+  {id:"kb_rdl", n:"Румынская тяга с гирей", m:"hams", sec:["glutes"], eq:["kb"], t:"comp", pat:"hinge", stretch:true, cue:"Держи гирю двумя руками, таз назад, спина нейтральная"},
+  {id:"kb_bridge", n:"Ягодичный мост с гирей", m:"glutes", sec:["hams"], eq:["kb"], t:"comp", pat:"hinge", cue:"Удерживай гирю на тазу руками, не прогибай поясницу"},
+  {id:"kb_swing", n:"Махи гирей двумя руками", m:"glutes", sec:["hams","core"], eq:["kb"], t:"comp", pat:"swing", skilled:true, cue:"Только при освоенной технике; движение тазом, до уровня груди, без отказа"},
+  {id:"kb_calf_raise", n:"Подъём на носки с гирей", m:"calves", eq:["kb"], t:"iso", pat:"calf", stretch:true, cue:"Свободная рука в опоре; плавно вверх и вниз, обе стороны"},
+  {id:"kb_shrug", n:"Шраги с гирей", m:"traps", eq:["kb"], t:"iso", pat:"shrug", cue:"Плечо вверх без вращения; обе стороны"},
+  {id:"kb_suitcase_march", n:"Марш на месте с гирей в одной руке", m:"core", eq:["kb"], t:"iso", pat:"core_brace", cue:"Не наклоняй корпус; поднимай колени по очереди, смени руку и повтори"}
 ];
 
 const LIMITS = {
   low_back: {
     ru:"Поясница",
-    ban:["barbell_row","rdl","back_squat"],
+    ban:["barbell_row","rdl","back_squat","kb_rdl","kb_swing","kb_goblet_squat","kb_reverse_lunge","kb_suitcase_march"],
     note:"Тяги — только с упором грудью в лавку (убирает нагрузку с разгибателей). Присед заменён на жим ногами/гакк. Нагрузка лечит спину — но наращивай её постепенно."
   },
   knee: {
     ru:"Колени",
-    ban:["bulgarian_split","hack_squat"],
+    ban:["bulgarian_split","hack_squat","kb_reverse_lunge"],
     edit:{back_squat:{name:"Присед со штангой на ящик", cue:"Ящик на 10–15° выше угла, где начинается боль"},
-          leg_extension:{cue:"Лёгкий вес, неполная амплитуда"}},
+          leg_extension:{cue:"Лёгкий вес, неполная амплитуда"},
+          kb_goblet_squat:{cue:"Лёгкая гиря у груди, глубина только в безболезненной амплитуде"}},
     note:"Ограничь глубину приседа на 10–15° выше угла, где начинается боль (ставь ящик). Разгибания ног — лёгкие и в частичной амплитуде. Глубину возвращай по неделям."
   },
   shoulder: {
     ru:"Плечи",
-    ban:["ohp","dip"],
+    ban:["ohp","dip","kb_press","kb_pullover","kb_overhead_ext","kb_rear_row","kb_wide_row","kb_swing"],
     must:"facepull",
     note:"Никаких жимов и тяг из-за головы. Гантели вместо штанги — сустав сам выбирает траекторию. Face pull 2×/нед обязательно. Если жим болит — сузь амплитуду."
   },
   elbow: {
     ru:"Локти",
-    ban:["skullcrusher","bb_curl","pullup","barbell_row"],
+    ban:["skullcrusher","bb_curl","pullup","barbell_row","kb_overhead_ext","kb_swing"],
     reps:{biceps:"12–20", triceps:"12–20"},
     note:"Бицепс и трицепс: вес −40–50%, повторы 12–20, негатив 3–4 сек. Лямки на всех тягах. Прямой гриф заменён на гантели/канат. Восстановление занимает 6–12 недель — это нормально."
   },
   wrist: {
     ru:"Запястья",
-    ban:["bb_curl","dip"],
+    ban:["bb_curl","dip","kb_press","kb_floor_press","kb_overhead_ext","kb_swing"],
     note:"Кистевые бинты на жимах, лямки на тягах. Нейтральный хват (гантели, канат) вместо прямого грифа. Добавь лёгкие сгибания/разгибания запястий 2×/нед."
   },
   hernia: {
     ru:"Грыжа в прошлом",
-    ban:["rdl","back_squat","hanging_leg_raise","cable_crunch","ohp"],
+    ban:["rdl","back_squat","hanging_leg_raise","cable_crunch","ohp","kb_rdl","kb_swing","kb_goblet_squat","kb_reverse_lunge","kb_press","kb_suitcase_march"],
     note:"Без максимальных усилий и натуживания: выдох на усилии, воздух не задерживать. Пресс — только антидвижение (планка), без скручиваний и подъёмов ног в висе."
   },
   hip: {
     ru:"Тазобедренный сустав",
-    ban:["back_squat","bulgarian_split","hanging_leg_raise"],
+    ban:["back_squat","bulgarian_split","hanging_leg_raise","kb_reverse_lunge","kb_swing","kb_rdl","kb_suitcase_march"],
     note:"Ограничь глубину до угла без боли. Стойка шире, носки развернуть на 10–20°, пятки чуть выше (блины/штангетки). Глубину возвращай 8–12 недель."
   }
 };
@@ -317,6 +336,7 @@ function maxExercises(minutes, level){
 }
 
 function repScheme(goal, ex, isMain){
+  if(ex.id==="kb_swing") return {reps:"10–15", rir:"3+"};
   if(goal==="str"){
     if(ex.t==="comp" && isMain) return {reps:"3–5", rir:"2"};
     if(ex.t==="comp") return {reps:"5–8", rir:"2"};
@@ -372,7 +392,7 @@ function generateProgram(input){
   const cap = sessionCap(input.minutes);
   const maxEx = maxExercises(input.minutes, input.level);
   const priority = ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
-  const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw"]);
+  const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
   const lims = (input.limits||[]).map(k=>LIMITS[k]).filter(Boolean);
   const banned = new Set();
   lims.forEach(L=> L.ban.forEach(id=>banned.add(id)));
@@ -380,7 +400,7 @@ function generateProgram(input){
   // Safe moves per muscle. A muscle takes one exercise per movement pattern, three at most.
   const pool = {}, pats = {};
   MUSCLES.forEach(m=>{
-    pool[m] = EX.filter(e=> e.m===m && e.eq.some(x=>eqSet.has(x)) && !banned.has(e.id));
+    pool[m] = EX.filter(e=> e.m===m && e.eq.some(x=>eqSet.has(x)) && !banned.has(e.id) && !(e.skilled && input.level==="beg"));
     pats[m] = Math.min(3, new Set(pool[m].map(e=>e.pat)).size);
   });
   const live = (m)=> vol[m]>0 && pats[m]>0;
@@ -549,6 +569,7 @@ function buildNotes(input, thin){
     notes.push("Кардио: 2–3 раза по 20–30 минут или 8–10 тысяч шагов в день. Дефицит в еде оно не заменяет.");
     notes.push("Сушка идёт правильно, если вес тела падает, а веса на штанге держатся.");
   }
+  if((input.equipment||[]).indexOf("kb")>=0) notes.push("Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
   return notes;
 }
 

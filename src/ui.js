@@ -214,11 +214,13 @@ function eqFor(x){
   for(var i=0;i<list.length;i++) if(have.indexOf(list[i])>=0) return list[i];
   return list[0] || "";
 }
-function loadKind(x){ var e=eqFor(x); return e==="bb" ? "bar" : e==="db" ? "db" : (e==="cable" || e==="machine") ? "stack" : e==="bw" ? "bw" : ""; }
+function loadKind(x){ var e=eqFor(x); return e==="bb" ? "bar" : e==="db" ? "db" : e==="kb" ? "kb" : (e==="cable" || e==="machine") ? "stack" : e==="bw" ? "bw" : ""; }
 // What the weight field means when it is not obvious: a short caption under the field,
 // the full name for screen readers, and the keypad's longer line.
 var WEIGHT_NOTE={db:{short:"Одна гантель", name:"Вес одной гантели", long:"Вес одной гантели"},
+  kb:{short:"Одна гиря", name:"Вес одной гири", long:"Вес одной гири; для односторонних движений повторы на каждую сторону"},
   bw:{short:"Доп. вес", name:"Дополнительный вес", long:"Только дополнительный вес, без него оставь пустым"}};
+function weightStep(x){ return loadKind(x)==="kb" ? 2 : 2.5; }
 function weightNote(x, form){ var n=WEIGHT_NOTE[loadKind(x)]; return n ? n[form||"name"] : null; }
 // Pull-ups and dips lift the body too, so their estimated max counts body weight plus the extra load.
 function bodyLift(x){ return !!x && loadKind(x)==="bw" && x.type==="comp"; }
@@ -228,6 +230,7 @@ function loadArt(x, w, o){
   var kind=loadKind(x), ghost=w==null, cls=(o.cls||"")+(ghost?" is-ghost":"");
   if(kind==="bar") return barSVG(ghost || w<BAR_KG ? BAR_KG : w, {w:o.compact?470:402, len:o.compact?430:470, h:o.h||76, cls:"bleed "+cls, label:ghost ? "Пустой гриф" : null});
   if(kind==="db") return dumbbellSVG(ghost ? 0 : w, cls);
+  if(kind==="kb") return kettlebellSVG(ghost ? 0 : w, cls);
   if(kind==="stack") return ghost || !(w>0) ? "" : stackSVG(w, cls);
   if(kind==="bw" && x && x.id==="pullup") return pullupSVG(w, cls);
   if(kind==="bw" && w>0) return beltSVG(w, cls);
@@ -243,6 +246,14 @@ function dumbbellSVG(w, cls){
   [left,right].forEach(function(x){out.push('<path class="b-glint" d="M'+(x+cut)+' '+(top+2)+'H'+(x+width-cut)+'L'+(x+width-2)+' '+(top+cut)+'V'+(bottom-cut)+'L'+(x+width-cut)+' '+(bottom-2)+'H'+(x+width*.62)+'V'+(top+2)+'Z"/>');});
   out.push('<rect class="b-collar" x="'+(c-23)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>','<rect class="b-collar" x="'+(c+20)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>');
   return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гантель "+esc(kg(w)) : "Гантель")+'">'+out.join("")+'</svg>';
+}
+function kettlebellSVG(w, cls){
+  var W=402,H=84,c=W/2, scale=Math.min(1.08,.76+Math.sqrt(Math.max(0,w))*.046);
+  return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гиря "+esc(kg(w)) : "Гиря")+'"><g transform="translate('+c+' 76) scale('+scale+') translate(0 -68)">'+
+    '<path d="M-15 28L-20 13Q-22 4 -12 3H12Q22 4 20 13L15 28" fill="none" stroke="var(--steel-dark)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path class="b-plate b-p1" d="M-15 24Q-24 27 -29 38Q-34 51 -26 61Q-21 68 -13 68H13Q21 68 26 61Q34 51 29 38Q24 27 15 24Z"/>'+
+    '<path class="b-glint" d="M-16 29Q-24 34 -26 44Q-27 53 -23 58L-19 57Q-22 49 -20 40Q-18 34 -12 30Z"/>'+
+    '<rect class="b-collar" x="-14" y="66" width="28" height="3" rx="1.5"/></g></svg>';
 }
 function pullupSVG(w, cls){
   return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 320 74" role="img" aria-label="Навесной турник с широким хватом"><g stroke-linecap="round" stroke-linejoin="round"><rect x="101" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><rect x="195" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><g class="b-collar"><circle cx="106" cy="12" r="1.8"/><circle cx="106" cy="46" r="1.8"/><circle cx="200" cy="12" r="1.8"/><circle cx="200" cy="46" r="1.8"/></g><path d="M108 16L128 38M202 16L222 38" stroke="var(--steel-dark)" stroke-width="5.5" fill="none"/><path d="M108 43L128 38M202 43L222 38" stroke="var(--steel)" stroke-width="4" fill="none"/><path d="M53 51L85 38H248L279 51" stroke="var(--steel-dark)" stroke-width="6.5" fill="none"/><path d="M53 51L80 40M253 40L279 51" stroke="var(--plate-1)" stroke-width="9.5" fill="none"/><path d="M85 36.2H247" stroke="var(--steel)" stroke-width="1.5" opacity=".8" fill="none"/></g></svg>';
@@ -493,7 +504,7 @@ function ghostFor(p, si){
     var first=planned(p,0);
     if(loadKind(p.x)==="bw") return {w:0, r:8};
     if(first && first.w){
-      var half=Math.round(first.w*0.5/2.5)*2.5;
+      var step=weightStep(p.x), half=Math.round(first.w*0.5/step)*step;
       return {w:isBarbell(p.x) ? Math.max(BAR_KG, half) : (half || null), r:8};
     }
     return null;
@@ -870,7 +881,8 @@ function typeLabel(t){ return TYPE_RU[t] || "Обычный"; }
 function slot(state, f, unit){
   var on=state.field===f, v=state[f], ghost=(state.ghost && state.ghost[f]) || !v;
   var shown=v || "0";
-  var wl=f==="w" && state.p && weightNote(state.p.x) ? weightNote(state.p.x) : "Вес";
+  var x=state.p ? state.p.x : state.x;
+  var wl=f==="w" && weightNote(x) ? weightNote(x) : "Вес";
   return h("button",{class:"pocket"+(on?" is-focus":""), type:"button", "aria-pressed":String(on), "data-fk":"slot-"+f,
       "aria-label":(f==="w"?wl:"Повторы")+" "+shown+(ghost?", предложено":""),
       onclick:function(){ state.field=f; state.fresh[f]=true; renderSheet(); }},
@@ -879,7 +891,7 @@ function slot(state, f, unit){
     unit ? h("span",{class:"unit"}, unit) : null);
 }
 function keysGrid(state, retLabel, onRet){
-  var isW=state.field==="w", step=isW ? 2.5 : 1;
+  var isW=state.field==="w", step=isW ? weightStep(state.p ? state.p.x : state.x) : 1;
   function k(ch, label, cls, aria){
     return h("button",{class:"key"+(cls?" "+cls:""), type:"button", "aria-label":aria||null, "data-fk":"key-"+ch, onclick:function(){ typeIn(state, ch); }}, label||ch);
   }
@@ -927,14 +939,15 @@ function finderCalc(){
   var w=num(finder.w), r=num(finder.r), rir=finder.rir;
   if(!(w>0 && r>0 && rir!=null)) return null;
   var e=w*(1+(r+rir)/30), target=midReps(finder.x.reps);
-  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : 2.5, Math.round(e/(1+(target+2)/30)/2.5)*2.5), r:target};
+  var step=weightStep(finder.x);
+  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step), r:target};
 }
 function openFinder(x){ finder={x:x, w:"", r:"", rir:null, field:"w", fresh:{w:true, r:true}}; openSheet(finderView, "Стартовый вес: "+x.name); }
 function finderView(){
   var x=finder.x, res=finderCalc();
   return h("div",{class:"pad finder"},
     h("div",{class:"sh-head"}, h("div",{class:"sh-titles"}, h("span",{class:"sh-title"}, "Стартовый вес"))),
-    h("p",{class:"sheet-text"}, "Сделай лёгкий подход и запиши, что вышло."),
+    h("p",{class:"sheet-text"}, "Сделай лёгкий подход и запиши, что вышло."+(loadKind(x)==="kb" ? " Если предложенной гири нет, выбери ближайшую более лёгкую." : "")),
     h("div",{class:"sh-value"}, slot(finder,"w","кг"), h("span",{class:"times","aria-hidden":"true"},"×"), slot(finder,"r",null)),
     keysGrid(finder, finder.field==="w" ? "Повторы" : "Готово", function(){
       if(finder.field==="w"){ finder.field="r"; renderSheet(); return; }
@@ -965,7 +978,6 @@ function renderDock(){
   root.innerHTML="";
   if(S.step!=="app"){ root.className=""; setDockSpace(); return; }
   root.className="is-on"+(S.rest?" is-resting":"");
-  root.appendChild(h("div",{class:"dock-fade","aria-hidden":"true"}));
   if(S.rest) root.appendChild(platform());
   else if(S.session) root.appendChild(sessionPill());
   var tabs=[["train","Тренировка","bar"],["food","Питание","bowl"],["progress","Прогресс","steps"]];
@@ -1013,10 +1025,31 @@ function platform(){
     S.restPushEnabled?h("p",{class:"rest-push-status","aria-live":"polite"},pushStatusText()):null);
 }
 function setDockSpace(){
-  var d=$("dock");
+  var d=$("dock"), app=$("app");
+  if(d){
+    // Secondary pages keep the timer available without sacrificing the whole screen.
+    d.classList.toggle("is-compact", !!(S.rest && (document.body.clientHeight<650 || !app.classList.contains("view-train"))));
+  }
   var hgt=d && d.classList.contains("is-on") ? d.getBoundingClientRect().height : 0;
   document.documentElement.style.setProperty("--dock", Math.round(hgt)+"px");
 }
+// Keep the app in the actual visible viewport while the software keyboard is open.
+// On blur discard keyboard dimensions, including stale Safari visualViewport values.
+function syncViewport(){
+  var vv=window.visualViewport, el=document.activeElement, root=document.documentElement;
+  var textFocus=!!(el && (el.tagName==="TEXTAREA" || (el.tagName==="INPUT" && !/^(?:button|checkbox|radio|file|submit|range|color|reset|image|hidden)$/i.test(el.type)) || el.isContentEditable));
+  var keyboard=!!(textFocus && vv && Math.abs(vv.scale-1)<.05 && (window.innerHeight-vv.height>100 || vv.height<480));
+  document.body.classList.toggle("is-keyboard",keyboard);
+  if(keyboard){
+    root.style.setProperty("--viewport-height",Math.round(vv.height)+"px");
+    root.style.setProperty("--viewport-top",Math.round(vv.pageTop||0)+"px");
+  } else {
+    root.style.removeProperty("--viewport-height");
+    root.style.removeProperty("--viewport-top");
+  }
+  setDockSpace();
+}
+function onViewportChange(){ requestAnimationFrame(syncViewport); }
 
 /* ---------- screens: training ---------- */
 
@@ -1151,7 +1184,7 @@ function activeSet(p, si){
     S.log[k]=record; save(); buzz(6); render();
   }
   function paperValue(v,field,ghost,unit){
-    var step=field==="w"?2.5:1,name=field==="w"?(weightNote(p.x)||"Вес"):"Повторы";
+    var step=field==="w"?weightStep(p.x):1,name=field==="w"?(weightNote(p.x)||"Вес"):"Повторы";
     return h("div",{class:"paper-counter"},pocket(v,field,ghost,unit),
       h("div",{class:"paper-counter-buttons"},
         btn("paper-step","−",function(){stepValue(field,-step);},{"aria-label":"Уменьшить "+name,"data-fk":"paper-"+field+"-"}),
@@ -1526,7 +1559,7 @@ function renderSettings(root){
       row("Цель", GOAL_RU[p.goal], function(){ editStep("goal"); }),
       row("Дни и время", p.days+NB+"×"+NB+p.minutes+NB+"мин", function(){ editStep("time"); }),
       row("Схема", schemeName(p), function(){ editStep("scheme"); }),
-      row("Зал", p.equipment.length===5 ? "всё есть" : p.equipment.length+" из 5", function(){ editStep("gym"); }),
+      row("Зал", p.equipment.length===EQUIP.length ? "всё есть" : p.equipment.length+" из "+EQUIP.length, function(){ editStep("gym"); }),
       row("Здоровье", listOf((p.limits||[]).concat(p.redflags||[])), function(){ editStep("health"); }),
       row("Акцент", p.emphasis && p.emphasis.length ? p.emphasis.length+" "+plural(p.emphasis.length,"группа","группы","групп") : "нет", function(){ editStep("emphasis"); }))));
   root.appendChild(h("section",{class:"group"},
@@ -1685,7 +1718,7 @@ function askFetch(payload, done){
     .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a); else done(x.j.err||"fail"); },
       function(){ clearTimeout(timer); done(navigator.onLine===false ? "offline" : "net"); });
 }
-function askScroll(){ window.scrollTo(0, document.documentElement.scrollHeight); }
+function askScroll(){ var log=document.querySelector("#app .chat"); if(log){ log.scrollTop=log.scrollHeight; requestAnimationFrame(function(){if(log.isConnected)log.scrollTop=log.scrollHeight;}); } }
 function renderAsk(root){
   var ex=askCtx && askCtx.exercise;
   var empty=!chat.length && !askBusy && !askErr;
@@ -1739,7 +1772,7 @@ function renderAsk(root){
 
 var LIMITS=[["low_back","Поясница"],["knee","Колени"],["shoulder","Плечи"],["elbow","Локти"],["wrist","Запястья"],["hip","Тазобедренный сустав"],["hernia","Грыжа в прошлом"]];
 var REDFLAGS=[["rest_pain","Боль в покое или ночью"],["numb","Онемение, прострелы"],["acute","Свежая травма, операция"],["bulge","Боль в паху при кашле"],["lock","Сустав заклинивает"]];
-var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"]];
+var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"],["kb","Гиря"]];
 var EMPH=[["chest","Грудь"],["lats","Спина"],["sdelt","Плечи"],["biceps","Бицепс"],["triceps","Трицепс"],["quads","Ноги"],["glutes","Ягодицы"],["core","Пресс"]];
 var FOOD=[
   ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"]]],
@@ -1846,7 +1879,7 @@ var STEPS={
     if(subs.length){
       out=out.concat(subs);
       var last=subs[subs.length-1];
-      setTimeout(function(){ var r=last.getBoundingClientRect(), lim=window.innerHeight-120; if(r.bottom>lim) window.scrollBy({top:r.bottom-lim, behavior:reduceMotion()?"auto":"smooth"}); }, 0);
+      setTimeout(function(){ var app=$("app"), r=last.getBoundingClientRect(), lim=app.getBoundingClientRect().bottom-120; if(r.bottom>lim) app.scrollBy({top:r.bottom-lim, behavior:reduceMotion()?"auto":"smooth"}); }, 0);
     }
     return out;
   }, check:function(){ return {}; }},
@@ -2014,7 +2047,7 @@ function render(){
   if(S.step==="app" && !S.program) S.step="welcome";
   if(S.step==="summary" && S.summary==null) S.step="app";
   var root=$("app"); if(!root) return;
-  var key=viewKey(), same=key===lastView, y=window.scrollY;
+  var key=viewKey(), same=key===lastView, y=root.scrollTop, oldChat=root.querySelector(".chat"), chatY=oldChat?oldChat.scrollTop:0;
   var act=document.activeElement, fk=pendingFocus || (act && ($("app").contains(act) || $("dock").contains(act)) ? focusKey(act) : null);
   pendingFocus=null;
   root.innerHTML="";
@@ -2035,7 +2068,8 @@ function render(){
     else renderTrain(root);
   }
   renderDock();
-  window.scrollTo(0, same ? y : 0);
+  root.scrollTop=same?y:0;
+  var newChat=root.querySelector(".chat"); if(newChat && same)newChat.scrollTop=chatY;
   if(!same && key==="train") reveal="auto";
   if(reveal) revealActive(reveal);
   reveal=null;
@@ -2044,6 +2078,7 @@ function render(){
   // just loses focus as before.
   if(fk && !sheetFn && !refocus(document.body, fk) && same && /^(go-|puck-|val-|act-|rest-)/.test(fk)) focusNext();
   lastView=key;
+  syncViewport();
   ping();
 }
 // The control that had focus is gone (a set was logged, rest ended): go to what comes next.
@@ -2057,7 +2092,7 @@ function updateTopbar(){
   if(!bar) return;
   if(!head || S.step!=="app"){ bar.className=""; return; }
   var r=head.querySelector(".head-title").getBoundingClientRect();
-  bar.className=r.top<0 ? "is-on" : "";
+  bar.className=r.top<$("app").getBoundingClientRect().top ? "is-on" : "";
 }
 function renderTopbar(){
   var bar=$("topbar"); if(!bar) return;
@@ -2067,29 +2102,35 @@ function renderTopbar(){
   var title=head.querySelector(".head-title").textContent, week=head.querySelector(".week"), hasBack=!!head.querySelector(".back-btn");
   bar.appendChild(h("div",{class:"topbar-in"},
     hasBack ? h("button",{class:"icon-btn topbar-back", type:"button", tabindex:"-1", onclick:back}, icon("back")) : null,
-    h("button",{class:"topbar-title", type:"button", tabindex:"-1", onclick:function(){ try{ window.scrollTo({top:0, behavior:reduceMotion()?"auto":"smooth"}); }catch(e){ window.scrollTo(0,0); } }},
+    h("button",{class:"topbar-title", type:"button", tabindex:"-1", onclick:function(){ var app=$("app"); try{ app.scrollTo({top:0, behavior:reduceMotion()?"auto":"smooth"}); }catch(e){ app.scrollTop=0; } }},
       h("b",null, title), week ? h("span",null, week.textContent) : null)));
   updateTopbar();
 }
-window.addEventListener("scroll", updateTopbar, {passive:true});
+$("app").addEventListener("scroll", updateTopbar, {passive:true});
 
 // Keep the set you are doing above the dock: on entering the screen and after each set.
 var reveal=null;
 function revealActive(behavior){
   var el=document.querySelector(".act, .set.next"); if(!el) return;
-  var r=el.getBoundingClientRect(), dockH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock"))||0;
-  var limit=window.innerHeight-dockH-52;
-  if(r.bottom>limit || r.top<0){
-    var target=window.scrollY+r.bottom-limit;
-    if(r.top-(r.bottom-limit)<60) target=window.scrollY+r.top-60;
-    try{ window.scrollTo({top:Math.max(0,target), behavior:reduceMotion() ? "auto" : behavior}); }catch(e){ window.scrollTo(0, Math.max(0,target)); }
+  var app=$("app"), r=el.getBoundingClientRect(), bounds=app.getBoundingClientRect();
+  var limit=bounds.bottom-12, top=bounds.top+60;
+  if(r.bottom>limit || r.top<top){
+    var target=app.scrollTop+r.bottom-limit;
+    if(r.top-(r.bottom-limit)<top && r.height<=limit-top) target=app.scrollTop+r.top-top;
+    try{ app.scrollTo({top:Math.max(0,target), behavior:reduceMotion() ? "auto" : behavior}); }catch(e){ app.scrollTop=Math.max(0,target); }
   }
 }
 
 document.addEventListener("touchend", unlockAudio, {capture:true, passive:true});
 document.addEventListener("click", unlockAudio, true);
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && sheetFn) closeSheet(); });
-window.addEventListener("resize", setDockSpace);
+window.addEventListener("resize",onViewportChange,{passive:true});
+if(window.visualViewport){ visualViewport.addEventListener("resize",onViewportChange,{passive:true}); visualViewport.addEventListener("scroll",onViewportChange,{passive:true}); }
+document.addEventListener("focusin",onViewportChange);
+document.addEventListener("focusout",onViewportChange);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")onViewportChange();});
+window.addEventListener("pageshow",onViewportChange);
+if(window.ResizeObserver){new ResizeObserver(setDockSpace).observe($("dock"));}
 try{ history.scrollRestoration="manual"; }catch(e){}
 applyTheme();
 if(!storageOk) storageWarning();

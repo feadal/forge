@@ -55,10 +55,10 @@
 
 /* ---------- base ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-padding-top:96px;background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
-body{margin:0;min-height:100svh;background:var(--ground);color:var(--ink);font-family:var(--font);
+html{height:100%;overflow:hidden;background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;position:absolute;top:var(--viewport-top,0px);left:0;right:0;height:100%;height:100dvh;height:var(--viewport-height,100dvh);display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top,0px);background:var(--ground);color:var(--ink);font-family:var(--font);
   font-size:17px;line-height:22px;letter-spacing:-.022em;font-variant-numeric:tabular-nums;
-  -webkit-font-smoothing:antialiased;overflow-x:clip}
+  -webkit-font-smoothing:antialiased;overflow:hidden}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;background:none;margin:0;padding:0;cursor:pointer;
@@ -70,9 +70,9 @@ button:disabled{cursor:default;opacity:.35}
 input{font:inherit;color:inherit;letter-spacing:inherit}
 noscript{display:block;padding:24px var(--m)}
 
-#app{max-width:520px;margin:0 auto;
-  padding:max(env(safe-area-inset-top), 12px) 0 calc(var(--dock) + 28px);overflow-x:clip}
-#app.view-wizard,#app.view-redflag,#app.view-summary,#app.view-welcome{min-height:100svh;display:flex;flex-direction:column;padding-bottom:0}
+#app{width:100%;max-width:520px;flex:1 1 0;min-height:0;margin:0 auto;
+  padding:12px 0 16px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-top:96px;scroll-padding-bottom:16px}
+#app.view-wizard,#app.view-redflag,#app.view-summary,#app.view-welcome{min-height:0;display:flex;flex-direction:column;padding-bottom:0}
 #app.view-wizard .bottom-action,#app.view-redflag .bottom-action,#app.view-summary .bottom-action,#app.view-welcome .bottom-action{margin-top:auto}
 .welcome{flex:1}
 
@@ -114,7 +114,7 @@ noscript{display:block;padding:24px var(--m)}
 .bottom-action.stack{display:grid;gap:8px}
 
 /* ---------- header ---------- */
-#topbar{position:fixed;left:0;right:0;top:0;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-6px);
+#topbar{position:absolute;left:0;right:0;top:0;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-6px);
   transition:opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s}
 #topbar.is-on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 .topbar-in{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;max-width:520px;margin:0 auto;
@@ -217,12 +217,10 @@ noscript{display:block;padding:24px var(--m)}
 @keyframes rise{from{transform:translateY(16px) scale(.96);opacity:0}}
 
 /* ---------- dock: session pill, rest platform, tab bar ---------- */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;pointer-events:none}
-#dock.is-on{display:flex;flex-direction:column;gap:8px;padding:0 var(--m) var(--safe-b);max-width:520px;margin:0 auto}
+#dock{position:relative;z-index:20;display:none;pointer-events:none;flex:none;width:100%;background:var(--ground)}
+#dock.is-on{display:flex;flex-direction:column;gap:8px;padding:5px var(--m) var(--safe-b);max-width:520px;margin:0 auto}
 #dock > *{pointer-events:auto}
-.dock-fade{position:absolute;z-index:-1;pointer-events:none!important;left:0;right:0;bottom:0;top:-44px;
-  background:linear-gradient(to bottom, transparent, var(--ground) 44px)}
-#dock.is-resting .dock-fade{top:-56px}
+.dock-fade{display:none}
 
 .session{height:52px;border-radius:26px;background:var(--glass);color:var(--ink);
   -webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);
@@ -259,10 +257,10 @@ noscript{display:block;padding:24px var(--m)}
 .tab.is-on{background:var(--tab-on);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shade),.08)}
 
 /* ---------- sheet ---------- */
-#sheet{position:fixed;inset:0;z-index:40;display:none}
+#sheet{position:absolute;inset:0;z-index:40;display:none}
 #sheet.is-open{display:block}
 .scrim{position:absolute;inset:0;background:var(--scrim)}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:92svh;overflow:auto;
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:92%;overflow:auto;
   background:var(--sheet);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   padding:8px var(--m) calc(var(--safe-b) + 8px);box-shadow:0 -12px 40px rgba(var(--shade),.12);
   transition:transform .25s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
@@ -320,7 +318,7 @@ noscript{display:block;padding:24px var(--m)}
 
 /* ---------- forms: options, chips, segmented, number fields ---------- */
 .wiz-head{position:sticky;top:0;z-index:5;isolation:isolate;display:flex;align-items:center;gap:12px;padding:4px var(--m) 4px calc(var(--m) - 12px);min-height:52px;
-  margin-top:calc(-1 * max(env(safe-area-inset-top), 12px));padding-top:calc(max(env(safe-area-inset-top), 12px) + 4px);
+  margin-top:-12px;padding-top:16px;
   background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
 .progress{flex:1;height:4px;border-radius:2px;background:var(--band);overflow:hidden;margin-right:var(--m)}
 .progress i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -473,7 +471,7 @@ button.row:active{background:var(--band)}
 .sum-next b{color:var(--ink);font-weight:600}
 
 /* welcome and red flag */
-.welcome{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px var(--m)}
+.welcome{min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px var(--m)}
 .welcome-name{font-size:56px;line-height:52px;font-weight:800;letter-spacing:-.04em}
 .welcome-bar{margin:0 calc(-1 * var(--m))}
 .welcome-line{color:var(--ink-2);max-width:20em;text-wrap:pretty}
@@ -482,7 +480,7 @@ button.row:active{background:var(--band)}
 .flag-list{padding:16px var(--m) 0;display:grid;gap:6px}
 .flag-list li{font-weight:600}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--dock) + 12px);z-index:50;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+#toast{position:absolute;left:50%;bottom:calc(var(--dock) + 12px);z-index:50;transform:translate(-50%,8px);opacity:0;pointer-events:none;
   background:var(--rubber);color:var(--on-rubber);padding:10px 16px;border-radius:20px;font-size:15px;line-height:20px;
   transition:opacity .2s cubic-bezier(.2,.8,.2,1), transform .2s cubic-bezier(.2,.8,.2,1)}
 #toast.is-show{opacity:1;transform:translate(-50%,0)}
@@ -507,8 +505,10 @@ button.row:active{background:var(--band)}
 .ask-link{padding:4px var(--m) 0}
 .chip-icon{gap:6px}
 .chip-icon .i-chip{width:18px;height:18px;margin:0}
-#app.view-ask{min-height:100svh;display:flex;flex-direction:column}
-.chat{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px var(--m) 8px}
+#app.view-ask{min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:4px}
+#app.view-ask>.head{flex:none}
+.chat{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;display:flex;flex-direction:column;gap:14px;padding:20px var(--m) 8px}
+.chat>*{flex:none}
 .chat .chip{text-align:left}
 .msg{max-width:100%;white-space:pre-line;overflow-wrap:anywhere}
 .msg-u{align-self:flex-end;max-width:82%;display:grid;gap:6px;justify-items:end}
@@ -517,8 +517,8 @@ button.row:active{background:var(--band)}
 .msg-m{color:var(--ink)}
 .msg-wait{color:var(--ink-3);font-size:28px;line-height:22px;font-weight:600}
 .msg-err{color:var(--danger);font-size:15px;line-height:20px}
-/* Above the whole dock, so the dock fade does not wash over it. */
-.ask-bar{position:sticky;bottom:calc(var(--dock) + 10px);z-index:21;margin:8px 12px 0;padding:6px;border-radius:var(--r-slab);
+/* Composer is a normal flex row, outside the scrolling conversation. */
+.ask-bar{position:relative;flex:none;margin:8px 12px 0;padding:6px;border-radius:var(--r-slab);
   background:var(--pocket);box-shadow:0 8px 28px rgba(var(--shade),.12),0 1px 3px rgba(var(--shade),.06);display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .ask-row{display:flex;align-items:flex-end;gap:4px}
 .ask-row .icon-btn{margin:0}
@@ -598,7 +598,7 @@ button.row:active{background:var(--band)}
 .paper-data-list{margin:0 var(--m);padding:0 11px}.paper-data-row{width:100%;min-height:65px;display:flex;align-items:center;gap:9px;text-align:left;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.paper-data-row:last-child{border-bottom:0}.paper-data-row:active{background:var(--band)}.paper-data-value .paper-positive{color:var(--accent);font-weight:650}.paper-date{width:38px;height:42px;gap:0;line-height:17px;background:var(--band)}.paper-date b{font-size:17px;font-weight:750}.paper-date small{font-size:10px;font-weight:500}
 .paper-empty{margin:16px var(--m) 0;padding:20px;display:grid;gap:11px;color:var(--ink-2)}.paper-empty h2{font-size:20px;line-height:25px;color:var(--ink)}.paper-empty p{font-size:14px;line-height:20px}.paper-empty-history{margin:0 var(--m);font-size:14px;color:var(--ink-3);padding:12px;background:var(--band);border-radius:10px}
 .view-food-details .facts,.view-ex .facts,.view-ex .rows,.view-ex .chart-wrap{margin:12px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);background:var(--pocket);border-radius:14px;padding:9px 12px}.view-ex .group .rows,.view-ex .group .chart-wrap{margin:0}.view-ex .row{padding-left:0;padding-right:0}
-#app.view-ask{min-height:100svh}.view-ask .head-nav{margin-bottom:0}.view-ask .chat{padding-top:16px;gap:12px}.paper-ask-intro{padding:18px 17px 19px;display:grid;gap:6px;background:linear-gradient(145deg,var(--pocket),var(--accent-tint))}
+#app.view-ask{min-height:0}.view-ask .head-nav{margin-bottom:0}.view-ask .chat{padding-top:16px;gap:12px}.paper-ask-intro{padding:18px 17px 19px;display:grid;gap:6px;background:linear-gradient(145deg,var(--pocket),var(--accent-tint))}
 .paper-ai-icon{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);width:49px;height:49px;border-radius:15px;margin-bottom:5px}.paper-ai-icon .ic{width:30px;height:30px}.paper-ask-intro h2{font-weight:800;font-size:26px;line-height:29px;letter-spacing:-.04em}.paper-ask-intro p{font-size:15px;color:var(--ink-2);line-height:21px}.paper-ask-ideas{display:grid;gap:8px}.paper-idea{width:100%}.paper-idea:active,.paper-feature-action:active{background:var(--accent-tint)}.paper-idea>.ic,.paper-feature-action>.ic{width:16px;height:16px;color:var(--ink-3)}
 .view-ask .msg-u p{background:var(--accent);color:var(--on-accent);border-radius:15px 15px 4px 15px;font-size:15px;line-height:22px;padding:11px 13px}
 .paper-answer{padding:12px 13px 14px;display:grid;gap:9px;max-width:100%;min-width:0}.paper-answer-label{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:12px;font-weight:700;letter-spacing:.04em}.paper-answer-label .paper-feature-icon{width:28px;height:28px;border-radius:8px}.paper-answer-label .ic{width:18px;height:18px}.paper-answer .msg-m{font-size:15px;line-height:23px}.paper-answer .msg-wait{font-size:25px}
@@ -614,3 +614,23 @@ button.row:active{background:var(--band)}
 .paper-rest-notify-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
 .paper-rest-notify-actions .btn{min-height:44px;font-size:14px}
 .platform .rest-push-status{font-size:11px;line-height:15px;color:var(--ink-2);text-align:center;padding:0 12px 5px}
+
+/* A single app viewport: content scrolls above the dock, never underneath it.
+   On secondary screens the timer takes one compact row instead of covering the page. */
+#dock.is-compact .platform{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:5px 7px}
+#dock.is-compact .pl-top{flex:1;min-width:0;align-items:center;gap:8px;padding:0}
+#dock.is-compact .pl-time{font-size:clamp(27px,8vw,36px);line-height:1;font-weight:800;white-space:nowrap}
+#dock.is-compact .pl-bar,#dock.is-compact .nx{display:none}
+#dock.is-compact .pl-bottom{padding:0;gap:0;justify-content:flex-end}
+#dock.is-compact .plus,#dock.is-compact .skip{height:38px;min-width:0;padding:0 10px;font-size:13px;border-radius:12px;white-space:nowrap;margin:0}
+#dock.is-compact .rest-push-status{flex:0 0 100%;padding:2px 6px 0;font-size:10px;line-height:14px}
+body.is-keyboard{padding-top:0}
+body.is-keyboard #dock{padding-bottom:4px}
+body.is-keyboard #dock .tabbar,body.is-keyboard #dock .rest-push-status{display:none}
+body.is-keyboard .view-ask>.head{padding-top:0}
+body.is-keyboard #app.view-ask{padding-top:0}
+body.is-keyboard .view-ask .head-nav{display:none}
+body.is-keyboard .view-ask .ask-input{max-height:72px}
+body.is-keyboard .view-ask .att img{width:44px;height:44px}
+body.is-keyboard .view-ask .ask-bar{margin-top:3px;margin-bottom:0}
+@media (max-height:420px){.view-ask .ask-input{max-height:72px}.view-ask .att img{width:44px;height:44px}.view-ask .head-row{min-height:38px}}

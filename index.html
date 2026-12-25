@@ -75,10 +75,10 @@
 
 /* ---------- base ---------- */
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{scroll-padding-top:96px;background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior-y:none}
-body{margin:0;min-height:100svh;background:var(--ground);color:var(--ink);font-family:var(--font);
+html{height:100%;overflow:hidden;background:var(--ground);-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none}
+body{margin:0;position:absolute;top:var(--viewport-top,0px);left:0;right:0;height:100%;height:100dvh;height:var(--viewport-height,100dvh);display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top,0px);background:var(--ground);color:var(--ink);font-family:var(--font);
   font-size:17px;line-height:22px;letter-spacing:-.022em;font-variant-numeric:tabular-nums;
-  -webkit-font-smoothing:antialiased;overflow-x:clip}
+  -webkit-font-smoothing:antialiased;overflow:hidden}
 h1,h2,h3,p,ul,ol,dl,dd,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 button{font:inherit;color:inherit;letter-spacing:inherit;background:none;margin:0;padding:0;cursor:pointer;
@@ -90,9 +90,9 @@ button:disabled{cursor:default;opacity:.35}
 input{font:inherit;color:inherit;letter-spacing:inherit}
 noscript{display:block;padding:24px var(--m)}
 
-#app{max-width:520px;margin:0 auto;
-  padding:max(env(safe-area-inset-top), 12px) 0 calc(var(--dock) + 28px);overflow-x:clip}
-#app.view-wizard,#app.view-redflag,#app.view-summary,#app.view-welcome{min-height:100svh;display:flex;flex-direction:column;padding-bottom:0}
+#app{width:100%;max-width:520px;flex:1 1 0;min-height:0;margin:0 auto;
+  padding:12px 0 16px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-padding-top:96px;scroll-padding-bottom:16px}
+#app.view-wizard,#app.view-redflag,#app.view-summary,#app.view-welcome{min-height:0;display:flex;flex-direction:column;padding-bottom:0}
 #app.view-wizard .bottom-action,#app.view-redflag .bottom-action,#app.view-summary .bottom-action,#app.view-welcome .bottom-action{margin-top:auto}
 .welcome{flex:1}
 
@@ -134,7 +134,7 @@ noscript{display:block;padding:24px var(--m)}
 .bottom-action.stack{display:grid;gap:8px}
 
 /* ---------- header ---------- */
-#topbar{position:fixed;left:0;right:0;top:0;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-6px);
+#topbar{position:absolute;left:0;right:0;top:0;z-index:15;pointer-events:none;opacity:0;visibility:hidden;transform:translateY(-6px);
   transition:opacity .18s ease-out, transform .18s ease-out, visibility 0s linear .18s}
 #topbar.is-on{opacity:1;visibility:visible;transform:none;pointer-events:auto;transition-delay:0s}
 .topbar-in{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;max-width:520px;margin:0 auto;
@@ -237,12 +237,10 @@ noscript{display:block;padding:24px var(--m)}
 @keyframes rise{from{transform:translateY(16px) scale(.96);opacity:0}}
 
 /* ---------- dock: session pill, rest platform, tab bar ---------- */
-#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;pointer-events:none}
-#dock.is-on{display:flex;flex-direction:column;gap:8px;padding:0 var(--m) var(--safe-b);max-width:520px;margin:0 auto}
+#dock{position:relative;z-index:20;display:none;pointer-events:none;flex:none;width:100%;background:var(--ground)}
+#dock.is-on{display:flex;flex-direction:column;gap:8px;padding:5px var(--m) var(--safe-b);max-width:520px;margin:0 auto}
 #dock > *{pointer-events:auto}
-.dock-fade{position:absolute;z-index:-1;pointer-events:none!important;left:0;right:0;bottom:0;top:-44px;
-  background:linear-gradient(to bottom, transparent, var(--ground) 44px)}
-#dock.is-resting .dock-fade{top:-56px}
+.dock-fade{display:none}
 
 .session{height:52px;border-radius:26px;background:var(--glass);color:var(--ink);
   -webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2);
@@ -279,10 +277,10 @@ noscript{display:block;padding:24px var(--m)}
 .tab.is-on{background:var(--tab-on);color:var(--ink);box-shadow:0 1px 3px rgba(var(--shade),.08)}
 
 /* ---------- sheet ---------- */
-#sheet{position:fixed;inset:0;z-index:40;display:none}
+#sheet{position:absolute;inset:0;z-index:40;display:none}
 #sheet.is-open{display:block}
 .scrim{position:absolute;inset:0;background:var(--scrim)}
-.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:92svh;overflow:auto;
+.sheet{position:absolute;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;max-height:92%;overflow:auto;
   background:var(--sheet);border-radius:var(--r-sheet) var(--r-sheet) 0 0;
   padding:8px var(--m) calc(var(--safe-b) + 8px);box-shadow:0 -12px 40px rgba(var(--shade),.12);
   transition:transform .25s cubic-bezier(.2,.8,.2,1);touch-action:pan-y}
@@ -340,7 +338,7 @@ noscript{display:block;padding:24px var(--m)}
 
 /* ---------- forms: options, chips, segmented, number fields ---------- */
 .wiz-head{position:sticky;top:0;z-index:5;isolation:isolate;display:flex;align-items:center;gap:12px;padding:4px var(--m) 4px calc(var(--m) - 12px);min-height:52px;
-  margin-top:calc(-1 * max(env(safe-area-inset-top), 12px));padding-top:calc(max(env(safe-area-inset-top), 12px) + 4px);
+  margin-top:-12px;padding-top:16px;
   background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
 .progress{flex:1;height:4px;border-radius:2px;background:var(--band);overflow:hidden;margin-right:var(--m)}
 .progress i{display:block;height:100%;background:var(--ink);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
@@ -493,7 +491,7 @@ button.row:active{background:var(--band)}
 .sum-next b{color:var(--ink);font-weight:600}
 
 /* welcome and red flag */
-.welcome{min-height:calc(100svh - 160px);display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px var(--m)}
+.welcome{min-height:0;display:flex;flex-direction:column;justify-content:center;gap:28px;padding:24px var(--m)}
 .welcome-name{font-size:56px;line-height:52px;font-weight:800;letter-spacing:-.04em}
 .welcome-bar{margin:0 calc(-1 * var(--m))}
 .welcome-line{color:var(--ink-2);max-width:20em;text-wrap:pretty}
@@ -502,7 +500,7 @@ button.row:active{background:var(--band)}
 .flag-list{padding:16px var(--m) 0;display:grid;gap:6px}
 .flag-list li{font-weight:600}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--dock) + 12px);z-index:50;transform:translate(-50%,8px);opacity:0;pointer-events:none;
+#toast{position:absolute;left:50%;bottom:calc(var(--dock) + 12px);z-index:50;transform:translate(-50%,8px);opacity:0;pointer-events:none;
   background:var(--rubber);color:var(--on-rubber);padding:10px 16px;border-radius:20px;font-size:15px;line-height:20px;
   transition:opacity .2s cubic-bezier(.2,.8,.2,1), transform .2s cubic-bezier(.2,.8,.2,1)}
 #toast.is-show{opacity:1;transform:translate(-50%,0)}
@@ -527,8 +525,10 @@ button.row:active{background:var(--band)}
 .ask-link{padding:4px var(--m) 0}
 .chip-icon{gap:6px}
 .chip-icon .i-chip{width:18px;height:18px;margin:0}
-#app.view-ask{min-height:100svh;display:flex;flex-direction:column}
-.chat{flex:1;display:flex;flex-direction:column;gap:14px;padding:20px var(--m) 8px}
+#app.view-ask{min-height:0;display:flex;flex-direction:column;overflow:hidden;padding-bottom:4px}
+#app.view-ask>.head{flex:none}
+.chat{flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;display:flex;flex-direction:column;gap:14px;padding:20px var(--m) 8px}
+.chat>*{flex:none}
 .chat .chip{text-align:left}
 .msg{max-width:100%;white-space:pre-line;overflow-wrap:anywhere}
 .msg-u{align-self:flex-end;max-width:82%;display:grid;gap:6px;justify-items:end}
@@ -537,8 +537,8 @@ button.row:active{background:var(--band)}
 .msg-m{color:var(--ink)}
 .msg-wait{color:var(--ink-3);font-size:28px;line-height:22px;font-weight:600}
 .msg-err{color:var(--danger);font-size:15px;line-height:20px}
-/* Above the whole dock, so the dock fade does not wash over it. */
-.ask-bar{position:sticky;bottom:calc(var(--dock) + 10px);z-index:21;margin:8px 12px 0;padding:6px;border-radius:var(--r-slab);
+/* Composer is a normal flex row, outside the scrolling conversation. */
+.ask-bar{position:relative;flex:none;margin:8px 12px 0;padding:6px;border-radius:var(--r-slab);
   background:var(--pocket);box-shadow:0 8px 28px rgba(var(--shade),.12),0 1px 3px rgba(var(--shade),.06);display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
 .ask-row{display:flex;align-items:flex-end;gap:4px}
 .ask-row .icon-btn{margin:0}
@@ -618,7 +618,7 @@ button.row:active{background:var(--band)}
 .paper-data-list{margin:0 var(--m);padding:0 11px}.paper-data-row{width:100%;min-height:65px;display:flex;align-items:center;gap:9px;text-align:left;padding:10px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 8%,transparent)}.paper-data-row:last-child{border-bottom:0}.paper-data-row:active{background:var(--band)}.paper-data-value .paper-positive{color:var(--accent);font-weight:650}.paper-date{width:38px;height:42px;gap:0;line-height:17px;background:var(--band)}.paper-date b{font-size:17px;font-weight:750}.paper-date small{font-size:10px;font-weight:500}
 .paper-empty{margin:16px var(--m) 0;padding:20px;display:grid;gap:11px;color:var(--ink-2)}.paper-empty h2{font-size:20px;line-height:25px;color:var(--ink)}.paper-empty p{font-size:14px;line-height:20px}.paper-empty-history{margin:0 var(--m);font-size:14px;color:var(--ink-3);padding:12px;background:var(--band);border-radius:10px}
 .view-food-details .facts,.view-ex .facts,.view-ex .rows,.view-ex .chart-wrap{margin:12px var(--m) 0;border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);background:var(--pocket);border-radius:14px;padding:9px 12px}.view-ex .group .rows,.view-ex .group .chart-wrap{margin:0}.view-ex .row{padding-left:0;padding-right:0}
-#app.view-ask{min-height:100svh}.view-ask .head-nav{margin-bottom:0}.view-ask .chat{padding-top:16px;gap:12px}.paper-ask-intro{padding:18px 17px 19px;display:grid;gap:6px;background:linear-gradient(145deg,var(--pocket),var(--accent-tint))}
+#app.view-ask{min-height:0}.view-ask .head-nav{margin-bottom:0}.view-ask .chat{padding-top:16px;gap:12px}.paper-ask-intro{padding:18px 17px 19px;display:grid;gap:6px;background:linear-gradient(145deg,var(--pocket),var(--accent-tint))}
 .paper-ai-icon{display:grid;place-items:center;background:var(--accent);color:var(--on-accent);width:49px;height:49px;border-radius:15px;margin-bottom:5px}.paper-ai-icon .ic{width:30px;height:30px}.paper-ask-intro h2{font-weight:800;font-size:26px;line-height:29px;letter-spacing:-.04em}.paper-ask-intro p{font-size:15px;color:var(--ink-2);line-height:21px}.paper-ask-ideas{display:grid;gap:8px}.paper-idea{width:100%}.paper-idea:active,.paper-feature-action:active{background:var(--accent-tint)}.paper-idea>.ic,.paper-feature-action>.ic{width:16px;height:16px;color:var(--ink-3)}
 .view-ask .msg-u p{background:var(--accent);color:var(--on-accent);border-radius:15px 15px 4px 15px;font-size:15px;line-height:22px;padding:11px 13px}
 .paper-answer{padding:12px 13px 14px;display:grid;gap:9px;max-width:100%;min-width:0}.paper-answer-label{display:flex;gap:8px;align-items:center;color:var(--ink-2);font-size:12px;font-weight:700;letter-spacing:.04em}.paper-answer-label .paper-feature-icon{width:28px;height:28px;border-radius:8px}.paper-answer-label .ic{width:18px;height:18px}.paper-answer .msg-m{font-size:15px;line-height:23px}.paper-answer .msg-wait{font-size:25px}
@@ -634,6 +634,26 @@ button.row:active{background:var(--band)}
 .paper-rest-notify-actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:7px}
 .paper-rest-notify-actions .btn{min-height:44px;font-size:14px}
 .platform .rest-push-status{font-size:11px;line-height:15px;color:var(--ink-2);text-align:center;padding:0 12px 5px}
+
+/* A single app viewport: content scrolls above the dock, never underneath it.
+   On secondary screens the timer takes one compact row instead of covering the page. */
+#dock.is-compact .platform{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:5px 7px}
+#dock.is-compact .pl-top{flex:1;min-width:0;align-items:center;gap:8px;padding:0}
+#dock.is-compact .pl-time{font-size:clamp(27px,8vw,36px);line-height:1;font-weight:800;white-space:nowrap}
+#dock.is-compact .pl-bar,#dock.is-compact .nx{display:none}
+#dock.is-compact .pl-bottom{padding:0;gap:0;justify-content:flex-end}
+#dock.is-compact .plus,#dock.is-compact .skip{height:38px;min-width:0;padding:0 10px;font-size:13px;border-radius:12px;white-space:nowrap;margin:0}
+#dock.is-compact .rest-push-status{flex:0 0 100%;padding:2px 6px 0;font-size:10px;line-height:14px}
+body.is-keyboard{padding-top:0}
+body.is-keyboard #dock{padding-bottom:4px}
+body.is-keyboard #dock .tabbar,body.is-keyboard #dock .rest-push-status{display:none}
+body.is-keyboard .view-ask>.head{padding-top:0}
+body.is-keyboard #app.view-ask{padding-top:0}
+body.is-keyboard .view-ask .head-nav{display:none}
+body.is-keyboard .view-ask .ask-input{max-height:72px}
+body.is-keyboard .view-ask .att img{width:44px;height:44px}
+body.is-keyboard .view-ask .ask-bar{margin-top:3px;margin-bottom:0}
+@media (max-height:420px){.view-ask .ask-input{max-height:72px}.view-ask .att img{width:44px;height:44px}.view-ask .head-row{min-height:38px}}
 </style>
 </head>
 <body>
@@ -724,47 +744,66 @@ const EX = [
 
   {id:"hanging_leg_raise", n:"Подъём ног в висе", m:"core", eq:["bw"], t:"iso", pat:"core_flex", cue:"Без раскачки, скручивай таз"},
   {id:"cable_crunch", n:"Скручивания на блоке", m:"core", eq:["cable"], t:"iso", pat:"core_flex", cue:"Скругляй спину"},
-  {id:"plank", n:"Планка", m:"core", eq:["bw"], t:"iso", pat:"core_brace", cue:"Таз не проваливай"}
+  {id:"plank", n:"Планка", m:"core", eq:["bw"], t:"iso", pat:"core_brace", cue:"Таз не проваливай"},
+
+  // One kettlebell is enough; unilateral exercises count reps on each side.
+  {id:"kb_floor_press", n:"Жим гири лёжа на полу", m:"chest", sec:["fdelt","triceps"], eq:["kb"], t:"comp", pat:"hpress", cue:"Поочерёдно каждой рукой; запястье ровное, локоть контролируемо на пол"},
+  {id:"kb_row", n:"Тяга гири одной рукой", m:"lats", sec:["biceps","upback"], eq:["kb"], t:"comp", pat:"hpull", cue:"Свободная рука на бедре или опоре; тяни локоть к тазу, обе стороны"},
+  {id:"kb_pullover", n:"Пуловер с гирей лёжа на полу", m:"lats", eq:["kb"], t:"iso", pat:"pullover", cue:"Держи рукоять двумя руками, не прогибай поясницу"},
+  {id:"kb_wide_row", n:"Тяга гири в упоре к рёбрам", m:"upback", sec:["rdelt","biceps"], eq:["kb"], t:"comp", pat:"hpull_wide", cue:"Свободная рука в упоре, локоть чуть в сторону, обе стороны"},
+  {id:"kb_rear_row", n:"Тяга гири на заднюю дельту", m:"rdelt", sec:["upback"], eq:["kb"], t:"iso", pat:"rear", cue:"Лёгкая гиря, свободная рука в упоре; веди локтем в сторону, обе стороны"},
+  {id:"kb_press", n:"Жим гири стоя одной рукой", m:"sdelt", sec:["triceps"], eq:["kb"], t:"comp", pat:"vpress", cue:"Нейтральное запястье, рёбра вниз; не помогай ногами, обе стороны"},
+  {id:"kb_curl", n:"Сгибание руки с гирей", m:"biceps", eq:["kb"], t:"iso", pat:"curl", cue:"Локоть у корпуса, без раскачки; повторы на каждую руку"},
+  {id:"kb_overhead_ext", n:"Разгибание рук с гирей из-за головы", m:"triceps", eq:["kb"], t:"iso", pat:"tri_stretch", stretch:true, cue:"Держи гирю двумя руками, локти не разводи"},
+  {id:"kb_goblet_squat", n:"Гоблет-присед с гирей", m:"quads", sec:["glutes"], eq:["kb"], t:"comp", pat:"squat", stretch:true, cue:"Гиря у груди, колени по носкам, глубина без боли"},
+  {id:"kb_reverse_lunge", n:"Выпады назад с гирей", m:"quads", sec:["glutes"], eq:["kb"], t:"comp", pat:"lunge", stretch:true, cue:"Гиря у груди; шаг назад без рывка, повторы на каждую ногу"},
+  {id:"kb_rdl", n:"Румынская тяга с гирей", m:"hams", sec:["glutes"], eq:["kb"], t:"comp", pat:"hinge", stretch:true, cue:"Держи гирю двумя руками, таз назад, спина нейтральная"},
+  {id:"kb_bridge", n:"Ягодичный мост с гирей", m:"glutes", sec:["hams"], eq:["kb"], t:"comp", pat:"hinge", cue:"Удерживай гирю на тазу руками, не прогибай поясницу"},
+  {id:"kb_swing", n:"Махи гирей двумя руками", m:"glutes", sec:["hams","core"], eq:["kb"], t:"comp", pat:"swing", skilled:true, cue:"Только при освоенной технике; движение тазом, до уровня груди, без отказа"},
+  {id:"kb_calf_raise", n:"Подъём на носки с гирей", m:"calves", eq:["kb"], t:"iso", pat:"calf", stretch:true, cue:"Свободная рука в опоре; плавно вверх и вниз, обе стороны"},
+  {id:"kb_shrug", n:"Шраги с гирей", m:"traps", eq:["kb"], t:"iso", pat:"shrug", cue:"Плечо вверх без вращения; обе стороны"},
+  {id:"kb_suitcase_march", n:"Марш на месте с гирей в одной руке", m:"core", eq:["kb"], t:"iso", pat:"core_brace", cue:"Не наклоняй корпус; поднимай колени по очереди, смени руку и повтори"}
 ];
 
 const LIMITS = {
   low_back: {
     ru:"Поясница",
-    ban:["barbell_row","rdl","back_squat"],
+    ban:["barbell_row","rdl","back_squat","kb_rdl","kb_swing","kb_goblet_squat","kb_reverse_lunge","kb_suitcase_march"],
     note:"Тяги — только с упором грудью в лавку (убирает нагрузку с разгибателей). Присед заменён на жим ногами/гакк. Нагрузка лечит спину — но наращивай её постепенно."
   },
   knee: {
     ru:"Колени",
-    ban:["bulgarian_split","hack_squat"],
+    ban:["bulgarian_split","hack_squat","kb_reverse_lunge"],
     edit:{back_squat:{name:"Присед со штангой на ящик", cue:"Ящик на 10–15° выше угла, где начинается боль"},
-          leg_extension:{cue:"Лёгкий вес, неполная амплитуда"}},
+          leg_extension:{cue:"Лёгкий вес, неполная амплитуда"},
+          kb_goblet_squat:{cue:"Лёгкая гиря у груди, глубина только в безболезненной амплитуде"}},
     note:"Ограничь глубину приседа на 10–15° выше угла, где начинается боль (ставь ящик). Разгибания ног — лёгкие и в частичной амплитуде. Глубину возвращай по неделям."
   },
   shoulder: {
     ru:"Плечи",
-    ban:["ohp","dip"],
+    ban:["ohp","dip","kb_press","kb_pullover","kb_overhead_ext","kb_rear_row","kb_wide_row","kb_swing"],
     must:"facepull",
     note:"Никаких жимов и тяг из-за головы. Гантели вместо штанги — сустав сам выбирает траекторию. Face pull 2×/нед обязательно. Если жим болит — сузь амплитуду."
   },
   elbow: {
     ru:"Локти",
-    ban:["skullcrusher","bb_curl","pullup","barbell_row"],
+    ban:["skullcrusher","bb_curl","pullup","barbell_row","kb_overhead_ext","kb_swing"],
     reps:{biceps:"12–20", triceps:"12–20"},
     note:"Бицепс и трицепс: вес −40–50%, повторы 12–20, негатив 3–4 сек. Лямки на всех тягах. Прямой гриф заменён на гантели/канат. Восстановление занимает 6–12 недель — это нормально."
   },
   wrist: {
     ru:"Запястья",
-    ban:["bb_curl","dip"],
+    ban:["bb_curl","dip","kb_press","kb_floor_press","kb_overhead_ext","kb_swing"],
     note:"Кистевые бинты на жимах, лямки на тягах. Нейтральный хват (гантели, канат) вместо прямого грифа. Добавь лёгкие сгибания/разгибания запястий 2×/нед."
   },
   hernia: {
     ru:"Грыжа в прошлом",
-    ban:["rdl","back_squat","hanging_leg_raise","cable_crunch","ohp"],
+    ban:["rdl","back_squat","hanging_leg_raise","cable_crunch","ohp","kb_rdl","kb_swing","kb_goblet_squat","kb_reverse_lunge","kb_press","kb_suitcase_march"],
     note:"Без максимальных усилий и натуживания: выдох на усилии, воздух не задерживать. Пресс — только антидвижение (планка), без скручиваний и подъёмов ног в висе."
   },
   hip: {
     ru:"Тазобедренный сустав",
-    ban:["back_squat","bulgarian_split","hanging_leg_raise"],
+    ban:["back_squat","bulgarian_split","hanging_leg_raise","kb_reverse_lunge","kb_swing","kb_rdl","kb_suitcase_march"],
     note:"Ограничь глубину до угла без боли. Стойка шире, носки развернуть на 10–20°, пятки чуть выше (блины/штангетки). Глубину возвращай 8–12 недель."
   }
 };
@@ -964,6 +1003,7 @@ function maxExercises(minutes, level){
 }
 
 function repScheme(goal, ex, isMain){
+  if(ex.id==="kb_swing") return {reps:"10–15", rir:"3+"};
   if(goal==="str"){
     if(ex.t==="comp" && isMain) return {reps:"3–5", rir:"2"};
     if(ex.t==="comp") return {reps:"5–8", rir:"2"};
@@ -1019,7 +1059,7 @@ function generateProgram(input){
   const cap = sessionCap(input.minutes);
   const maxEx = maxExercises(input.minutes, input.level);
   const priority = ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
-  const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw"]);
+  const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
   const lims = (input.limits||[]).map(k=>LIMITS[k]).filter(Boolean);
   const banned = new Set();
   lims.forEach(L=> L.ban.forEach(id=>banned.add(id)));
@@ -1027,7 +1067,7 @@ function generateProgram(input){
   // Safe moves per muscle. A muscle takes one exercise per movement pattern, three at most.
   const pool = {}, pats = {};
   MUSCLES.forEach(m=>{
-    pool[m] = EX.filter(e=> e.m===m && e.eq.some(x=>eqSet.has(x)) && !banned.has(e.id));
+    pool[m] = EX.filter(e=> e.m===m && e.eq.some(x=>eqSet.has(x)) && !banned.has(e.id) && !(e.skilled && input.level==="beg"));
     pats[m] = Math.min(3, new Set(pool[m].map(e=>e.pat)).size);
   });
   const live = (m)=> vol[m]>0 && pats[m]>0;
@@ -1196,6 +1236,7 @@ function buildNotes(input, thin){
     notes.push("Кардио: 2–3 раза по 20–30 минут или 8–10 тысяч шагов в день. Дефицит в еде оно не заменяет.");
     notes.push("Сушка идёт правильно, если вес тела падает, а веса на штанге держатся.");
   }
+  if((input.equipment||[]).indexOf("kb")>=0) notes.push("Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
   return notes;
 }
 
@@ -1822,11 +1863,13 @@ function eqFor(x){
   for(var i=0;i<list.length;i++) if(have.indexOf(list[i])>=0) return list[i];
   return list[0] || "";
 }
-function loadKind(x){ var e=eqFor(x); return e==="bb" ? "bar" : e==="db" ? "db" : (e==="cable" || e==="machine") ? "stack" : e==="bw" ? "bw" : ""; }
+function loadKind(x){ var e=eqFor(x); return e==="bb" ? "bar" : e==="db" ? "db" : e==="kb" ? "kb" : (e==="cable" || e==="machine") ? "stack" : e==="bw" ? "bw" : ""; }
 // What the weight field means when it is not obvious: a short caption under the field,
 // the full name for screen readers, and the keypad's longer line.
 var WEIGHT_NOTE={db:{short:"Одна гантель", name:"Вес одной гантели", long:"Вес одной гантели"},
+  kb:{short:"Одна гиря", name:"Вес одной гири", long:"Вес одной гири; для односторонних движений повторы на каждую сторону"},
   bw:{short:"Доп. вес", name:"Дополнительный вес", long:"Только дополнительный вес, без него оставь пустым"}};
+function weightStep(x){ return loadKind(x)==="kb" ? 2 : 2.5; }
 function weightNote(x, form){ var n=WEIGHT_NOTE[loadKind(x)]; return n ? n[form||"name"] : null; }
 // Pull-ups and dips lift the body too, so their estimated max counts body weight plus the extra load.
 function bodyLift(x){ return !!x && loadKind(x)==="bw" && x.type==="comp"; }
@@ -1836,6 +1879,7 @@ function loadArt(x, w, o){
   var kind=loadKind(x), ghost=w==null, cls=(o.cls||"")+(ghost?" is-ghost":"");
   if(kind==="bar") return barSVG(ghost || w<BAR_KG ? BAR_KG : w, {w:o.compact?470:402, len:o.compact?430:470, h:o.h||76, cls:"bleed "+cls, label:ghost ? "Пустой гриф" : null});
   if(kind==="db") return dumbbellSVG(ghost ? 0 : w, cls);
+  if(kind==="kb") return kettlebellSVG(ghost ? 0 : w, cls);
   if(kind==="stack") return ghost || !(w>0) ? "" : stackSVG(w, cls);
   if(kind==="bw" && x && x.id==="pullup") return pullupSVG(w, cls);
   if(kind==="bw" && w>0) return beltSVG(w, cls);
@@ -1851,6 +1895,14 @@ function dumbbellSVG(w, cls){
   [left,right].forEach(function(x){out.push('<path class="b-glint" d="M'+(x+cut)+' '+(top+2)+'H'+(x+width-cut)+'L'+(x+width-2)+' '+(top+cut)+'V'+(bottom-cut)+'L'+(x+width-cut)+' '+(bottom-2)+'H'+(x+width*.62)+'V'+(top+2)+'Z"/>');});
   out.push('<rect class="b-collar" x="'+(c-23)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>','<rect class="b-collar" x="'+(c+20)+'" y="'+(cy-8)+'" width="3" height="16" rx="1"/>');
   return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гантель "+esc(kg(w)) : "Гантель")+'">'+out.join("")+'</svg>';
+}
+function kettlebellSVG(w, cls){
+  var W=402,H=84,c=W/2, scale=Math.min(1.08,.76+Math.sqrt(Math.max(0,w))*.046);
+  return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(w>0 ? "Гиря "+esc(kg(w)) : "Гиря")+'"><g transform="translate('+c+' 76) scale('+scale+') translate(0 -68)">'+
+    '<path d="M-15 28L-20 13Q-22 4 -12 3H12Q22 4 20 13L15 28" fill="none" stroke="var(--steel-dark)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>'+
+    '<path class="b-plate b-p1" d="M-15 24Q-24 27 -29 38Q-34 51 -26 61Q-21 68 -13 68H13Q21 68 26 61Q34 51 29 38Q24 27 15 24Z"/>'+
+    '<path class="b-glint" d="M-16 29Q-24 34 -26 44Q-27 53 -23 58L-19 57Q-22 49 -20 40Q-18 34 -12 30Z"/>'+
+    '<rect class="b-collar" x="-14" y="66" width="28" height="3" rx="1.5"/></g></svg>';
 }
 function pullupSVG(w, cls){
   return '<svg class="bar-art '+(cls||"")+'" viewBox="0 0 320 74" role="img" aria-label="Навесной турник с широким хватом"><g stroke-linecap="round" stroke-linejoin="round"><rect x="101" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><rect x="195" y="6" width="10" height="46" rx="2.5" class="b-chrome"/><g class="b-collar"><circle cx="106" cy="12" r="1.8"/><circle cx="106" cy="46" r="1.8"/><circle cx="200" cy="12" r="1.8"/><circle cx="200" cy="46" r="1.8"/></g><path d="M108 16L128 38M202 16L222 38" stroke="var(--steel-dark)" stroke-width="5.5" fill="none"/><path d="M108 43L128 38M202 43L222 38" stroke="var(--steel)" stroke-width="4" fill="none"/><path d="M53 51L85 38H248L279 51" stroke="var(--steel-dark)" stroke-width="6.5" fill="none"/><path d="M53 51L80 40M253 40L279 51" stroke="var(--plate-1)" stroke-width="9.5" fill="none"/><path d="M85 36.2H247" stroke="var(--steel)" stroke-width="1.5" opacity=".8" fill="none"/></g></svg>';
@@ -2101,7 +2153,7 @@ function ghostFor(p, si){
     var first=planned(p,0);
     if(loadKind(p.x)==="bw") return {w:0, r:8};
     if(first && first.w){
-      var half=Math.round(first.w*0.5/2.5)*2.5;
+      var step=weightStep(p.x), half=Math.round(first.w*0.5/step)*step;
       return {w:isBarbell(p.x) ? Math.max(BAR_KG, half) : (half || null), r:8};
     }
     return null;
@@ -2478,7 +2530,8 @@ function typeLabel(t){ return TYPE_RU[t] || "Обычный"; }
 function slot(state, f, unit){
   var on=state.field===f, v=state[f], ghost=(state.ghost && state.ghost[f]) || !v;
   var shown=v || "0";
-  var wl=f==="w" && state.p && weightNote(state.p.x) ? weightNote(state.p.x) : "Вес";
+  var x=state.p ? state.p.x : state.x;
+  var wl=f==="w" && weightNote(x) ? weightNote(x) : "Вес";
   return h("button",{class:"pocket"+(on?" is-focus":""), type:"button", "aria-pressed":String(on), "data-fk":"slot-"+f,
       "aria-label":(f==="w"?wl:"Повторы")+" "+shown+(ghost?", предложено":""),
       onclick:function(){ state.field=f; state.fresh[f]=true; renderSheet(); }},
@@ -2487,7 +2540,7 @@ function slot(state, f, unit){
     unit ? h("span",{class:"unit"}, unit) : null);
 }
 function keysGrid(state, retLabel, onRet){
-  var isW=state.field==="w", step=isW ? 2.5 : 1;
+  var isW=state.field==="w", step=isW ? weightStep(state.p ? state.p.x : state.x) : 1;
   function k(ch, label, cls, aria){
     return h("button",{class:"key"+(cls?" "+cls:""), type:"button", "aria-label":aria||null, "data-fk":"key-"+ch, onclick:function(){ typeIn(state, ch); }}, label||ch);
   }
@@ -2535,14 +2588,15 @@ function finderCalc(){
   var w=num(finder.w), r=num(finder.r), rir=finder.rir;
   if(!(w>0 && r>0 && rir!=null)) return null;
   var e=w*(1+(r+rir)/30), target=midReps(finder.x.reps);
-  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : 2.5, Math.round(e/(1+(target+2)/30)/2.5)*2.5), r:target};
+  var step=weightStep(finder.x);
+  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step), r:target};
 }
 function openFinder(x){ finder={x:x, w:"", r:"", rir:null, field:"w", fresh:{w:true, r:true}}; openSheet(finderView, "Стартовый вес: "+x.name); }
 function finderView(){
   var x=finder.x, res=finderCalc();
   return h("div",{class:"pad finder"},
     h("div",{class:"sh-head"}, h("div",{class:"sh-titles"}, h("span",{class:"sh-title"}, "Стартовый вес"))),
-    h("p",{class:"sheet-text"}, "Сделай лёгкий подход и запиши, что вышло."),
+    h("p",{class:"sheet-text"}, "Сделай лёгкий подход и запиши, что вышло."+(loadKind(x)==="kb" ? " Если предложенной гири нет, выбери ближайшую более лёгкую." : "")),
     h("div",{class:"sh-value"}, slot(finder,"w","кг"), h("span",{class:"times","aria-hidden":"true"},"×"), slot(finder,"r",null)),
     keysGrid(finder, finder.field==="w" ? "Повторы" : "Готово", function(){
       if(finder.field==="w"){ finder.field="r"; renderSheet(); return; }
@@ -2573,7 +2627,6 @@ function renderDock(){
   root.innerHTML="";
   if(S.step!=="app"){ root.className=""; setDockSpace(); return; }
   root.className="is-on"+(S.rest?" is-resting":"");
-  root.appendChild(h("div",{class:"dock-fade","aria-hidden":"true"}));
   if(S.rest) root.appendChild(platform());
   else if(S.session) root.appendChild(sessionPill());
   var tabs=[["train","Тренировка","bar"],["food","Питание","bowl"],["progress","Прогресс","steps"]];
@@ -2621,10 +2674,31 @@ function platform(){
     S.restPushEnabled?h("p",{class:"rest-push-status","aria-live":"polite"},pushStatusText()):null);
 }
 function setDockSpace(){
-  var d=$("dock");
+  var d=$("dock"), app=$("app");
+  if(d){
+    // Secondary pages keep the timer available without sacrificing the whole screen.
+    d.classList.toggle("is-compact", !!(S.rest && (document.body.clientHeight<650 || !app.classList.contains("view-train"))));
+  }
   var hgt=d && d.classList.contains("is-on") ? d.getBoundingClientRect().height : 0;
   document.documentElement.style.setProperty("--dock", Math.round(hgt)+"px");
 }
+// Keep the app in the actual visible viewport while the software keyboard is open.
+// On blur discard keyboard dimensions, including stale Safari visualViewport values.
+function syncViewport(){
+  var vv=window.visualViewport, el=document.activeElement, root=document.documentElement;
+  var textFocus=!!(el && (el.tagName==="TEXTAREA" || (el.tagName==="INPUT" && !/^(?:button|checkbox|radio|file|submit|range|color|reset|image|hidden)$/i.test(el.type)) || el.isContentEditable));
+  var keyboard=!!(textFocus && vv && Math.abs(vv.scale-1)<.05 && (window.innerHeight-vv.height>100 || vv.height<480));
+  document.body.classList.toggle("is-keyboard",keyboard);
+  if(keyboard){
+    root.style.setProperty("--viewport-height",Math.round(vv.height)+"px");
+    root.style.setProperty("--viewport-top",Math.round(vv.pageTop||0)+"px");
+  } else {
+    root.style.removeProperty("--viewport-height");
+    root.style.removeProperty("--viewport-top");
+  }
+  setDockSpace();
+}
+function onViewportChange(){ requestAnimationFrame(syncViewport); }
 
 /* ---------- screens: training ---------- */
 
@@ -2759,7 +2833,7 @@ function activeSet(p, si){
     S.log[k]=record; save(); buzz(6); render();
   }
   function paperValue(v,field,ghost,unit){
-    var step=field==="w"?2.5:1,name=field==="w"?(weightNote(p.x)||"Вес"):"Повторы";
+    var step=field==="w"?weightStep(p.x):1,name=field==="w"?(weightNote(p.x)||"Вес"):"Повторы";
     return h("div",{class:"paper-counter"},pocket(v,field,ghost,unit),
       h("div",{class:"paper-counter-buttons"},
         btn("paper-step","−",function(){stepValue(field,-step);},{"aria-label":"Уменьшить "+name,"data-fk":"paper-"+field+"-"}),
@@ -3134,7 +3208,7 @@ function renderSettings(root){
       row("Цель", GOAL_RU[p.goal], function(){ editStep("goal"); }),
       row("Дни и время", p.days+NB+"×"+NB+p.minutes+NB+"мин", function(){ editStep("time"); }),
       row("Схема", schemeName(p), function(){ editStep("scheme"); }),
-      row("Зал", p.equipment.length===5 ? "всё есть" : p.equipment.length+" из 5", function(){ editStep("gym"); }),
+      row("Зал", p.equipment.length===EQUIP.length ? "всё есть" : p.equipment.length+" из "+EQUIP.length, function(){ editStep("gym"); }),
       row("Здоровье", listOf((p.limits||[]).concat(p.redflags||[])), function(){ editStep("health"); }),
       row("Акцент", p.emphasis && p.emphasis.length ? p.emphasis.length+" "+plural(p.emphasis.length,"группа","группы","групп") : "нет", function(){ editStep("emphasis"); }))));
   root.appendChild(h("section",{class:"group"},
@@ -3293,7 +3367,7 @@ function askFetch(payload, done){
     .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a); else done(x.j.err||"fail"); },
       function(){ clearTimeout(timer); done(navigator.onLine===false ? "offline" : "net"); });
 }
-function askScroll(){ window.scrollTo(0, document.documentElement.scrollHeight); }
+function askScroll(){ var log=document.querySelector("#app .chat"); if(log){ log.scrollTop=log.scrollHeight; requestAnimationFrame(function(){if(log.isConnected)log.scrollTop=log.scrollHeight;}); } }
 function renderAsk(root){
   var ex=askCtx && askCtx.exercise;
   var empty=!chat.length && !askBusy && !askErr;
@@ -3347,7 +3421,7 @@ function renderAsk(root){
 
 var LIMITS=[["low_back","Поясница"],["knee","Колени"],["shoulder","Плечи"],["elbow","Локти"],["wrist","Запястья"],["hip","Тазобедренный сустав"],["hernia","Грыжа в прошлом"]];
 var REDFLAGS=[["rest_pain","Боль в покое или ночью"],["numb","Онемение, прострелы"],["acute","Свежая травма, операция"],["bulge","Боль в паху при кашле"],["lock","Сустав заклинивает"]];
-var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"]];
+var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"],["kb","Гиря"]];
 var EMPH=[["chest","Грудь"],["lats","Спина"],["sdelt","Плечи"],["biceps","Бицепс"],["triceps","Трицепс"],["quads","Ноги"],["glutes","Ягодицы"],["core","Пресс"]];
 var FOOD=[
   ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"]]],
@@ -3454,7 +3528,7 @@ var STEPS={
     if(subs.length){
       out=out.concat(subs);
       var last=subs[subs.length-1];
-      setTimeout(function(){ var r=last.getBoundingClientRect(), lim=window.innerHeight-120; if(r.bottom>lim) window.scrollBy({top:r.bottom-lim, behavior:reduceMotion()?"auto":"smooth"}); }, 0);
+      setTimeout(function(){ var app=$("app"), r=last.getBoundingClientRect(), lim=app.getBoundingClientRect().bottom-120; if(r.bottom>lim) app.scrollBy({top:r.bottom-lim, behavior:reduceMotion()?"auto":"smooth"}); }, 0);
     }
     return out;
   }, check:function(){ return {}; }},
@@ -3622,7 +3696,7 @@ function render(){
   if(S.step==="app" && !S.program) S.step="welcome";
   if(S.step==="summary" && S.summary==null) S.step="app";
   var root=$("app"); if(!root) return;
-  var key=viewKey(), same=key===lastView, y=window.scrollY;
+  var key=viewKey(), same=key===lastView, y=root.scrollTop, oldChat=root.querySelector(".chat"), chatY=oldChat?oldChat.scrollTop:0;
   var act=document.activeElement, fk=pendingFocus || (act && ($("app").contains(act) || $("dock").contains(act)) ? focusKey(act) : null);
   pendingFocus=null;
   root.innerHTML="";
@@ -3643,7 +3717,8 @@ function render(){
     else renderTrain(root);
   }
   renderDock();
-  window.scrollTo(0, same ? y : 0);
+  root.scrollTop=same?y:0;
+  var newChat=root.querySelector(".chat"); if(newChat && same)newChat.scrollTop=chatY;
   if(!same && key==="train") reveal="auto";
   if(reveal) revealActive(reveal);
   reveal=null;
@@ -3652,6 +3727,7 @@ function render(){
   // just loses focus as before.
   if(fk && !sheetFn && !refocus(document.body, fk) && same && /^(go-|puck-|val-|act-|rest-)/.test(fk)) focusNext();
   lastView=key;
+  syncViewport();
   ping();
 }
 // The control that had focus is gone (a set was logged, rest ended): go to what comes next.
@@ -3665,7 +3741,7 @@ function updateTopbar(){
   if(!bar) return;
   if(!head || S.step!=="app"){ bar.className=""; return; }
   var r=head.querySelector(".head-title").getBoundingClientRect();
-  bar.className=r.top<0 ? "is-on" : "";
+  bar.className=r.top<$("app").getBoundingClientRect().top ? "is-on" : "";
 }
 function renderTopbar(){
   var bar=$("topbar"); if(!bar) return;
@@ -3675,29 +3751,35 @@ function renderTopbar(){
   var title=head.querySelector(".head-title").textContent, week=head.querySelector(".week"), hasBack=!!head.querySelector(".back-btn");
   bar.appendChild(h("div",{class:"topbar-in"},
     hasBack ? h("button",{class:"icon-btn topbar-back", type:"button", tabindex:"-1", onclick:back}, icon("back")) : null,
-    h("button",{class:"topbar-title", type:"button", tabindex:"-1", onclick:function(){ try{ window.scrollTo({top:0, behavior:reduceMotion()?"auto":"smooth"}); }catch(e){ window.scrollTo(0,0); } }},
+    h("button",{class:"topbar-title", type:"button", tabindex:"-1", onclick:function(){ var app=$("app"); try{ app.scrollTo({top:0, behavior:reduceMotion()?"auto":"smooth"}); }catch(e){ app.scrollTop=0; } }},
       h("b",null, title), week ? h("span",null, week.textContent) : null)));
   updateTopbar();
 }
-window.addEventListener("scroll", updateTopbar, {passive:true});
+$("app").addEventListener("scroll", updateTopbar, {passive:true});
 
 // Keep the set you are doing above the dock: on entering the screen and after each set.
 var reveal=null;
 function revealActive(behavior){
   var el=document.querySelector(".act, .set.next"); if(!el) return;
-  var r=el.getBoundingClientRect(), dockH=parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--dock"))||0;
-  var limit=window.innerHeight-dockH-52;
-  if(r.bottom>limit || r.top<0){
-    var target=window.scrollY+r.bottom-limit;
-    if(r.top-(r.bottom-limit)<60) target=window.scrollY+r.top-60;
-    try{ window.scrollTo({top:Math.max(0,target), behavior:reduceMotion() ? "auto" : behavior}); }catch(e){ window.scrollTo(0, Math.max(0,target)); }
+  var app=$("app"), r=el.getBoundingClientRect(), bounds=app.getBoundingClientRect();
+  var limit=bounds.bottom-12, top=bounds.top+60;
+  if(r.bottom>limit || r.top<top){
+    var target=app.scrollTop+r.bottom-limit;
+    if(r.top-(r.bottom-limit)<top && r.height<=limit-top) target=app.scrollTop+r.top-top;
+    try{ app.scrollTo({top:Math.max(0,target), behavior:reduceMotion() ? "auto" : behavior}); }catch(e){ app.scrollTop=Math.max(0,target); }
   }
 }
 
 document.addEventListener("touchend", unlockAudio, {capture:true, passive:true});
 document.addEventListener("click", unlockAudio, true);
 document.addEventListener("keydown", function(e){ if(e.key==="Escape" && sheetFn) closeSheet(); });
-window.addEventListener("resize", setDockSpace);
+window.addEventListener("resize",onViewportChange,{passive:true});
+if(window.visualViewport){ visualViewport.addEventListener("resize",onViewportChange,{passive:true}); visualViewport.addEventListener("scroll",onViewportChange,{passive:true}); }
+document.addEventListener("focusin",onViewportChange);
+document.addEventListener("focusout",onViewportChange);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")onViewportChange();});
+window.addEventListener("pageshow",onViewportChange);
+if(window.ResizeObserver){new ResizeObserver(setDockSpace).observe($("dock"));}
 try{ history.scrollRestoration="manual"; }catch(e){}
 applyTheme();
 if(!storageOk) storageWarning();

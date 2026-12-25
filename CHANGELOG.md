@@ -2,6 +2,13 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## 25 декабря 2026 · гиря и исправление мобильного интерфейса
+
+- Добавлена гиря в анкету и настройки инвентаря: 16 упражнений для всех 13 групп мышц, включая варианты с единственной гирей. Генератор учитывает травмы, инвентарь и опыт (махи не предлагаются новичкам). Вес одной гири, шаг изменения 2 кг и динамический рисунок Paper.
+- Переработана мобильная компоновка: отдельная область прокрутки, нижняя панель в нормальном потоке, компактный таймер в других разделах и при малой высоте экрана. Чат и его поле ввода не перекрывают таймер и навигацию. Учтены безопасные области и визуальная область экрана при появлении и закрытии клавиатуры.
+- Регрессионные проверки: 2160 конфигураций генератора; WebKit и Chromium на ширинах 320, 390 и 430 px, прокрутка, переходы между страницами, виртуальная клавиатура и управление отдыхом. Фоновый Web Push по-прежнему подключён; его сервер не изменялся.
+- Cache `forge-v25`, состояние `forge_v2` и адрес приложения сохранены. Существующие программы не меняются сами; для гирь добавь инвентарь в настройках.
+
 ## 24 декабря 2026 · Paper + фоновые уведомления
 
 ### Новый дизайн
@@ -44,6 +51,12 @@
 ---
 
 ## English
+
+### December 25, 2026 · kettlebell and mobile layout
+
+- Kettlebell equipment option and 16 new exercises spanning 13 muscle groups; single-bell routines, experience/limitation filters, 2 kg increments and scalable artwork.
+- Independent page scrolling, in-flow bottom navigation, compact rest timer on other pages and short viewports, separate Ask composer and conversation scroll, keyboard and safe-area handling.
+- Verified 2,160 generator configurations and mobile layout in WebKit and Chromium at 320, 390 and 430 px. Same push backend, storage key and PWA address; cache updated to `forge-v25`.
 
 ### December 24, 2026 · Paper + background notifications
 

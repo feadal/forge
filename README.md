@@ -18,7 +18,13 @@ Screenshots use a fictional example profile.
 
 </div>
 
-## What's new · Paper, December 2026
+## Latest update · Kettlebell and mobile layout
+
+- Select **Kettlebell** in the equipment questionnaire or Settings → Training → Gym. There are 16 new exercises, including goblet squats, reverse lunges, presses, rows, swings and Romanian deadlifts. A single kettlebell is enough; the generator respects listed equipment, experience and limitations. The weight step is 2 kg, and the illustration scales with load.
+- The bottom navigation and rest controls occupy their own space instead of overlaying the page. Other sections use a compact rest timer; Ask has a separately scrolling conversation and a composer that stays above the timer. Existing training data and background Web Push subscriptions are unchanged.
+- [Kettlebell example](screenshots/kettlebell.png) · [Ask during rest](screenshots/ask-rest.png).
+
+## Paper · December 2026
 
 - A consistent Paper design across **Workout, Nutrition, Progress and Ask**, with light/dark themes, clear cards and larger controls.
 - Switch exercises from a selector or the full list, see today's set progress, adjust weights and reps with +/− or the numeric keypad. Dumbbells grow visually with weight; pull-ups use a wide-grip wall-mounted bar.
@@ -95,7 +101,7 @@ The frontend is vanilla HTML/CSS/JavaScript with no runtime framework. `src/buil
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-v24) and push handling
+sw.js                      offline cache (forge-v25) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library
@@ -154,6 +160,8 @@ cd worker/rest-notify
 npm test
 node sw.test.mjs
 ```
+
+The frontend also has an equipment/limitations regression test (`node tests/kettlebell.test.cjs`). To run the optional mobile layout regression, install Python Playwright and its Chromium/WebKit browsers, then build and run `python3 tests/layout.py` from the repository root.
 
 The tests cover VAPID signatures, endpoint restrictions, timer scheduling/extension/cancellation, stale revisions, redirect handling and the service worker notification handler. Real-device delivery is tested from the installed app.
 
