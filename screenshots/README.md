@@ -11,6 +11,7 @@ The main README gallery shows the December 2026 Paper interface, including the l
 | Ask | [ask.png](ask.png) |
 | Kettlebell | [kettlebell.png](kettlebell.png) |
 | Ask with active rest | [ask-rest.png](ask-rest.png) |
+| Maintain fitness goal | [maintenance.png](maintenance.png) |
 | Notification settings | [notifications.png](notifications.png) |
 
 The earlier-design files `ask-exercise.png`, `bodyweight-progress.png` and `weight-hint.png` are retained for historical links.

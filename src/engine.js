@@ -314,10 +314,11 @@ function weeklyVolume(input){
     let base = BASE_VOL[m]*expMul;
     if(input.goal==="str") base *= 0.75;
     if(input.goal==="cut") base *= 0.9;
+    if(input.goal==="maintain") base *= 0.45;
     if(input.emphasis && input.emphasis.indexOf(m)>=0) base *= 1.4;
     if(input.exclude && input.exclude.indexOf(m)>=0) base = 0;
     if(!input.legs && GROUP.legs.indexOf(m)>=0) base = 0;
-    vol[m] = base>0 ? clamp(round(base),4,26) : 0;
+    vol[m] = base>0 ? (input.goal==="maintain" ? clamp(round(base),2,9) : clamp(round(base),4,26)) : 0;
   });
   return vol;
 }
@@ -337,6 +338,7 @@ function maxExercises(minutes, level){
 
 function repScheme(goal, ex, isMain){
   if(ex.id==="kb_swing") return {reps:"10–15", rir:"3+"};
+  if(goal==="maintain") return {reps:ex.t==="comp"?"6–10":"10–15", rir:"2–3"};
   if(goal==="str"){
     if(ex.t==="comp" && isMain) return {reps:"3–5", rir:"2"};
     if(ex.t==="comp") return {reps:"5–8", rir:"2"};
@@ -379,7 +381,7 @@ function pickExercises(pool, nsets, nEx, usedPat, goal, rot, first){
   if(!chosen.length && pool.length) chosen.push(pool[0]);
   return chosen.map((e,i)=>{
     const rs = repScheme(goal, e, i===0 && e.t==="comp");
-    const sets = clamp(Math.floor(nsets/chosen.length) + (i < nsets%chosen.length ? 1 : 0), 2, 5);
+    const sets = clamp(Math.floor(nsets/chosen.length) + (i < nsets%chosen.length ? 1 : 0), goal==="maintain"?1:2, 5);
     return {id:e.id, name:e.n, muscle:e.m, sets, reps:rs.reps, rir:rs.rir, cue:e.cue, stretch:!!e.stretch, type:e.t, eq:e.eq.slice()};
   });
 }
@@ -389,9 +391,14 @@ function generateProgram(input){
   input.days = clamp(input.days,2,6);
   const split = chooseSplit(input.days, input.legs, input.split);
   const vol = weeklyVolume(input);
-  const cap = sessionCap(input.minutes);
-  const maxEx = maxExercises(input.minutes, input.level);
-  const priority = ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
+  const maintaining=input.goal==="maintain", minSets=maintaining?1:2;
+  // More movement variety with less total work, rather than a growth or strength peak.
+  const cap = maintaining ? Math.floor(sessionCap(input.minutes)*0.75) : sessionCap(input.minutes);
+  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+2) : maxExercises(input.minutes, input.level);
+  // Direct calf/core work takes priority over arm isolation when maintenance time is limited;
+  // presses and pulls already load the arms.
+  const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
+    : ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
   const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
   const lims = (input.limits||[]).map(k=>LIMITS[k]).filter(Boolean);
   const banned = new Set();
@@ -440,7 +447,7 @@ function generateProgram(input){
   const sum = (w)=> Object.keys(w).reduce((a,m)=> a+w[m], 0);
   const sess = plan.map(ms=>{
     const w = {}, slot = {};
-    ms.forEach(m=>{ w[m] = Math.max(2, round(vol[m]/got[m])); slot[m] = 1; });
+    ms.forEach(m=>{ w[m] = Math.max(minSets, round(vol[m]/got[m])); slot[m] = 1; });
     let free = maxEx - ms.length, more = true;
     while(free>0 && more){
       more = false;
@@ -449,12 +456,12 @@ function generateProgram(input){
     ms.forEach(m=>{ w[m] = Math.min(w[m], 5*slot[m]); });
     if(sum(w) > cap){
       const scale = cap/sum(w);
-      ms.forEach(m=>{ w[m] = Math.max(2, round(w[m]*scale)); });
+      ms.forEach(m=>{ w[m] = Math.max(minSets, round(w[m]*scale)); });
       // Trim the biggest; on a tie the lower-priority muscle gives up the set.
       let guard = 0;
       while(sum(w) > cap && guard++ < 100){
         let big = null;
-        ms.forEach(m=>{ if(w[m] > 2 && (!big || w[m] >= w[big])) big = m; });
+        ms.forEach(m=>{ if(w[m] > minSets && (!big || w[m] >= w[big])) big = m; });
         if(!big) break;
         w[big] -= 1;
       }
@@ -484,7 +491,7 @@ function generateProgram(input){
   // 3b. Chest, back and legs come before the small groups: lift them towards 10 weekly sets with sets
   // taken from the smallest muscles of the same session. Only set counts move; every session keeps
   // its muscles and its number of exercises.
-  const FLOOR = 10, MAIN = ["chest","lats","quads"];
+  const FLOOR = maintaining?4:10, MAIN = ["chest","lats","quads"];
   const DONORS = ["core","traps","calves","rdelt","biceps","triceps","sdelt","glutes","hams","upback"];
   const nEx = (s,m)=> Math.min(s.slot[m], exCount(s.w[m]));
   for(const m of MAIN){
@@ -497,7 +504,7 @@ function generateProgram(input){
       for(const s of ss){
         if(sum(s.w) < cap){ s.w[m]++; done = true; break; }
         // Full session: a small muscle gives up a set, keeping at least 2 and its exercise count.
-        const d = DONORS.find(k=> s.w[k]!=null && s.w[k] > 2 && nEx(s,k)===Math.min(s.slot[k], exCount(s.w[k]-1)));
+        const d = DONORS.find(k=> s.w[k]!=null && s.w[k] > minSets && nEx(s,k)===Math.min(s.slot[k], exCount(s.w[k]-1)));
         if(d){ s.w[d]--; s.w[m]++; done = true; break; }
       }
       if(!done) break;
@@ -528,14 +535,16 @@ function generateProgram(input){
   // Main muscles still under 9 sets after 3b: the only shortfall worth telling the user about.
   // For the user the back is lats and upper back together.
   const sets = (m)=> m==="lats" ? achieved.lats+achieved.upback : achieved[m];
-  const thin = MAIN.filter(m=> live(m) && vol[m] >= 9 && sets(m) < 9);
+  const thin = maintaining?[]:MAIN.filter(m=> live(m) && vol[m] >= 9 && sets(m) < 9);
 
   return {
     meta:{split:split.name, days:input.days, goal:input.goal, level:input.level, minutes:input.minutes, legs:input.legs},
     days,
     weeklyVolume:achieved,
     target:vol,
-    progression: input.goal==="str"
+    progression: maintaining
+      ? "Сохраняй привычные рабочие веса и повторы, оставляя 2–3 повтора в запасе. Прибавлять вес каждую неделю не нужно. Если несколько тренировок подряд заметно теряешь силу, проверь восстановление и немного увеличь объём при необходимости."
+      : input.goal==="str"
       ? "Все подходы сделаны в верхе диапазона и в запасе ещё 2 повтора — добавь 2,5 кг на базе. В подсобке сначала добавляй повторы, потом вес."
       : input.goal==="cut"
       ? "Держи прежние веса на базе. Если вес на штанге падает две тренировки подряд, уменьши дефицит в еде, а не подходы."
@@ -561,7 +570,8 @@ function buildNotes(input, thin){
   const EMPH_RU={chest:"грудь", lats:"спина", sdelt:"плечи", biceps:"бицепс", triceps:"трицепс", quads:"ноги", glutes:"ягодицы", core:"пресс"};
   const emph=(input.emphasis||[]).map(m=>EMPH_RU[m]||MUSCLE_RU[m]).filter(Boolean);
   if(emph.length) notes.push("Акцент: "+emph.join(", ")+". Объём на них выше.");
-  notes.push(input.goal==="str"?"Сила: мало повторов на базе, отдых 3–5 минут, техника важнее веса."
+  notes.push(input.goal==="maintain"?"Поддержание формы: меньше рабочих подходов, стабильная нагрузка, без обязательных рекордов и подходов до отказа. Если устал — снизь объём на неделю."
+    : input.goal==="str"?"Сила: мало повторов на базе, отдых 3–5 минут, техника важнее веса."
     : input.goal==="hybrid"?"Сила и масса: тяжёлая база на 4–6 повторов и подсобка на рост мышц."
     : input.goal==="cut"?"Сушка: база остаётся тяжёлой, 5–8 повторов, чтобы сохранить мышцы. Изоляция на 12–20 повторов. Объём чуть ниже: в дефиците восстановление хуже."
     : "Масса: 6–15 повторов, отдых 1,5–3 минуты.");
@@ -569,7 +579,7 @@ function buildNotes(input, thin){
     notes.push("Кардио: 2–3 раза по 20–30 минут или 8–10 тысяч шагов в день. Дефицит в еде оно не заменяет.");
     notes.push("Сушка идёт правильно, если вес тела падает, а веса на штанге держатся.");
   }
-  if((input.equipment||[]).indexOf("kb")>=0) notes.push("Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
+  if((input.equipment||[]).indexOf("kb")>=0) notes.push(input.goal==="maintain" ? "Гири: сохраняй подходящий вес; в односторонних упражнениях повторы указаны на каждую сторону." : "Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
   return notes;
 }
 

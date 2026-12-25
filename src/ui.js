@@ -442,12 +442,15 @@ var PHASES=[
   {from:7, to:7, name:"Разгрузка", rir:"3–4", text:"Меньше упражнений и подходов, веса прежние. Тело восстанавливается."},
   {from:8, to:8, name:"Проверка", rir:"1–2", text:"На подход меньше, чем на пике. Сравни результаты с первыми неделями."}
 ];
-function phase(w){ for(var i=0;i<PHASES.length;i++) if(w>=PHASES[i].from && w<=PHASES[i].to) return PHASES[i]; return PHASES[PHASES.length-1]; }
-function setsForWeek(base, w){ return (w<=2 || w>=7) ? Math.max(2, base-1) : base; }
+var MAINT_PHASES=[{from:1,to:8,name:"Поддержание",rir:"2–3",text:"Стабильный объём и привычные рабочие веса все 8 недель. Не нужно повышать нагрузку или выходить на пик."}];
+function isMaintenance(){return !!(S.program && S.program.meta && S.program.meta.goal==="maintain");}
+function phasesForProgram(){return isMaintenance()?MAINT_PHASES:PHASES;}
+function phase(w){ var phases=phasesForProgram(); for(var i=0;i<phases.length;i++) if(w>=phases[i].from && w<=phases[i].to) return phases[i]; return phases[phases.length-1]; }
+function setsForWeek(base, w){ return isMaintenance()?base:(w<=2 || w>=7) ? Math.max(2, base-1) : base; }
 function planFor(di, w){
   var list=S.program.days[di] ? S.program.days[di].exercises : [];
   var n=list.length;
-  if(w<=2 || w===7) n=Math.min(list.length, Math.max(4, Math.round(list.length*0.6)));
+  if(!isMaintenance() && (w<=2 || w===7)) n=Math.min(list.length, Math.max(4, Math.round(list.length*0.6)));
   return list.slice(0,n).map(function(x){ return {x:x, n:setsForWeek(x.sets,w), warm:x.type==="comp"}; });
 }
 function lkey(w, di, id, si){ return w+"|"+di+"|"+id+"|"+si; }
@@ -1450,7 +1453,7 @@ function renderExercise(root, id){
   root.appendChild(pageHead(x.name, null, {back:true}));
   root.appendChild(h("dl",{class:"facts"},
     fact("План", n+NB+"×"+NB+x.reps),
-    fact("Запас до отказа", ph.rir+NB+"повт."),
+    fact("Запас до отказа", (isMaintenance()?x.rir:ph.rir)+NB+"повт."),
     fact("Мышца", MUSCLE(x.muscle))));
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
   if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name}); })));
@@ -1490,12 +1493,12 @@ function renderProgram(root){
   root.appendChild(h("figure",{class:"weeks", "aria-label":"Подходов в неделю по неделям цикла: "+vols.join(", ")},
     vols.map(function(v, i){
       var w=i+1, cls=w<S.week ? "is-past" : w===S.week ? "is-now" : "";
-      return h("span",{class:"wk "+cls+(w===3||w===5||w===7||w===8 ? " gap" : "")},
+      return h("span",{class:"wk "+cls+(!isMaintenance()&&(w===3||w===5||w===7||w===8) ? " gap" : "")},
         h("i",{style:"height:"+Math.round(8+v/mxv*24)+"px"}), h("small",null, String(w)));
     })));
   root.appendChild(h("p",{class:"weeks-cap"}, "Объём по неделям"));
   root.appendChild(h("section",{class:"group"},
-    h("ol",{class:"phases"}, PHASES.map(function(f){
+    h("ol",{class:"phases"}, phasesForProgram().map(function(f){
       var on=S.week>=f.from && S.week<=f.to;
       return h("li",{class:"phase"+(on?" is-on":"")+(S.week>f.to?" is-past":"")},
         h("span",{class:"phase-weeks"}, f.from===f.to ? String(f.from) : f.from+"–"+f.to),
@@ -1516,7 +1519,7 @@ function renderProgram(root){
       return h("div",{class:"vol"}, h("span",{class:"vol-name"}, MUSCLE(k)), h("span",{class:"vol-bar","aria-hidden":"true"}, h("i",{style:"transform:scaleX("+(vol[k]/mx).toFixed(3)+")"})), h("b",{class:"vol-n"}, vol[k]));
     }))));
   root.appendChild(h("section",{class:"prose"},
-    h("h2",{class:"section-title"},"Как прибавлять"),
+    h("h2",{class:"section-title"},isMaintenance()?"Как поддерживать форму":"Как прибавлять"),
     h("p",null, prog.progression),
     (prog.notes||[]).map(function(t){ return h("p",null,t); })));
   if(prog.skipped && prog.skipped.length){
@@ -1534,7 +1537,7 @@ function renderProgram(root){
 /* ---------- screens: settings ---------- */
 
 var LEVEL_RU={beg:"Новичок", int:"Средний", adv:"Опытный"};
-var GOAL_RU={hyp:"Набрать мышцы", cut:"Сбросить жир", str:"Стать сильнее", hybrid:"Сила и масса"};
+var GOAL_RU={hyp:"Набрать мышцы", cut:"Сбросить жир", str:"Стать сильнее", hybrid:"Сила и масса", maintain:"Поддерживать форму"};
 var ACT_RU={sed:"Сидячая работа", light:"Немного хожу", mod:"Много хожу", high:"Физический труд"};
 var SCHEME_RU={auto:"Подобрать за меня", full:"Фулбади", ul:"Верх и низ", ppl:"Жим, тяга, ноги", bro_ant:"Сплит, грудь с бицепсом", bro_syn:"Сплит, грудь с трицепсом", upper:"Только верх"};
 
@@ -1795,7 +1798,7 @@ function schemeValid(s, days){
   if(s==="upper") return FORGE.splitOptionsFor(days,false).indexOf("upper")>=0;
   return FORGE.splitOptionsFor(days,true).indexOf(s)>=0;
 }
-function nutgoalFor(goal){ return {cut:"cut", hyp:"recomp", str:"maintain", hybrid:"maintain"}[goal]||"maintain"; }
+function nutgoalFor(goal){ return {cut:"cut", hyp:"recomp", str:"maintain", hybrid:"maintain", maintain:"maintain"}[goal]||"maintain"; }
 
 function chips(list, arr, onChange){
   return h("div",{class:"chips"}, list.map(function(o){
@@ -1855,7 +1858,7 @@ var STEPS={
     return options([["beg","Новичок","меньше года"],["int","Средний","1–4 года"],["adv","Опытный","больше 4 лет"]], d.level, function(v){ d.level=v; wizNext(); }, "Опыт тренировок");
   }, check:function(d){ return d.level ? {} : {x:1}; }},
   goal:{title:"Цель", auto:true, body:function(d){
-    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid]], d.goal, function(v){
+    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid],["maintain",GOAL_RU.maintain]], d.goal, function(v){
       d.goal=v; if(!d.nutgoalSet) d.nutgoal=nutgoalFor(v); wizNext(); }, "Цель");
   }, check:function(d){ return d.goal ? {} : {x:1}; }},
   time:{title:"Сколько тренируешься", body:function(d){

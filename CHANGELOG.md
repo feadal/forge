@@ -2,6 +2,13 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## 25 декабря 2026 · поддержание формы
+
+- Новая отдельная цель «Поддерживать форму» в анкете и настройках тренировок. Генератор снижает рабочий объём, учитывает выбранную схему, время, инвентарь и ограничения; в коротких программах сохраняет приоритет крупных движений.
+- Все восемь недель стабильны: нет фазы пика или обязательного увеличения весов; обычно остаётся 2–3 повтора в запасе. Результаты по-прежнему записываются в журнал.
+- По умолчанию питание на поддержание калорий, отдельная ручная цель питания не сбрасывается. Предыдущие четыре тренировочные цели не изменены.
+- 2160 конфигураций поддержания проверены; 480 конфигураций прежних целей совпали с предыдущей версией. Пройдена анкета и проверено сохранение истории в WebKit и Chromium. Кэш `forge-v26`.
+
 ## 25 декабря 2026 · гиря и исправление мобильного интерфейса
 
 - Добавлена гиря в анкету и настройки инвентаря: 16 упражнений для всех 13 групп мышц, включая варианты с единственной гирей. Генератор учитывает травмы, инвентарь и опыт (махи не предлагаются новичкам). Вес одной гири, шаг изменения 2 кг и динамический рисунок Paper.
@@ -51,6 +58,11 @@
 ---
 
 ## English
+
+### December 25, 2026 · maintain fitness
+
+- Independent training goal: lower working volume, steady eight-week plan, no mandatory load progression or peak; typically 2–3 reps in reserve. Existing training history stays intact.
+- Defaults to maintenance calories without overriding a manually selected nutrition goal. Verified 2,160 maintenance combinations, 480 unchanged legacy configurations and the questionnaire/settings flows in WebKit and Chromium. Cache `forge-v26`.
 
 ### December 25, 2026 · kettlebell and mobile layout
 

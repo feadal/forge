@@ -981,10 +981,11 @@ function weeklyVolume(input){
     let base = BASE_VOL[m]*expMul;
     if(input.goal==="str") base *= 0.75;
     if(input.goal==="cut") base *= 0.9;
+    if(input.goal==="maintain") base *= 0.45;
     if(input.emphasis && input.emphasis.indexOf(m)>=0) base *= 1.4;
     if(input.exclude && input.exclude.indexOf(m)>=0) base = 0;
     if(!input.legs && GROUP.legs.indexOf(m)>=0) base = 0;
-    vol[m] = base>0 ? clamp(round(base),4,26) : 0;
+    vol[m] = base>0 ? (input.goal==="maintain" ? clamp(round(base),2,9) : clamp(round(base),4,26)) : 0;
   });
   return vol;
 }
@@ -1004,6 +1005,7 @@ function maxExercises(minutes, level){
 
 function repScheme(goal, ex, isMain){
   if(ex.id==="kb_swing") return {reps:"10–15", rir:"3+"};
+  if(goal==="maintain") return {reps:ex.t==="comp"?"6–10":"10–15", rir:"2–3"};
   if(goal==="str"){
     if(ex.t==="comp" && isMain) return {reps:"3–5", rir:"2"};
     if(ex.t==="comp") return {reps:"5–8", rir:"2"};
@@ -1046,7 +1048,7 @@ function pickExercises(pool, nsets, nEx, usedPat, goal, rot, first){
   if(!chosen.length && pool.length) chosen.push(pool[0]);
   return chosen.map((e,i)=>{
     const rs = repScheme(goal, e, i===0 && e.t==="comp");
-    const sets = clamp(Math.floor(nsets/chosen.length) + (i < nsets%chosen.length ? 1 : 0), 2, 5);
+    const sets = clamp(Math.floor(nsets/chosen.length) + (i < nsets%chosen.length ? 1 : 0), goal==="maintain"?1:2, 5);
     return {id:e.id, name:e.n, muscle:e.m, sets, reps:rs.reps, rir:rs.rir, cue:e.cue, stretch:!!e.stretch, type:e.t, eq:e.eq.slice()};
   });
 }
@@ -1056,9 +1058,14 @@ function generateProgram(input){
   input.days = clamp(input.days,2,6);
   const split = chooseSplit(input.days, input.legs, input.split);
   const vol = weeklyVolume(input);
-  const cap = sessionCap(input.minutes);
-  const maxEx = maxExercises(input.minutes, input.level);
-  const priority = ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
+  const maintaining=input.goal==="maintain", minSets=maintaining?1:2;
+  // More movement variety with less total work, rather than a growth or strength peak.
+  const cap = maintaining ? Math.floor(sessionCap(input.minutes)*0.75) : sessionCap(input.minutes);
+  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+2) : maxExercises(input.minutes, input.level);
+  // Direct calf/core work takes priority over arm isolation when maintenance time is limited;
+  // presses and pulls already load the arms.
+  const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
+    : ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
   const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
   const lims = (input.limits||[]).map(k=>LIMITS[k]).filter(Boolean);
   const banned = new Set();
@@ -1107,7 +1114,7 @@ function generateProgram(input){
   const sum = (w)=> Object.keys(w).reduce((a,m)=> a+w[m], 0);
   const sess = plan.map(ms=>{
     const w = {}, slot = {};
-    ms.forEach(m=>{ w[m] = Math.max(2, round(vol[m]/got[m])); slot[m] = 1; });
+    ms.forEach(m=>{ w[m] = Math.max(minSets, round(vol[m]/got[m])); slot[m] = 1; });
     let free = maxEx - ms.length, more = true;
     while(free>0 && more){
       more = false;
@@ -1116,12 +1123,12 @@ function generateProgram(input){
     ms.forEach(m=>{ w[m] = Math.min(w[m], 5*slot[m]); });
     if(sum(w) > cap){
       const scale = cap/sum(w);
-      ms.forEach(m=>{ w[m] = Math.max(2, round(w[m]*scale)); });
+      ms.forEach(m=>{ w[m] = Math.max(minSets, round(w[m]*scale)); });
       // Trim the biggest; on a tie the lower-priority muscle gives up the set.
       let guard = 0;
       while(sum(w) > cap && guard++ < 100){
         let big = null;
-        ms.forEach(m=>{ if(w[m] > 2 && (!big || w[m] >= w[big])) big = m; });
+        ms.forEach(m=>{ if(w[m] > minSets && (!big || w[m] >= w[big])) big = m; });
         if(!big) break;
         w[big] -= 1;
       }
@@ -1151,7 +1158,7 @@ function generateProgram(input){
   // 3b. Chest, back and legs come before the small groups: lift them towards 10 weekly sets with sets
   // taken from the smallest muscles of the same session. Only set counts move; every session keeps
   // its muscles and its number of exercises.
-  const FLOOR = 10, MAIN = ["chest","lats","quads"];
+  const FLOOR = maintaining?4:10, MAIN = ["chest","lats","quads"];
   const DONORS = ["core","traps","calves","rdelt","biceps","triceps","sdelt","glutes","hams","upback"];
   const nEx = (s,m)=> Math.min(s.slot[m], exCount(s.w[m]));
   for(const m of MAIN){
@@ -1164,7 +1171,7 @@ function generateProgram(input){
       for(const s of ss){
         if(sum(s.w) < cap){ s.w[m]++; done = true; break; }
         // Full session: a small muscle gives up a set, keeping at least 2 and its exercise count.
-        const d = DONORS.find(k=> s.w[k]!=null && s.w[k] > 2 && nEx(s,k)===Math.min(s.slot[k], exCount(s.w[k]-1)));
+        const d = DONORS.find(k=> s.w[k]!=null && s.w[k] > minSets && nEx(s,k)===Math.min(s.slot[k], exCount(s.w[k]-1)));
         if(d){ s.w[d]--; s.w[m]++; done = true; break; }
       }
       if(!done) break;
@@ -1195,14 +1202,16 @@ function generateProgram(input){
   // Main muscles still under 9 sets after 3b: the only shortfall worth telling the user about.
   // For the user the back is lats and upper back together.
   const sets = (m)=> m==="lats" ? achieved.lats+achieved.upback : achieved[m];
-  const thin = MAIN.filter(m=> live(m) && vol[m] >= 9 && sets(m) < 9);
+  const thin = maintaining?[]:MAIN.filter(m=> live(m) && vol[m] >= 9 && sets(m) < 9);
 
   return {
     meta:{split:split.name, days:input.days, goal:input.goal, level:input.level, minutes:input.minutes, legs:input.legs},
     days,
     weeklyVolume:achieved,
     target:vol,
-    progression: input.goal==="str"
+    progression: maintaining
+      ? "Сохраняй привычные рабочие веса и повторы, оставляя 2–3 повтора в запасе. Прибавлять вес каждую неделю не нужно. Если несколько тренировок подряд заметно теряешь силу, проверь восстановление и немного увеличь объём при необходимости."
+      : input.goal==="str"
       ? "Все подходы сделаны в верхе диапазона и в запасе ещё 2 повтора — добавь 2,5 кг на базе. В подсобке сначала добавляй повторы, потом вес."
       : input.goal==="cut"
       ? "Держи прежние веса на базе. Если вес на штанге падает две тренировки подряд, уменьши дефицит в еде, а не подходы."
@@ -1228,7 +1237,8 @@ function buildNotes(input, thin){
   const EMPH_RU={chest:"грудь", lats:"спина", sdelt:"плечи", biceps:"бицепс", triceps:"трицепс", quads:"ноги", glutes:"ягодицы", core:"пресс"};
   const emph=(input.emphasis||[]).map(m=>EMPH_RU[m]||MUSCLE_RU[m]).filter(Boolean);
   if(emph.length) notes.push("Акцент: "+emph.join(", ")+". Объём на них выше.");
-  notes.push(input.goal==="str"?"Сила: мало повторов на базе, отдых 3–5 минут, техника важнее веса."
+  notes.push(input.goal==="maintain"?"Поддержание формы: меньше рабочих подходов, стабильная нагрузка, без обязательных рекордов и подходов до отказа. Если устал — снизь объём на неделю."
+    : input.goal==="str"?"Сила: мало повторов на базе, отдых 3–5 минут, техника важнее веса."
     : input.goal==="hybrid"?"Сила и масса: тяжёлая база на 4–6 повторов и подсобка на рост мышц."
     : input.goal==="cut"?"Сушка: база остаётся тяжёлой, 5–8 повторов, чтобы сохранить мышцы. Изоляция на 12–20 повторов. Объём чуть ниже: в дефиците восстановление хуже."
     : "Масса: 6–15 повторов, отдых 1,5–3 минуты.");
@@ -1236,7 +1246,7 @@ function buildNotes(input, thin){
     notes.push("Кардио: 2–3 раза по 20–30 минут или 8–10 тысяч шагов в день. Дефицит в еде оно не заменяет.");
     notes.push("Сушка идёт правильно, если вес тела падает, а веса на штанге держатся.");
   }
-  if((input.equipment||[]).indexOf("kb")>=0) notes.push("Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
+  if((input.equipment||[]).indexOf("kb")>=0) notes.push(input.goal==="maintain" ? "Гири: сохраняй подходящий вес; в односторонних упражнениях повторы указаны на каждую сторону." : "Гири: подбирай доступный вес. Если следующая гиря слишком тяжёлая, сначала прибавляй повторы; в односторонних упражнениях повторы указаны на каждую сторону.");
   return notes;
 }
 
@@ -2091,12 +2101,15 @@ var PHASES=[
   {from:7, to:7, name:"Разгрузка", rir:"3–4", text:"Меньше упражнений и подходов, веса прежние. Тело восстанавливается."},
   {from:8, to:8, name:"Проверка", rir:"1–2", text:"На подход меньше, чем на пике. Сравни результаты с первыми неделями."}
 ];
-function phase(w){ for(var i=0;i<PHASES.length;i++) if(w>=PHASES[i].from && w<=PHASES[i].to) return PHASES[i]; return PHASES[PHASES.length-1]; }
-function setsForWeek(base, w){ return (w<=2 || w>=7) ? Math.max(2, base-1) : base; }
+var MAINT_PHASES=[{from:1,to:8,name:"Поддержание",rir:"2–3",text:"Стабильный объём и привычные рабочие веса все 8 недель. Не нужно повышать нагрузку или выходить на пик."}];
+function isMaintenance(){return !!(S.program && S.program.meta && S.program.meta.goal==="maintain");}
+function phasesForProgram(){return isMaintenance()?MAINT_PHASES:PHASES;}
+function phase(w){ var phases=phasesForProgram(); for(var i=0;i<phases.length;i++) if(w>=phases[i].from && w<=phases[i].to) return phases[i]; return phases[phases.length-1]; }
+function setsForWeek(base, w){ return isMaintenance()?base:(w<=2 || w>=7) ? Math.max(2, base-1) : base; }
 function planFor(di, w){
   var list=S.program.days[di] ? S.program.days[di].exercises : [];
   var n=list.length;
-  if(w<=2 || w===7) n=Math.min(list.length, Math.max(4, Math.round(list.length*0.6)));
+  if(!isMaintenance() && (w<=2 || w===7)) n=Math.min(list.length, Math.max(4, Math.round(list.length*0.6)));
   return list.slice(0,n).map(function(x){ return {x:x, n:setsForWeek(x.sets,w), warm:x.type==="comp"}; });
 }
 function lkey(w, di, id, si){ return w+"|"+di+"|"+id+"|"+si; }
@@ -3099,7 +3112,7 @@ function renderExercise(root, id){
   root.appendChild(pageHead(x.name, null, {back:true}));
   root.appendChild(h("dl",{class:"facts"},
     fact("План", n+NB+"×"+NB+x.reps),
-    fact("Запас до отказа", ph.rir+NB+"повт."),
+    fact("Запас до отказа", (isMaintenance()?x.rir:ph.rir)+NB+"повт."),
     fact("Мышца", MUSCLE(x.muscle))));
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
   if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name}); })));
@@ -3139,12 +3152,12 @@ function renderProgram(root){
   root.appendChild(h("figure",{class:"weeks", "aria-label":"Подходов в неделю по неделям цикла: "+vols.join(", ")},
     vols.map(function(v, i){
       var w=i+1, cls=w<S.week ? "is-past" : w===S.week ? "is-now" : "";
-      return h("span",{class:"wk "+cls+(w===3||w===5||w===7||w===8 ? " gap" : "")},
+      return h("span",{class:"wk "+cls+(!isMaintenance()&&(w===3||w===5||w===7||w===8) ? " gap" : "")},
         h("i",{style:"height:"+Math.round(8+v/mxv*24)+"px"}), h("small",null, String(w)));
     })));
   root.appendChild(h("p",{class:"weeks-cap"}, "Объём по неделям"));
   root.appendChild(h("section",{class:"group"},
-    h("ol",{class:"phases"}, PHASES.map(function(f){
+    h("ol",{class:"phases"}, phasesForProgram().map(function(f){
       var on=S.week>=f.from && S.week<=f.to;
       return h("li",{class:"phase"+(on?" is-on":"")+(S.week>f.to?" is-past":"")},
         h("span",{class:"phase-weeks"}, f.from===f.to ? String(f.from) : f.from+"–"+f.to),
@@ -3165,7 +3178,7 @@ function renderProgram(root){
       return h("div",{class:"vol"}, h("span",{class:"vol-name"}, MUSCLE(k)), h("span",{class:"vol-bar","aria-hidden":"true"}, h("i",{style:"transform:scaleX("+(vol[k]/mx).toFixed(3)+")"})), h("b",{class:"vol-n"}, vol[k]));
     }))));
   root.appendChild(h("section",{class:"prose"},
-    h("h2",{class:"section-title"},"Как прибавлять"),
+    h("h2",{class:"section-title"},isMaintenance()?"Как поддерживать форму":"Как прибавлять"),
     h("p",null, prog.progression),
     (prog.notes||[]).map(function(t){ return h("p",null,t); })));
   if(prog.skipped && prog.skipped.length){
@@ -3183,7 +3196,7 @@ function renderProgram(root){
 /* ---------- screens: settings ---------- */
 
 var LEVEL_RU={beg:"Новичок", int:"Средний", adv:"Опытный"};
-var GOAL_RU={hyp:"Набрать мышцы", cut:"Сбросить жир", str:"Стать сильнее", hybrid:"Сила и масса"};
+var GOAL_RU={hyp:"Набрать мышцы", cut:"Сбросить жир", str:"Стать сильнее", hybrid:"Сила и масса", maintain:"Поддерживать форму"};
 var ACT_RU={sed:"Сидячая работа", light:"Немного хожу", mod:"Много хожу", high:"Физический труд"};
 var SCHEME_RU={auto:"Подобрать за меня", full:"Фулбади", ul:"Верх и низ", ppl:"Жим, тяга, ноги", bro_ant:"Сплит, грудь с бицепсом", bro_syn:"Сплит, грудь с трицепсом", upper:"Только верх"};
 
@@ -3444,7 +3457,7 @@ function schemeValid(s, days){
   if(s==="upper") return FORGE.splitOptionsFor(days,false).indexOf("upper")>=0;
   return FORGE.splitOptionsFor(days,true).indexOf(s)>=0;
 }
-function nutgoalFor(goal){ return {cut:"cut", hyp:"recomp", str:"maintain", hybrid:"maintain"}[goal]||"maintain"; }
+function nutgoalFor(goal){ return {cut:"cut", hyp:"recomp", str:"maintain", hybrid:"maintain", maintain:"maintain"}[goal]||"maintain"; }
 
 function chips(list, arr, onChange){
   return h("div",{class:"chips"}, list.map(function(o){
@@ -3504,7 +3517,7 @@ var STEPS={
     return options([["beg","Новичок","меньше года"],["int","Средний","1–4 года"],["adv","Опытный","больше 4 лет"]], d.level, function(v){ d.level=v; wizNext(); }, "Опыт тренировок");
   }, check:function(d){ return d.level ? {} : {x:1}; }},
   goal:{title:"Цель", auto:true, body:function(d){
-    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid]], d.goal, function(v){
+    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid],["maintain",GOAL_RU.maintain]], d.goal, function(v){
       d.goal=v; if(!d.nutgoalSet) d.nutgoal=nutgoalFor(v); wizNext(); }, "Цель");
   }, check:function(d){ return d.goal ? {} : {x:1}; }},
   time:{title:"Сколько тренируешься", body:function(d){
