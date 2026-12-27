@@ -39,10 +39,10 @@ assert.deepEqual(guideReply("Ок\n[[guide:../../x:wrist]]\n[[guide:__proto__:wr
 assert.deepEqual(guideReply("Ок\n[[guide:ohp:wrist]]",false),{a:"Ок"});
 const origin="https://example.test";
 let prompt="";
-const mock={ALLOWED_ORIGINS:origin,MODELS:"@cf/test",GEMINI_API_KEY:"test",
+const mock={GLOBAL_LIMITER:{idFromName:x=>x,get:()=>({fetch:async()=>new Response(null,{status:204})})},ALLOWED_ORIGINS:origin,MODELS:"@cf/test",GEMINI_API_KEY:"test",
  AI:{run:async (_,body)=>{prompt=body.messages[0].content;return {response:"Смотри на локти.\n[[guide:ohp:elbow]]"};}}};
 async function chat(guides,img){
- const request=new Request(origin+"/",{method:"POST",headers:{Origin:origin},body:JSON.stringify({q:"Как делать?",ctx:{exercise:"Жим штанги стоя",guides},img})});
+ const request=new Request(origin+"/",{method:"POST",headers:{Origin:origin},body:JSON.stringify({terms:3,q:"Как делать?",ctx:{exercise:"Жим штанги стоя",guides},img})});
  const reply=await worker.fetch(request,mock);
  assert.equal(reply.status,200);
  return reply.json();

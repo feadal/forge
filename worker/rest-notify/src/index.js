@@ -1,3 +1,5 @@
+import { boundedJSON, globalTake, clientKey } from "../../src/security.js";
+export { GlobalLimiter } from "../../src/security.js";
 // Separate from FORGE's AI and analytics. No workout or profile data is sent.
 // Web Push without a payload (RFC 8030/8292): the PWA shows a fixed local message.
 const HOSTS = new Set(["web.push.apple.com","fcm.googleapis.com","updates.push.services.mozilla.com","push.services.mozilla.com"]);
@@ -30,15 +32,6 @@ export async function authorization(endpoint,env,now=Date.now()){
   const signature=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},key,utf8.encode(signed));
   return "vapid t="+signed+"."+b64u(signature)+", k="+publicKey;
 }
-async function smallJSON(req){
-  const reader=req.body?.getReader();if(!reader)return null;
-  let bytes=0, chunks=[];
-  try {
-    while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.length;if(bytes>4096){await reader.cancel();return null;}chunks.push(value);}
-    const all=new Uint8Array(bytes);let offset=0;for(const c of chunks){all.set(c,offset);offset+=c.length;}
-    return JSON.parse(new TextDecoder().decode(all));
-  }catch{return null;}
-}
 export default {
   async fetch(req,env){
     const origin=req.headers.get("Origin");
@@ -51,14 +44,20 @@ export default {
     const path=new URL(req.url).pathname;
     if(path!=="/key"&&path!=="/timer")return wrap(json({err:"route"},404));
     try {
-      if(env.PER_IP&&!(await env.PER_IP.limit({key:req.headers.get("CF-Connecting-IP")||"unknown"})).success)return wrap(json({err:"rate"},429));
-      if(env.GLOBAL&&!(await env.GLOBAL.limit({key:"all"})).success)return wrap(json({err:"rate"},429));
-      const key=keys(env);
-      if(path==="/key")return wrap(json({publicKey:key.publicKey}));
-      const b=await smallJSON(req);
+      if(env.PER_IP&&!(await env.PER_IP.limit({key:clientKey(req)})).success)return wrap(json({err:"rate"},429));
+      if(path==="/key"){
+        const global=await globalTake(env,"restKey");
+        if(global)return wrap(json({err:global===429?"rate":"unavailable"},global));
+        return wrap(json({publicKey:keys(env).publicKey}));
+      }
+      let b;
+      try{b=await boundedJSON(req,4096);}catch(e){return wrap(json({err:e.status===413?"size":"input"},e.status===413?413:400));}
       if(!b||typeof b.token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(b.token)||!Number.isSafeInteger(b.rev)||b.rev<1)return wrap(json({err:"input"},400));
       const cancel=b.delay===null;
       if(!cancel&&(!Number.isFinite(b.delay)||b.delay<0||b.delay>MAX_DELAY||!endpointOK(b.endpoint)))return wrap(json({err:"input"},400));
+      const global=await globalTake(env,"restTimer");
+      if(global)return wrap(json({err:global===429?"rate":"unavailable"},global));
+      keys(env); // validate VAPID config before scheduling
       const id=env.TIMERS.idFromName(b.token);
       return wrap(await env.TIMERS.get(id).fetch("https://timer.internal/change",{method:"POST",body:JSON.stringify({rev:b.rev,due:cancel?null:Date.now()+Math.round(b.delay),endpoint:cancel?null:b.endpoint})}));
     }catch{ return wrap(json({err:"unavailable"},503)); }

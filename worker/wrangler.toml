@@ -21,14 +21,6 @@ namespace_id = "1001"
   limit = 5
   period = 60
 
-# Everyone together: stays under the free Gemini quota of about 10 requests a minute.
-[[ratelimits]]
-name = "ALL"
-namespace_id = "1002"
-  [ratelimits.simple]
-  limit = 9
-  period = 60
-
 # Install pings (POST /ping): 10 a minute per address is plenty for a once-a-day ping.
 [[ratelimits]]
 name = "PING"
@@ -56,10 +48,11 @@ namespace_id = "1004"
   limit = 5
   period = 60
 
-# Sign-in attempts from everyone together: 20 a minute, so rotating addresses cannot guess faster.
-[[ratelimits]]
-name = "LOGIN_ALL"
-namespace_id = "1005"
-  [ratelimits.simple]
-  limit = 20
-  period = 60
+# Global quotas shared across all Cloudflare locations; no IP or personal data stored.
+[[durable_objects.bindings]]
+name = "GLOBAL_LIMITER"
+class_name = "GlobalLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GlobalLimiter"]

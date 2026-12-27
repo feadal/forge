@@ -21,9 +21,10 @@ namespace_id = "2001"
   limit = 60
   period = 60
 
-[[ratelimits]]
-name = "GLOBAL"
-namespace_id = "2002"
-  [ratelimits.simple]
-  limit = 300
-  period = 60
+[[durable_objects.bindings]]
+name = "GLOBAL_LIMITER"
+class_name = "GlobalLimiter"
+
+[[migrations]]
+tag = "v2"
+new_sqlite_classes = ["GlobalLimiter"]

@@ -81,6 +81,10 @@ Three features use the network:
 - **Install statistics (`POST /ping`):** a random installation ID and whether a program exists are sent once per Moscow calendar day and again on the day a program is created. D1 stores the ID, first/last active day, active days, program-ready flag/date, plus daily aggregate successful Ask counts. The ID is also kept in a site cookie to help avoid duplicate counting when installing from Safari; it accompanies requests for site files. This is installation activity, not named user accounts. `/stats` is password-protected.
 - **Rest notifications (`POST /key`, `POST /timer`):** only after opt-in. The separate Worker receives a random timer token, revision, remaining time and the browser's push endpoint. It stores the endpoint temporarily for scheduling; cancellation or completed delivery clears it, retaining only an ordering marker for about an hour. Pushes contain no workout/profile content; the service worker supplies the fixed message. Provider acceptance does not guarantee delivery at an exact second.
 
+### Abuse protection
+
+CORS restricts browsers, not authentication: the APIs remain public for the account-free PWA. In addition to regional per-IP limits, SQLite Durable Objects enforce global rolling 60-second quotas (9 questions, 60 pings, 20 logins, 60 key requests, 300 timer operations), and 2,000 pings per UTC day. If the limiter is unavailable, the APIs fail closed before AI calls or database writes. The limiter only stores request counts and timestamps. Anonymous install UUIDs do not prove unique users; install statistics remain approximate.
+
 ## Architecture
 
 ```text

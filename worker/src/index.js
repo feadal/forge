@@ -8,6 +8,12 @@
 import { statsPage, loginPage, noticePage } from "./stats.js";
 
 import { GUIDE_RULES, guideReply } from "./guides.js";
+import { GUIDE_NAMES } from "./guide-names.js";
+import { boundedText, boundedJSON, globalTake, clientKey } from "./security.js";
+export { GlobalLimiter, clientKey } from "./security.js";
+
+const GOALS = new Set(["Набрать мышцы", "Сбросить жир", "Стать сильнее", "Сила и масса", "Поддерживать форму"]);
+const EXERCISES = new Set([...Object.values(GUIDE_NAMES), "Присед со штангой на ящик"]);
 
 const MAX_Q = 600;            // characters in a question
 const MAX_TURNS = 6;          // earlier messages kept for follow-up questions
@@ -55,19 +61,18 @@ export default {
     if (!cors) return reply(403, { err: "origin" });
     if (req.method !== "POST") return reply(405, { err: "method" });
     if (path === "/ping") return ping(req, env, reply);
+    if (path !== "/") return reply(404, { err: "route" });
 
-    // Two limits: one per address so a single phone cannot drain the quota, one for everyone
-    // so the free Gemini quota is not exceeded. Both are approximate (per Cloudflare location).
-    // The shared one is charged only for a valid question, so junk cannot use it up.
+    // Cheap regional per-address limit, then a durable global limit for valid questions.
     if (env.PER_USER && !(await env.PER_USER.limit({ key: clientKey(req) })).success) return reply(429, { err: "rate" });
 
-    const raw = await req.text();
-    if (raw.length > MAX_BODY) return reply(413, { err: "size" });
     let msg;
-    try { msg = clean(JSON.parse(raw)); } catch { msg = null; }
+    try { msg = clean(await boundedJSON(req, MAX_BODY)); }
+    catch (e) { return reply(e.status === 413 ? 413 : 400, {err: e.status === 413 ? "size" : "input"}); }
     if (!msg) return reply(400, { err: "input" });
     if (!env.GEMINI_API_KEY) return reply(500, { err: "config" });
-    if (env.ALL && !(await env.ALL.limit({ key: "all" })).success) return reply(429, { err: "busy" });
+    const global = await globalTake(env, "ask");
+    if (global) return reply(global, {err: global === 429 ? "busy" : "upstream"});
 
     const parts = [];
     if (msg.img) parts.push({ inlineData: msg.img });
@@ -187,17 +192,6 @@ async function askCf(ai, model, body, ms) {
   return { err: "upstream", retry: true };
 }
 
-// Rate-limit key for a client. An IPv6 host usually owns a whole /64 and can change address at
-// will, so IPv6 is counted per /64; IPv4 per address.
-export function clientKey(req) {
-  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
-  if (ip.indexOf(":") < 0) return ip;
-  const [head, tail] = ip.split("::");
-  const a = head ? head.split(":") : [], b = tail != null && tail !== "" ? tail.split(":") : [];
-  const full = tail != null ? a.concat(Array(8 - a.length - b.length).fill("0"), b) : a;
-  return full.slice(0, 4).map((g) => (parseInt(g, 16) || 0).toString(16)).join(":");
-}
-
 // Days are counted in Moscow time (UTC+3, no daylight saving), the app's audience.
 export function mskDay(t = Date.now(), back = 0) {
   return new Date(t + 3 * 3600e3 - back * 86400e3).toISOString().slice(0, 10);
@@ -205,10 +199,13 @@ export function mskDay(t = Date.now(), back = 0) {
 
 async function ping(req, env, reply) {
   if (env.PING && !(await env.PING.limit({ key: clientKey(req) })).success) return reply(429, { err: "rate" });
-  let b = null;
-  try { b = JSON.parse((await req.text()).slice(0, 500)); } catch {}
+  let b;
+  try { b = await boundedJSON(req, 500); }
+  catch(e) { return reply(e.status === 413 ? 413 : 400, {err: e.status === 413 ? "size" : "input"}); }
   if (!b || typeof b.id !== "string" || !INSTALL_ID.test(b.id)) return reply(400, { err: "input" });
   if (!env.DB) return reply(500, { err: "config" });
+  const global = await globalTake(env, "ping");
+  if (global) return reply(global, {err: global === 429 ? "rate" : "db"});
   const id = b.id.toLowerCase().replace(/-/g, ""), day = mskDay(), ready = b.ready === true ? 1 : 0;
   try {
     await env.DB.batch([
@@ -238,11 +235,17 @@ async function stats(req, env) {
 
   if (req.method === "POST") {
     // Per client, and a cap for everyone together so rotating addresses cannot guess faster.
-    const busy = (env.LOGIN && !(await env.LOGIN.limit({ key: clientKey(req) })).success) ||
-      (env.LOGIN_ALL && !(await env.LOGIN_ALL.limit({ key: "all" })).success);
-    if (busy) return page(loginPage("Слишком много попыток. Подожди минуту."), 429);
-    const form = await req.formData().catch(() => null);
-    const pw = form ? String(form.get("password") || "") : "";
+    if (env.LOGIN && !(await env.LOGIN.limit({ key: clientKey(req) })).success)
+      return page(loginPage("Слишком много попыток. Подожди минуту."), 429);
+    const global = await globalTake(env, "login");
+    if (global) return page(loginPage(global === 429 ? "Слишком много попыток. Подожди минуту." : "Вход временно недоступен."), global);
+    let form;
+    try {
+      if (!(req.headers.get("Content-Type") || "").toLowerCase().startsWith("application/x-www-form-urlencoded"))
+        return page(loginPage("Неверный формат запроса."), 400);
+      form = new URLSearchParams(await boundedText(req, 4096));
+    } catch (e) { return page(loginPage("Неверный размер или формат запроса."), e.status === 413 ? 413 : 400); }
+    const pw = form.get("password") || "";
     if (!same(pw, env.STATS_KEY)) return page(loginPage("Неверный пароль."), 401);
     return new Response(null, { status: 303, headers: { ...PAGE_HEADERS, Location: "/stats",
       "Set-Cookie": `${COOKIE}=${token}; Path=/stats; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
@@ -303,8 +306,11 @@ export function clean(b) {
   if (!q && !img) return null;
 
   // Earlier turns must alternate and start with the user, as Gemini expects.
+  // The previous consent wording covered only the question/photo. Stale cached clients
+  // still work, but the proxy must not forward their chat history or profile context.
+  const consent = b.terms === 3;
   const turns = [];
-  for (const t of Array.isArray(b.hist) ? b.hist.slice(-MAX_TURNS) : []) {
+  for (const t of consent && Array.isArray(b.hist) ? b.hist.slice(-MAX_TURNS) : []) {
     if (!t || (t.r !== "u" && t.r !== "m") || typeof t.t !== "string" || !t.t.trim()) continue;
     const role = t.r === "u" ? "user" : "model";
     if (!turns.length && role !== "user") continue;
@@ -315,8 +321,8 @@ export function clean(b) {
 
   const ctx = b.ctx && typeof b.ctx === "object" ? b.ctx : {};
   const about = [];
-  if (typeof ctx.goal === "string" && ctx.goal.trim()) about.push("цель — " + ctx.goal.trim().slice(0, 40));
-  if (typeof ctx.exercise === "string" && ctx.exercise.trim()) about.push("сейчас открыто упражнение «" + ctx.exercise.trim().slice(0, 80) + "»");
+  if (consent && GOALS.has(ctx.goal)) about.push("цель — " + ctx.goal);
+  if (consent && EXERCISES.has(ctx.exercise)) about.push("сейчас открыто упражнение «" + ctx.exercise + "»");
   return { q, img, turns, about, guides: !img && ctx.guides === true };
 }
 

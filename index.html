@@ -3725,7 +3725,7 @@ window.addEventListener("online", function(){ pingAfter=0; ping(); });
 
 /* ---------- ask: questions and food photos go to the proxy in worker/, nothing else leaves the phone ---------- */
 
-var chat=[], askDraft="", askImg=null, askBusy=false, askErr=null, askCtx=null, askGen=0, ASK_TERMS=2;
+var chat=[], askDraft="", askImg=null, askBusy=false, askErr=null, askCtx=null, askGen=0, ASK_TERMS=3;
 var ASK_ERR={offline:"Нет интернета.", net:"Сервер не ответил. Попробуй ещё раз.", timeout:"Сервер не ответил. Попробуй ещё раз.",
   rate:"Слишком много вопросов подряд. Подожди минуту.", busy:"Помощник занят. Попробуй через минуту.",
   limit:"Вопросы на сегодня закончились. Попробуй позже.",
@@ -3787,7 +3787,7 @@ function askSend(text){
   }
   // The consent names where questions go; when that list changes, ASK_TERMS goes up and it is asked again.
   if(S.askOk!==ASK_TERMS){
-    confirmSheet({title:"Отправить вопрос?", text:"Вопрос и фото уйдут в Google Gemini или Cloudflare Workers AI, чтобы получить ответ. Программа и история остаются на телефоне.",
+    confirmSheet({title:"Отправить вопрос?", text:"Для ответа в Google Gemini или Cloudflare Workers AI отправляются вопрос, выбранное фото (если есть), цель тренировок, текущее упражнение и до 6 предыдущих сообщений этого чата. Полная программа, дневник тренировок и остальная анкета не отправляются.",
       ok:"Отправить", onOk:function(){ S.askOk=ASK_TERMS; save(); askSend(text); }});
     return;
   }
@@ -3801,7 +3801,7 @@ function askSend(text){
   pendingFocus=null;
   render(); askScroll();
   var gen=askGen;
-  askFetch({q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a, guides){
+  askFetch({terms:ASK_TERMS, q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a, guides){
     if(gen!==askGen) return;
     askBusy=false;
     if(!err){
