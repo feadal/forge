@@ -44,18 +44,20 @@ export default {
     const path=new URL(req.url).pathname;
     if(path!=="/key"&&path!=="/timer")return wrap(json({err:"route"},404));
     try {
-      if(env.PER_IP&&!(await env.PER_IP.limit({key:clientKey(req)})).success)return wrap(json({err:"rate"},429));
+      // The public VAPID key is cheap local data, not a notification or paid API
+      // request. Isolate it from timer quota and DO usage; one source can't lock out
+      // everyone else by exhausting a shared key-request lane.
       if(path==="/key"){
-        const global=await globalTake(env,"restKey");
-        if(global)return wrap(json({err:global===429?"rate":"unavailable"},global));
+        if(env.KEY_IP&&!(await env.KEY_IP.limit({key:clientKey(req)})).success)return wrap(json({err:"rate"},429));
         return wrap(json({publicKey:keys(env).publicKey}));
       }
+      if(env.PER_IP&&!(await env.PER_IP.limit({key:clientKey(req)})).success)return wrap(json({err:"rate"},429));
       let b;
       try{b=await boundedJSON(req,4096);}catch(e){return wrap(json({err:e.status===413?"size":"input"},e.status===413?413:400));}
       if(!b||typeof b.token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(b.token)||!Number.isSafeInteger(b.rev)||b.rev<1)return wrap(json({err:"input"},400));
       const cancel=b.delay===null;
       if(!cancel&&(!Number.isFinite(b.delay)||b.delay<0||b.delay>MAX_DELAY||!endpointOK(b.endpoint)))return wrap(json({err:"input"},400));
-      const global=await globalTake(env,"restTimer");
+      const global=await globalTake(env,"restTimer",req);
       if(global)return wrap(json({err:global===429?"rate":"unavailable"},global));
       keys(env); // validate VAPID config before scheduling
       const id=env.TIMERS.idFromName(b.token);

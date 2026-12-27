@@ -4,7 +4,7 @@
 //              answer comes back as text with optional exercise IDs. Questions are not stored, only counted.
 // POST /ping   once a day the app sends a random install number, so active installs can be counted.
 // /stats       the owner's page with those counts. The password is the STATS_KEY secret; a signed
-//              cookie keeps the owner signed in for 30 days, so no secret ever sits in the address.
+//              cookie keeps the owner signed in for 7 days, so no secret ever sits in the address.
 import { statsPage, loginPage, noticePage } from "./stats.js";
 
 import { GUIDE_RULES, guideReply } from "./guides.js";
@@ -71,7 +71,7 @@ export default {
     catch (e) { return reply(e.status === 413 ? 413 : 400, {err: e.status === 413 ? "size" : "input"}); }
     if (!msg) return reply(400, { err: "input" });
     if (!env.GEMINI_API_KEY) return reply(500, { err: "config" });
-    const global = await globalTake(env, "ask");
+    const global = await globalTake(env, "ask", req);
     if (global) return reply(global, {err: global === 429 ? "busy" : "upstream"});
 
     const parts = [];
@@ -204,7 +204,7 @@ async function ping(req, env, reply) {
   catch(e) { return reply(e.status === 413 ? 413 : 400, {err: e.status === 413 ? "size" : "input"}); }
   if (!b || typeof b.id !== "string" || !INSTALL_ID.test(b.id)) return reply(400, { err: "input" });
   if (!env.DB) return reply(500, { err: "config" });
-  const global = await globalTake(env, "ping");
+  const global = await globalTake(env, "ping", req);
   if (global) return reply(global, {err: global === 429 ? "rate" : "db"});
   const id = b.id.toLowerCase().replace(/-/g, ""), day = mskDay(), ready = b.ready === true ? 1 : 0;
   try {
@@ -226,33 +226,35 @@ function countAsk(db) {
 }
 
 const COOKIE = "forge_stats";
-const PAGE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY" };
+const SESSION_SECONDS = 7 * 86400;
+const PAGE_HEADERS = { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'" };
 
 async function stats(req, env) {
   const page = (html, status = 200, extra = {}) => new Response(html, { status, headers: { ...PAGE_HEADERS, ...extra } });
   if (!env.STATS_KEY || !env.DB) return new Response("Not found", { status: 404, headers: { "Content-Type": "text/plain" } });
-  const token = await sign(env.STATS_KEY);
 
   if (req.method === "POST") {
-    // Per client, and a cap for everyone together so rotating addresses cannot guess faster.
-    if (env.LOGIN && !(await env.LOGIN.limit({ key: clientKey(req) })).success)
+    // Only the source address is throttled; public API quotas must not lock out the owner.
+    // Reject invalid format before checking credentials, never log passwords.
+    if (!env.LOGIN || !(await env.LOGIN.limit({ key: clientKey(req) })).success)
       return page(loginPage("Слишком много попыток. Подожди минуту."), 429);
-    const global = await globalTake(env, "login");
-    if (global) return page(loginPage(global === 429 ? "Слишком много попыток. Подожди минуту." : "Вход временно недоступен."), global);
+    const origin = req.headers.get("Origin");
+    if (origin && origin !== new URL(req.url).origin) return page(loginPage("Неверный источник запроса."), 403);
     let form;
     try {
-      if (!(req.headers.get("Content-Type") || "").toLowerCase().startsWith("application/x-www-form-urlencoded"))
+      if ((req.headers.get("Content-Type") || "").toLowerCase().split(";")[0].trim() !== "application/x-www-form-urlencoded")
         return page(loginPage("Неверный формат запроса."), 400);
       form = new URLSearchParams(await boundedText(req, 4096));
     } catch (e) { return page(loginPage("Неверный размер или формат запроса."), e.status === 413 ? 413 : 400); }
     const pw = form.get("password") || "";
     if (!same(pw, env.STATS_KEY)) return page(loginPage("Неверный пароль."), 401);
+    const token = await issueSession(env.STATS_KEY);
     return new Response(null, { status: 303, headers: { ...PAGE_HEADERS, Location: "/stats",
-      "Set-Cookie": `${COOKIE}=${token}; Path=/stats; Max-Age=2592000; HttpOnly; Secure; SameSite=Strict` } });
+      "Set-Cookie": `${COOKIE}=${token}; Path=/stats; Max-Age=${SESSION_SECONDS}; HttpOnly; Secure; SameSite=Strict` } });
   }
   if (req.method !== "GET") return page("", 405);
-  const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([A-Za-z0-9_-]+)"));
-  if (!m || !same(m[1], token)) return page(loginPage());
+  const m = (req.headers.get("Cookie") || "").match(new RegExp("(?:^|;\\s*)" + COOKIE + "=([A-Za-z0-9_.-]+)(?:;|$)"));
+  if (!m || !(await validSession(env.STATS_KEY, m[1]))) return page(loginPage());
 
   // A user is an install that built a program, counted from the day it did: the random id counts
   // one phone or browser, and visits that stop at the questionnaire (a shared link, a preview, a
@@ -279,11 +281,25 @@ async function stats(req, env) {
   return page(statsPage({ users: all.users, opened: all.opened, new7: all.new7, today: today.n, week: week.n, month: month.n, series }));
 }
 
-// The cookie is an HMAC of a fixed label with the password, so a new password signs everyone out.
-async function sign(secret) {
+// Server-enforced expiry and a fresh random nonce per login. Old v1 cookies are invalid.
+// Rotation of STATS_KEY revokes all sessions, and a cookie cannot extend its own expiry.
+async function sign(secret, payload) {
   const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("forge-stats-v1")));
+  const mac = new Uint8Array(await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("forge-stats-v2:" + payload)));
   return btoa(String.fromCharCode(...mac)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export async function issueSession(secret, now = Date.now()) {
+  const exp = Math.floor(now / 1000) + SESSION_SECONDS;
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const payload = exp + "." + nonce;
+  return payload + "." + await sign(secret, payload);
+}
+export async function validSession(secret, token, now = Date.now()) {
+  const m = /^(\d{10})\.([a-f0-9]{32})\.([A-Za-z0-9_-]{43})$/.exec(token);
+  if (!m) return false;
+  const sec = Math.floor(now / 1000), exp = Number(m[1]);
+  if (exp <= sec || exp > sec + SESSION_SECONDS) return false;
+  return same(m[3], await sign(secret, m[1] + "." + m[2]));
 }
 
 function same(a, b) {

@@ -13,12 +13,12 @@ compatibility_date = "2025-09-01"
 MODELS = "gemini-3.6-flash,@cf/google/gemma-4-26b-a4b-it,gemini-3.5-flash-lite,@cf/meta/llama-4-scout-17b-16e-instruct,@cf/mistralai/mistral-small-3.1-24b-instruct,gemini-3.1-flash-lite,gemini-3.8-flash"
 ALLOWED_ORIGINS = "https://feadal.github.io"
 
-# Per address: 5 questions a minute.
+# Regional per address: 3 questions a minute.
 [[ratelimits]]
 name = "PER_USER"
 namespace_id = "1001"
   [ratelimits.simple]
-  limit = 5
+  limit = 3
   period = 60
 
 # Install pings (POST /ping): 10 a minute per address is plenty for a once-a-day ping.
@@ -48,7 +48,7 @@ namespace_id = "1004"
   limit = 5
   period = 60
 
-# Global quotas shared across all Cloudflare locations; no IP or personal data stored.
+# Global quotas shared across all Cloudflare locations; daily keyed pseudonyms, no raw IP stored.
 [[durable_objects.bindings]]
 name = "GLOBAL_LIMITER"
 class_name = "GlobalLimiter"
@@ -56,3 +56,11 @@ class_name = "GlobalLimiter"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["GlobalLimiter"]
+
+# Cheap per-location ceiling before calling global Durable Objects.
+[[ratelimits]]
+name = "EDGE_PRECHECK"
+namespace_id = "1006"
+  [ratelimits.simple]
+  limit = 120
+  period = 60

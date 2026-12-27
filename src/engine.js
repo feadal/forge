@@ -400,7 +400,7 @@ function generateProgram(input){
   const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
     : ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
   const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
-  const lims = (input.limits||[]).map(k=>LIMITS[k]).filter(Boolean);
+  const lims = (input.limits||[]).filter(k=>Object.hasOwn(LIMITS,k)).map(k=>LIMITS[k]);
   const banned = new Set();
   lims.forEach(L=> L.ban.forEach(id=>banned.add(id)));
 

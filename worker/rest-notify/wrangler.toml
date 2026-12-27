@@ -18,7 +18,7 @@ new_sqlite_classes = ["RestTimer"]
 name = "PER_IP"
 namespace_id = "2001"
   [ratelimits.simple]
-  limit = 60
+  limit = 20
   period = 60
 
 [[durable_objects.bindings]]
@@ -28,3 +28,19 @@ class_name = "GlobalLimiter"
 [[migrations]]
 tag = "v2"
 new_sqlite_classes = ["GlobalLimiter"]
+
+# Protect the account-wide DO budget before reaching the global limiter.
+[[ratelimits]]
+name = "EDGE_PRECHECK"
+namespace_id = "2003"
+  [ratelimits.simple]
+  limit = 180
+  period = 60
+
+# Public key requests do not consume Durable Object quota.
+[[ratelimits]]
+name = "KEY_IP"
+namespace_id = "2004"
+  [ratelimits.simple]
+  limit = 8
+  period = 60

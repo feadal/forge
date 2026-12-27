@@ -83,7 +83,7 @@ Three features use the network:
 
 ### Abuse protection
 
-CORS restricts browsers, not authentication: the APIs remain public for the account-free PWA. In addition to regional per-IP limits, SQLite Durable Objects enforce global rolling 60-second quotas (9 questions, 60 pings, 20 logins, 60 key requests, 300 timer operations), and 2,000 pings per UTC day. If the limiter is unavailable, the APIs fail closed before AI calls or database writes. The limiter only stores request counts and timestamps. Anonymous install UUIDs do not prove unique users; install statistics remain approximate.
+CORS is not authentication; FORGE is an account-free PWA. Global rolling minute / UTC daily limits: Ask 9/120, ping 60/4000, timer 120/6000. Each source gets a smaller allowance (Ask 3/20, ping 6/50, timer 20/300); daily HMAC pseudonyms are cleared on rollover, and raw IPs are not stored. The public VAPID key has an independent regional source limit of 8/minute and uses no Durable Object. Regional edge limits and short-circuiting known global cooldowns reduce Durable Object load, but an anonymous distributed flood can still exhaust shared account/provider quotas. Install counts are approximate. Stats login uses an address limit independent of public APIs, the STATS_KEY secret (configure a strong random password), signed random sessions with 7-day server-enforced expiry, and CSP. Rotate STATS_KEY if a session is compromised.
 
 ## Architecture
 
@@ -117,7 +117,7 @@ To regenerate assets from a Blender export, run `node tools/import-guides.cjs ..
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-v27) and push handling
+sw.js                      offline cache (forge-shell:<scope>:v29) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library
@@ -157,7 +157,7 @@ npx wrangler secret put GEMINI_API_KEY
 npx wrangler deploy
 ```
 
-Configure the `ASK_URL` default in `src/ui.js`, allowed origins, model list and rate limits in `worker/wrangler.toml`. Models beginning with `@cf/` use the `AI` binding. The Gemini key and stats password must be Worker secrets, never committed. For a new D1 database:
+Configure the `ASK_URL` default in `src/ui.js` and the matching CSP connect-src in `src/build.sh`, allowed origins, model list and rate limits in `worker/wrangler.toml`. Models beginning with `@cf/` use the `AI` binding. The Gemini key and stats password must be Worker secrets, never committed. For a new D1 database:
 
 ```bash
 npx wrangler d1 create forge-stats

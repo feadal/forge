@@ -9,6 +9,51 @@ function guideURL(id,ext){
 async function guideCache(){
   try{return await caches.open(GUIDE_CACHE);}catch(_){return null;}
 }
+// A corrupted cached file must not crash the whole UI or allocate unbounded memory.
+function validGuideMeta(data){
+  if(!data || typeof data!=="object" || !data.points || typeof data.points!=="object" ||
+     !Array.isArray(data.cues) || !data.cues.length || data.cues.length>32)return false;
+  const keys=Object.keys(data.points);
+  if(!keys.length || keys.length>32)return false;
+  if(!keys.every(k=>/^[a-z]+(?:\.[LR])?$/.test(k) && Object.hasOwn(guideLabels,k.split(".")[0]) &&
+    Array.isArray(data.points[k]) && data.points[k].length===96 &&
+    data.points[k].every(p=>Array.isArray(p)&&p.length===2&&p.every(v=>Number.isFinite(v)&&v>=-1000&&v<=2000))))return false;
+  return data.cues.every(c=>c && typeof c.joint==="string" && Object.hasOwn(data.points,c.joint) &&
+    typeof c.text==="string" && c.text.trim() && c.text.length<=500);
+}
+async function guideBytes(response,max){
+  const declared=response.headers.get("Content-Length");
+  if(declared!==null&&(!/^\d+$/.test(declared)||Number(declared)>max)){
+    if(response.body)void response.body.cancel().catch(()=>{});
+    throw Error("Oversized guide");
+  }
+  if(!response.body)throw Error("Empty guide");
+  const reader=response.body.getReader(), chunks=[];
+  let size=0;
+  try{
+    while(true){
+      const {done,value}=await reader.read();if(done)break;
+      size+=value.byteLength;
+      if(size>max){void reader.cancel().catch(()=>{});throw Error("Oversized guide");}
+      chunks.push(value);
+    }
+    const bytes=new Uint8Array(size);let offset=0;
+    for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+    return bytes;
+  }finally{reader.releaseLock();}
+}
+async function decodeGuide(response,ext){
+  if(response.status!==200)throw Error("Guide unavailable");
+  const bytes=await guideBytes(response,ext==="mp4"?2*1024*1024:64*1024);
+  if(ext==="mp4"){
+    if(!/^video\/mp4(?:;|$)/i.test(response.headers.get("Content-Type")||"") || bytes.length<12 ||
+       String.fromCharCode(...bytes.slice(4,8))!=="ftyp")throw Error("Invalid MP4");
+    return {value:new Blob([bytes],{type:"video/mp4"}),bytes,type:"video/mp4"};
+  }
+  const value=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+  if(!validGuideMeta(value))throw Error("Invalid guide metadata");
+  return {value,bytes,type:"application/json"};
+}
 async function loadGuide(id){
   if(guideJobs.has(id))return guideJobs.get(id);
   const generation=guideGeneration;
@@ -17,12 +62,13 @@ async function loadGuide(id){
     const [data,video]=await Promise.all(["json","mp4"].map(async ext=>{
       const url=guideURL(id,ext);
       const hit=cache && await cache.match(url).catch(()=>null);
-      const response=hit || await fetch(url,{referrerPolicy:"no-referrer"});
-      if(response.status!==200)throw Error("Guide unavailable");
-      const copy=cache && !hit && response.clone();
-      const value=ext==="mp4" ? await response.blob() : await response.json();
-      if(ext==="mp4" ? !value.size || !value.type.startsWith("video/") : !value.points || !value.cues)throw Error("Invalid media");
-      if(copy && generation===guideGeneration)await cache.put(url,copy).catch(()=>{});
+      if(hit){
+        try{return (await decodeGuide(hit,ext)).value;}
+        catch(_){await cache.delete(url).catch(()=>{});}
+      }
+      const response=await fetch(url,{referrerPolicy:"no-referrer",redirect:"error"});
+      const {value,bytes,type}=await decodeGuide(response,ext);
+      if(cache && generation===guideGeneration)await cache.put(url,new Response(bytes,{headers:{"Content-Type":type}})).catch(()=>{});
       return value;
     }));
     return {data,video};
@@ -114,7 +160,7 @@ function guideButton(id,focus,auto=false,customTitle){
 
 function mountGuide(host,id,focus,{video:blob,data}){
   const v=h("video",{playsinline:true,muted:true,loop:true,preload:"auto","aria-label":GUIDE_NAMES[id]});
-  const url=URL.createObjectURL(blob);
+  let url=null;
   v.muted=true;
   const title=h("div",{class:"guide-title"},h("strong",null,GUIDE_NAMES[id]),h("span",null,"3D"));
   const stage=h("div",{class:"guide-stage"},v);
@@ -180,7 +226,8 @@ function mountGuide(host,id,focus,{video:blob,data}){
   function frame(){return Math.min(95,Math.floor(v.currentTime*24));}
   function draw(i){
     last=i;
-    const points=data.points[active.key];
+    const points=Object.hasOwn(data.points,active.key)?data.points[active.key]:null;
+    if(!points || !points[i])return;
     const [x,y]=points[i],left=x<300;
     ctx.clearRect(0,0,600,720);
     ctx.lineWidth=3;ctx.strokeStyle="#ff8b52";ctx.setLineDash([5,7]);
@@ -220,7 +267,7 @@ function mountGuide(host,id,focus,{video:blob,data}){
     disposed=true;cancelAnimationFrame(raf);
     document.removeEventListener("keydown",close);
     v.onerror=null;v.pause();v.removeAttribute("src");v.load();
-    URL.revokeObjectURL(url);
+    if(url)URL.revokeObjectURL(url);
     guidePlayers.delete(cleanup);
   }
   document.addEventListener("keydown",close);
@@ -238,6 +285,7 @@ function mountGuide(host,id,focus,{video:blob,data}){
   };
   host.replaceChildren(card);
   select(chosen||visible[0]);
+  url=URL.createObjectURL(blob);
   v.src=url;
   if(!reduceMotion())v.play().catch(state);
   const log=host.closest(".chat");

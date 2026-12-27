@@ -9,6 +9,8 @@ class Handler(SimpleHTTPRequestHandler):
   data=json.loads(self.rfile.read(int(self.headers['content-length'])))
   q=data.get('q','')
   body={'a':'На старте держи локти чуть впереди грифа. Веди их вверх вместе со штангой.'}
+  if q=='malformed':body={'a':{'bad':True}}
+  if q=='proto':body={'err':'__proto__'}
   if 'подход' in q:body={'a':'Смотри число подходов в своей программе.'}
   if 'заменить' in q:body={'a':'Жим гантелей сидя или жим гири стоя одной рукой.', 'guides':[{'id':'db_shoulder_press'},{'id':'kb_press'}]}
   if 'хват' in q:body={'a':'Следи за кистями.', 'guides':[{'id':'ohp','focus':'wrist'}]}
@@ -26,20 +28,24 @@ try:
    page=ctx.new_page();page.set_default_timeout(7000)
    errors=[];page.on('pageerror',lambda e: errors.append(str(e)))
    page.goto(base)
+   # A script added to the DOM without a build-time hash must not execute.
+   page.evaluate('''() => { const s=document.createElement("script");s.textContent="window.__cspProbe=1";document.head.appendChild(s); }''')
+   assert page.evaluate("window.__cspProbe===undefined")
+
    page.evaluate('''() => {
     const s=FORGE_UI.state(), p={sex:'m',age:30,height:180,weight:80,bodyfat:null,level:'int',goal:'hyp',days:4,minutes:75,scheme:'auto',equipment:['bb','db','cable','machine','bw','kb'],limits:[],redflags:[],emphasis:[],activity:'light',nutgoal:'recomp',meals:4,restrictions:[]};
     s.profile=p;s.program=FORGE.generateProgram({...p,legs:true,split:'auto'});
     s.nutrition=FORGE.generateNutrition({...p,goal:p.nutgoal,trainingDays:p.days});
-    s.step='app';s.theme='light';s.askOk=2;
+    s.step='app';s.theme='light';s.askOk=3;
     s.program.days[0].exercises[0]={...s.program.days[0].exercises[0],id:"ohp",name:"Жим штанги стоя",cue:"Кор в напряжении"};
     localStorage.setItem('forge_v2',JSON.stringify(s));FORGE_UI.render();
    }''')
    def ask(q):
     page.locator('.ask-input').fill(q)
     page.locator('.send').click()
-    page.wait_for_function("!document.querySelector('.msg-wait')")
+    page.wait_for_function("()=>!document.querySelector('.msg-wait')")
    def ready():
-    page.wait_for_function("document.querySelector('.guide-stage video')?.readyState >= 2")
+    page.wait_for_function("()=>document.querySelector('.guide-stage video')?.readyState >= 2")
     assert page.locator('.guide-stage video').count()==1
    def shot(name):
     if os.getenv('SHOTS'):page.screenshot(path=os.path.join(os.environ['SHOTS'],engine+'-'+name+'.png'))
@@ -68,13 +74,18 @@ try:
    ask('Чем заменить?')
    assert page.locator('.paper-answer').last.locator('.guide-open').count()==2
    page.locator('.paper-answer').last.locator('.guide-open').first.click();ready()
+   for bad in ['malformed','proto']:
+    ask(bad)
+    assert 'Не получилось' in page.locator('.msg-err').inner_text()
+    assert page.locator('.ask-input').input_value()==bad
+
    page.evaluate("location.hash='settings'");page.locator('.guide-settings').wait_for()
    page.get_by_text('Скачать мою программу',exact=False).click()
-   page.wait_for_function("document.querySelector('.guide-settings [role=status]').textContent.includes('Готово')")
+   page.wait_for_function("()=>document.querySelector('.guide-settings [role=status]').textContent.includes('Готово')")
    page.get_by_text('Удалить скачанные ролики').click()
-   page.wait_for_function("document.querySelector('.guide-settings [role=status]').textContent.includes('0 из 58')")
+   page.wait_for_function("()=>document.querySelector('.guide-settings [role=status]').textContent.includes('0 из 58')")
    page.get_by_text('Скачать все',exact=False).click()
-   page.wait_for_function("document.querySelector('.guide-settings [role=status]').textContent.includes('58 из 58')",timeout=30000)
+   page.wait_for_function("()=>document.querySelector('.guide-settings [role=status]').textContent.includes('58 из 58')",timeout=30000)
    page.evaluate('navigator.serviceWorker.ready.then(()=>true)')
    ctx.set_offline(True)
    page.reload(wait_until='domcontentloaded');page.locator('.view-settings').wait_for()

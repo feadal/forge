@@ -1729,7 +1729,7 @@ function askSend(text){
       announce(a);
     } else if(!["net","timeout","offline","busy","limit","rate"].includes(err) || !localAnswer()){
       // Put the question back so nothing typed or picked is lost.
-      chat.pop(); askErr=ASK_ERR[err]||ASK_ERR.fail;
+      chat.pop(); askErr=Object.hasOwn(ASK_ERR,err)?ASK_ERR[err]:ASK_ERR.fail;
       if(!askDraft) askDraft=q;
       if(!askImg) askImg=img;
     }
@@ -1741,7 +1741,7 @@ function askFetch(payload, done){
   var timer=setTimeout(function(){ if(ctl) ctl.abort(); }, 35000);
   fetch(ASK_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload), signal:ctl ? ctl.signal : undefined})
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j||{}}; }); })
-    .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a,x.j.guides); else done(x.j.err||"fail"); },
+    .then(function(x){ clearTimeout(timer); if(x.status===200 && typeof x.j.a==="string" && x.j.a.trim() && x.j.a.length<=12000) done(null, x.j.a,x.j.guides); else done(typeof x.j.err==="string" && Object.hasOwn(ASK_ERR,x.j.err)?x.j.err:"fail"); },
       function(){ clearTimeout(timer); done(navigator.onLine===false ? "offline" : "net"); });
 }
 function askScroll(){
