@@ -94,6 +94,12 @@ Questionnaire ──→ engine.js (training) ──┐
 
 The frontend is vanilla HTML/CSS/JavaScript with no runtime framework. `src/build.sh` inlines the CSS and scripts into one `index.html`. The service worker caches the app shell and static assets, attempts network navigation first, and falls back to the cached application offline. It also handles incoming push notifications and opens the app when tapped.
 
+### Exercise guides
+
+Exercise details can play a guide with the assistant disabled. Technique questions in Ask include a player with tracked joints, speed control and an expanded view. A replacement answer can include up to three exercise choices. The host receives requests for the selected MP4 and tracking JSON. The app caches these files separately from the shell. Settings can download the current program or the full library and clear downloads. Browser storage may be reclaimed. New AI replies require a connection.
+
+To regenerate assets from a Blender export, run `node tools/import-guides.cjs ../forge-3d/v3-library` and rebuild. For media upgrades, version the media paths and cache together. Run `node tests/guides.mjs` and `python3 tests/guides.py` with Playwright for routing, player and offline tests. Browser tests use a local mock. Deploy the Ask worker and then the shell including `guides/v32/`. Text-only replies from older workers still support local matching.
+
 ## Evidence behind the rules
 
 - 10 to 20 hard sets per muscle per week, with each muscle trained twice a week: Schoenfeld's meta-analyses.
@@ -107,7 +113,7 @@ The frontend is vanilla HTML/CSS/JavaScript with no runtime framework. `src/buil
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-v26) and push handling
+sw.js                      offline cache (forge-v27) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library

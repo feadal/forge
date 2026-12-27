@@ -1,0 +1,53 @@
+.guide-host,.guide-card{min-width:0;width:100%}
+.guide-open{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--accent-tint);color:var(--accent);border-radius:13px;font-size:15px;font-weight:650;padding:12px;min-height:47px}
+.guide-open span{flex:1}
+.guide-open .ic{flex:none}
+.view-ex .guide-host{margin-top:12px}
+.guide-settings .link{display:block;min-height:42px}
+.guide-card{display:grid;gap:9px}
+.guide-media{background:#0b0c0d;color:#fff;border-radius:15px;overflow:hidden;padding:0 12px}
+.guide-title,.guide-controls{display:flex;align-items:center;gap:9px;font-size:14px;min-height:40px}
+.guide-title strong{padding:9px 0;line-height:1.2;font-weight:620}
+.guide-title span{margin-left:auto;border:1px solid #fff4;padding:1px 5px;border-radius:5px;font-weight:600;letter-spacing:.04em;font-size:11px}
+.guide-stage{width:min(100%,36dvh);aspect-ratio:5/6;margin:auto;position:relative;cursor:pointer}
+.guide-stage video,.guide-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.guide-media input[type=range]{display:block;margin:0;padding:0;border:0;width:100%;height:22px;appearance:none;background:transparent;accent-color:#ff7c42;cursor:pointer}
+.guide-media input::-webkit-slider-runnable-track{border-radius:5px;height:4px;background:linear-gradient(to right,#ff7738 var(--pos),#fff5 var(--pos))}
+.guide-media input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:12px;height:12px;background:white;margin-top:-4px}
+.guide-controls{font-size:12px;font-variant-numeric:tabular-nums;min-height:40px;margin-top:-4px;gap:4px}
+.guide-controls button{display:grid;place-items:center;min-width:40px;min-height:41px;color:white;font-size:16px;font-weight:650}
+.guide-controls button:first-child{margin-left:-7px}
+.guide-controls button:nth-child(3){margin-left:auto;font-size:14px}
+.guide-controls .guide-expand{font-size:24px;margin-right:-7px}
+.guide-tabs{background:var(--band);border-radius:12px;display:flex;padding:3px}
+.guide-tabs button{font-size:14px;line-height:1.2;font-weight:600;color:var(--ink-2);border-radius:9px;min-height:36px;flex:1}
+.guide-tabs button[aria-pressed=true]{background:var(--pocket);box-shadow:0 1px 5px #061d4020;color:var(--accent)}
+.guide-hint{font-size:14px;color:var(--ink-2);line-height:1.35}
+.guide-large{position:fixed;inset:0;z-index:500;overflow:auto;overscroll-behavior:contain;background:#0b0c0d;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.guide-large>*{width:min(100%,520px);flex:none}
+.guide-large .guide-media{margin-top:auto}
+.guide-large .guide-hint{color:white;margin-bottom:auto}
+.guide-large .guide-stage{width:min(100%,max(125px,calc((100dvh - 270px)*.83)))}
+@media(max-height:500px){.guide-large .guide-tabs,.guide-large .guide-hint{display:none}.guide-large .guide-stage{width:min(100%,max(110px,calc((100dvh - 150px)*.83)))}}
+@media(max-width:350px){.guide-tabs button{font-size:12px}.guide-controls{gap:0}.guide-media{padding:0 9px}}
+
+.view-ask.guide-chat .head{position:relative;padding-top:0}
+.view-ask.guide-chat .head-nav{position:absolute;z-index:1;left:var(--m);top:0}
+.guide-chat .head-row .head-title{font-size:19px;line-height:24px;text-align:center;flex:1;padding-left:34px}
+.guide-chat .head-sub,.paper-answer .guide-card:not(.guide-large) .guide-hint{display:none}
+.guide-chat .head-row button,.guide-chat .head-nav button{color:var(--accent)}
+.guide-chat .chat{padding-top:8px}
+.guide-chat .paper-answer{gap:7px}
+.guide-chat .paper-answer .msg-m{line-height:21px}
+.guide-chat .paper-answer .guide-card:not(.guide-large) .guide-stage{width:min(100%,28dvh)}
+.guide-chat .paper-answer .guide-press:not(.guide-large) .guide-stage{width:min(calc(100% + 24px),39dvh);aspect-ratio:600/490;overflow:hidden;left:50%;margin:0;transform:translateX(-50%)}
+.guide-chat .guide-press:not(.guide-large) .guide-stage>*{height:auto}
+.guide-chat .guide-press:not(.guide-large) .guide-stage:after{content:"";position:absolute;inset:79% 0 0;background:linear-gradient(transparent,#0b0c0d)}
+@media(max-height:680px){
+  .guide-chat .guide-media .guide-title{font-size:13px}
+  .guide-chat .head-row{min-height:40px}
+  .guide-chat .guide-media input[type=range]{height:16px}
+}
+.paper-answer.guide-alternatives .guide-card .guide-hint{display:block}
+.guide-chat .guide-press:not(.guide-large) .guide-stage:after{pointer-events:none}
+.guide-chat .paper-answer-label small{font-size:11px;letter-spacing:0;font-weight:500;color:var(--ink-3)}

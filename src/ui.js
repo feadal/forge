@@ -1,6 +1,7 @@
 (function(){
 "use strict";
 var KEY="forge_v2";
+/* GUIDE_PLAYER */
 var NB=" ";
 // The «Спросить» proxy (worker/). Empty hides the feature.
 var ASK_URL=window.FORGE_ASK_URL||"https://forge-ask.feadal.workers.dev/";
@@ -1456,7 +1457,8 @@ function renderExercise(root, id){
     fact("Запас до отказа", (isMaintenance()?x.rir:ph.rir)+NB+"повт."),
     fact("Мышца", MUSCLE(x.muscle))));
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
-  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name}); })));
+  if(Object.hasOwn(GUIDE_NAMES,x.id))root.appendChild(guideButton(x.id));
+  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name, id:x.id}); })));
   var restV=restFor(x);
   root.appendChild(h("section",{class:"group"},
     h("div",{class:"stepper"},
@@ -1584,6 +1586,7 @@ function renderSettings(root){
   if(ASK_URL) root.appendChild(h("section",{class:"group"},
     segField("Помощник", [["on","Вкл"],["off","Выкл"]], S.ask==="off" ? "off" : "on", function(v){ S.ask=v; save(); render(); }),
     h("p",{class:"fine"}, "Вопросы и фото отправляются в Google Gemini или Cloudflare Workers AI.")));
+  root.appendChild(guideSettings());
   var nEx=Object.keys(S.restEx).length;
   root.appendChild(h("section",{class:"group"},
     h("h2",{class:"section-title"},"Отдых"),
@@ -1596,7 +1599,7 @@ function renderSettings(root){
       confirmSheet({title:"Удалить все данные?", text:"Программа, питание и история тренировок сотрутся с этого телефона.", ok:"Удалить", danger:true, onOk:function(){
         if(S.restPushEnabled)disableRestPush(false);
         try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+"_broken"); }catch(e){}
-        setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
+        clearGuides(); newChat(); setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
       }});
     })));
   root.appendChild(h("p",{class:"fine about"}, "Программа, питание и история хранятся только на этом телефоне."+(PING_URL ? " Чтобы считать пользователей, раз в день уходит анонимный номер установки." : "")));
@@ -1685,14 +1688,31 @@ function pickPhoto(){
 function askSend(text){
   var q=(text!=null ? text : askDraft).trim(), img=askImg;
   if(askBusy || (!q && !img)) return;
+  var prior=chat.slice().reverse().find(m=>m.guides && m.guides.ids.length===1 && !m.guides.alternatives);
+  var context=prior ? prior.guides.ids[0] : askCtx && askCtx.id;
+  var local=img ? null : guideChoice(q,context);
+  function localAnswer(){
+    if(!local || !local.ids.length || local.alternatives)return false;
+    var id=local.ids[0], found=findExercise(id);
+    var cue=found && found.x.cue;
+    var a=cue || GUIDE_NAMES[id];
+    chat.push({r:"m",t:a,guides:local,local:true});
+    announce(a);
+    return true;
+  }
+  if(navigator.onLine===false && local && local.ids.length && !local.alternatives){
+    chat.push({r:"u",t:q});localAnswer();
+    if(text==null)askDraft="";
+    askErr=null;render();askScroll();return;
+  }
   // The consent names where questions go; when that list changes, ASK_TERMS goes up and it is asked again.
   if(S.askOk!==ASK_TERMS){
     confirmSheet({title:"Отправить вопрос?", text:"Вопрос и фото уйдут в Google Gemini или Cloudflare Workers AI, чтобы получить ответ. Программа и история остаются на телефоне.",
       ok:"Отправить", onOk:function(){ S.askOk=ASK_TERMS; save(); askSend(text); }});
     return;
   }
-  var hist=chat.slice(-6).map(function(m){ return {r:m.r, t:m.r==="u" && m.img ? (m.t||"Фото блюда")+" [фото]" : m.t}; });
-  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:askCtx && askCtx.exercise || null};
+  var hist=chat.filter((m,i)=>!m.local && !(chat[i+1] && chat[i+1].local)).slice(-6).map(function(m){ return {r:m.r, t:m.r==="u" && m.img ? (m.t||"Фото блюда")+" [фото]" : m.t}; });
+  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:context && GUIDE_NAMES[context] || (askCtx && askCtx.exercise) || null, guides:!img};
   chat.push({r:"u", t:q, img:img ? img.url : null});
   if(text==null) askDraft="";
   askImg=null; askBusy=true; askErr=null;
@@ -1701,15 +1721,18 @@ function askSend(text){
   pendingFocus=null;
   render(); askScroll();
   var gen=askGen;
-  askFetch({q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a){
+  askFetch({q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a, guides){
     if(gen!==askGen) return;
     askBusy=false;
-    if(err){
+    if(!err){
+      chat.push({r:"m",t:a,guides:img ? null : guideChoice(q,context,a,guides)});
+      announce(a);
+    } else if(!["net","timeout","offline","busy","limit","rate"].includes(err) || !localAnswer()){
       // Put the question back so nothing typed or picked is lost.
       chat.pop(); askErr=ASK_ERR[err]||ASK_ERR.fail;
       if(!askDraft) askDraft=q;
       if(!askImg) askImg=img;
-    } else { chat.push({r:"m", t:a}); announce(a); }
+    }
     if(route()==="ask"){ render(); askScroll(); }
   });
 }
@@ -1718,12 +1741,27 @@ function askFetch(payload, done){
   var timer=setTimeout(function(){ if(ctl) ctl.abort(); }, 35000);
   fetch(ASK_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload), signal:ctl ? ctl.signal : undefined})
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j||{}}; }); })
-    .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a); else done(x.j.err||"fail"); },
+    .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a,x.j.guides); else done(x.j.err||"fail"); },
       function(){ clearTimeout(timer); done(navigator.onLine===false ? "offline" : "net"); });
 }
-function askScroll(){ var log=document.querySelector("#app .chat"); if(log){ log.scrollTop=log.scrollHeight; requestAnimationFrame(function(){if(log.isConnected)log.scrollTop=log.scrollHeight;}); } }
+function askScroll(){
+  const log=document.querySelector("#app .chat");
+  if(!log)return;
+  function align(){
+    if(!log.isConnected)return;
+    const tail=log.lastElementChild;
+    const card=tail && tail.querySelector(".guide-card");
+    log.scrollTop=log.scrollHeight;
+    if(card && tail.offsetHeight>log.clientHeight){
+      // Start at the answer so a long explanation isn't silently skipped.
+      log.scrollTop+=tail.getBoundingClientRect().top-log.getBoundingClientRect().top-6;
+    }
+  }
+  align();requestAnimationFrame(align);
+}
 function renderAsk(root){
   var ex=askCtx && askCtx.exercise;
+  if(chat.some(m=>m.guides && m.guides.ids.length))root.classList.add("guide-chat");
   var empty=!chat.length && !askBusy && !askErr;
   root.appendChild(pageHead("Спросить", ex ? "Про «"+ex+"»" : null, {back:true,
     action:empty ? null : btn("icon-btn", icon("compose"), function(){
@@ -1739,16 +1777,28 @@ function renderAsk(root){
       h("span",{class:"paper-eyebrow"},"FORGE · ПОМОЩНИК"),
       h("h2",null,ex?"Разберём упражнение":"Чем помочь?"),
       h("p",null,ex?"Спроси про технику, нагрузку или замену упражнения.":"Спроси про тренировку, питание или восстановление.")));
-    var ideas=ex?[["bar","Как делать правильно?","Техника выполнения"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
+    var ideas=ex?[["bar","Как делать правильно?","Техника и 3D-анимация"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
     log.appendChild(h("div",{class:"paper-ask-ideas"},ideas.map(function(idea){
       return btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon(idea[0])),h("span",null,h("b",null,idea[1]),h("small",null,idea[2])),icon("next","i-sm")],function(){askSend(idea[1]);});
     }),ex?null:btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Фото блюда"),h("small",null,"Оценить калории и КБЖУ")),icon("next","i-sm")],pickPhoto)));
   }
-  chat.forEach(function(m){
+  chat.forEach(function(m,index){
     if(m.r==="u") log.appendChild(h("div",{class:"msg msg-u"},
       m.img?h("img",{class:"msg-img",src:m.img,alt:"Фото к вопросу"}):null,
       m.t?h("p",null,m.t):null));
-    else log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t)));
+    else {
+      var card=h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t));
+      if(m.local){
+        card.querySelector(".paper-answer-label").appendChild(h("small",null,"Гайд из библиотеки"));
+        card.querySelector(".msg-m").setAttribute("data-local-guide","");
+      }
+      if(m.guides && m.guides.alternatives)card.classList.add("guide-alternatives");
+      if(m.guides)m.guides.ids.forEach(id=>{
+        const auto=index===chat.length-1 && !m.guides.alternatives;
+        card.appendChild(guideButton(id,m.guides.focus,auto,GUIDE_NAMES[id]));
+      });
+      log.appendChild(card);
+    }
   });
   if(askBusy) log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m msg-wait"},h("span",{"aria-hidden":"true"},"…"),h("span",{class:"sr-only"},"Ждём ответ"))));
   if(askErr) log.appendChild(h("p",{class:"msg-err paper-ask-error",role:"alert"},askErr));
@@ -2053,6 +2103,7 @@ function render(){
   var key=viewKey(), same=key===lastView, y=root.scrollTop, oldChat=root.querySelector(".chat"), chatY=oldChat?oldChat.scrollTop:0;
   var act=document.activeElement, fk=pendingFocus || (act && ($("app").contains(act) || $("dock").contains(act)) ? focusKey(act) : null);
   pendingFocus=null;
+  disposeGuides();
   root.innerHTML="";
   root.className="view-"+(S.step!=="app" ? S.step : key.split("/")[0]);
   if(S.step==="welcome") renderWelcome(root);

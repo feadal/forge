@@ -1,11 +1,13 @@
 // FORGE proxy.
 // POST /       «Спросить»: a question and maybe a photo go to Gemini with the key from Cloudflare
 //              secrets, or to Cloudflare's own Workers AI when Gemini is busy or out of quota; the
-//              answer comes back as plain text. Questions are not stored, only counted.
+//              answer comes back as text with optional exercise IDs. Questions are not stored, only counted.
 // POST /ping   once a day the app sends a random install number, so active installs can be counted.
 // /stats       the owner's page with those counts. The password is the STATS_KEY secret; a signed
 //              cookie keeps the owner signed in for 30 days, so no secret ever sits in the address.
 import { statsPage, loginPage, noticePage } from "./stats.js";
+
+import { GUIDE_RULES, guideReply } from "./guides.js";
 
 const MAX_Q = 600;            // characters in a question
 const MAX_TURNS = 6;          // earlier messages kept for follow-up questions
@@ -71,7 +73,7 @@ export default {
     if (msg.img) parts.push({ inlineData: msg.img });
     parts.push({ text: msg.q || PHOTO_Q });
     const body = {
-      systemInstruction: { parts: [{ text: RULES + (msg.about.length ? "\n\nО пользователе: " + msg.about.join("; ") + "." : "") }] },
+      systemInstruction: { parts: [{ text: RULES + (msg.guides ? GUIDE_RULES : "") + (msg.about.length ? "\n\nО пользователе: " + msg.about.join("; ") + "." : "") }] },
       contents: [...msg.turns, { role: "user", parts }],
     };
 
@@ -87,11 +89,13 @@ export default {
       const r = model.startsWith("@cf/") ? await askCf(env.AI, model, body, ms) : await ask(env.GEMINI_API_KEY, model, body, ms);
       if (r.day) spent.set(model, Date.now() + SPENT_MS);
       else allSpent = false;
-      if (r.a) {
+      const parsed = r.a && guideReply(r.a, msg.guides);
+      if (parsed && parsed.a) {
         console.log("ok", model, Date.now() - started + "ms");
         if (env.DB && ctx) ctx.waitUntil(countAsk(env.DB).catch(() => {}));
-        return reply(200, { a: r.a });
+        return reply(200, parsed);
       }
+      if (parsed) continue;
       err = r.err;
       if (!r.retry) break;
     }
@@ -313,7 +317,7 @@ export function clean(b) {
   const about = [];
   if (typeof ctx.goal === "string" && ctx.goal.trim()) about.push("цель — " + ctx.goal.trim().slice(0, 40));
   if (typeof ctx.exercise === "string" && ctx.exercise.trim()) about.push("сейчас открыто упражнение «" + ctx.exercise.trim().slice(0, 80) + "»");
-  return { q, img, turns, about };
+  return { q, img, turns, about, guides: !img && ctx.guides === true };
 }
 
 // The app shows text as is, so strip Markdown the model may add anyway.

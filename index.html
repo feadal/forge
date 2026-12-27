@@ -654,6 +654,59 @@ body.is-keyboard .view-ask .ask-input{max-height:72px}
 body.is-keyboard .view-ask .att img{width:44px;height:44px}
 body.is-keyboard .view-ask .ask-bar{margin-top:3px;margin-bottom:0}
 @media (max-height:420px){.view-ask .ask-input{max-height:72px}.view-ask .att img{width:44px;height:44px}.view-ask .head-row{min-height:38px}}
+.guide-host,.guide-card{min-width:0;width:100%}
+.guide-open{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--accent-tint);color:var(--accent);border-radius:13px;font-size:15px;font-weight:650;padding:12px;min-height:47px}
+.guide-open span{flex:1}
+.guide-open .ic{flex:none}
+.view-ex .guide-host{margin-top:12px}
+.guide-settings .link{display:block;min-height:42px}
+.guide-card{display:grid;gap:9px}
+.guide-media{background:#0b0c0d;color:#fff;border-radius:15px;overflow:hidden;padding:0 12px}
+.guide-title,.guide-controls{display:flex;align-items:center;gap:9px;font-size:14px;min-height:40px}
+.guide-title strong{padding:9px 0;line-height:1.2;font-weight:620}
+.guide-title span{margin-left:auto;border:1px solid #fff4;padding:1px 5px;border-radius:5px;font-weight:600;letter-spacing:.04em;font-size:11px}
+.guide-stage{width:min(100%,36dvh);aspect-ratio:5/6;margin:auto;position:relative;cursor:pointer}
+.guide-stage video,.guide-stage canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
+.guide-media input[type=range]{display:block;margin:0;padding:0;border:0;width:100%;height:22px;appearance:none;background:transparent;accent-color:#ff7c42;cursor:pointer}
+.guide-media input::-webkit-slider-runnable-track{border-radius:5px;height:4px;background:linear-gradient(to right,#ff7738 var(--pos),#fff5 var(--pos))}
+.guide-media input::-webkit-slider-thumb{appearance:none;border-radius:50%;width:12px;height:12px;background:white;margin-top:-4px}
+.guide-controls{font-size:12px;font-variant-numeric:tabular-nums;min-height:40px;margin-top:-4px;gap:4px}
+.guide-controls button{display:grid;place-items:center;min-width:40px;min-height:41px;color:white;font-size:16px;font-weight:650}
+.guide-controls button:first-child{margin-left:-7px}
+.guide-controls button:nth-child(3){margin-left:auto;font-size:14px}
+.guide-controls .guide-expand{font-size:24px;margin-right:-7px}
+.guide-tabs{background:var(--band);border-radius:12px;display:flex;padding:3px}
+.guide-tabs button{font-size:14px;line-height:1.2;font-weight:600;color:var(--ink-2);border-radius:9px;min-height:36px;flex:1}
+.guide-tabs button[aria-pressed=true]{background:var(--pocket);box-shadow:0 1px 5px #061d4020;color:var(--accent)}
+.guide-hint{font-size:14px;color:var(--ink-2);line-height:1.35}
+.guide-large{position:fixed;inset:0;z-index:500;overflow:auto;overscroll-behavior:contain;background:#0b0c0d;display:flex;flex-direction:column;align-items:center;padding:max(8px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+.guide-large>*{width:min(100%,520px);flex:none}
+.guide-large .guide-media{margin-top:auto}
+.guide-large .guide-hint{color:white;margin-bottom:auto}
+.guide-large .guide-stage{width:min(100%,max(125px,calc((100dvh - 270px)*.83)))}
+@media(max-height:500px){.guide-large .guide-tabs,.guide-large .guide-hint{display:none}.guide-large .guide-stage{width:min(100%,max(110px,calc((100dvh - 150px)*.83)))}}
+@media(max-width:350px){.guide-tabs button{font-size:12px}.guide-controls{gap:0}.guide-media{padding:0 9px}}
+
+.view-ask.guide-chat .head{position:relative;padding-top:0}
+.view-ask.guide-chat .head-nav{position:absolute;z-index:1;left:var(--m);top:0}
+.guide-chat .head-row .head-title{font-size:19px;line-height:24px;text-align:center;flex:1;padding-left:34px}
+.guide-chat .head-sub,.paper-answer .guide-card:not(.guide-large) .guide-hint{display:none}
+.guide-chat .head-row button,.guide-chat .head-nav button{color:var(--accent)}
+.guide-chat .chat{padding-top:8px}
+.guide-chat .paper-answer{gap:7px}
+.guide-chat .paper-answer .msg-m{line-height:21px}
+.guide-chat .paper-answer .guide-card:not(.guide-large) .guide-stage{width:min(100%,28dvh)}
+.guide-chat .paper-answer .guide-press:not(.guide-large) .guide-stage{width:min(calc(100% + 24px),39dvh);aspect-ratio:600/490;overflow:hidden;left:50%;margin:0;transform:translateX(-50%)}
+.guide-chat .guide-press:not(.guide-large) .guide-stage>*{height:auto}
+.guide-chat .guide-press:not(.guide-large) .guide-stage:after{content:"";position:absolute;inset:79% 0 0;background:linear-gradient(transparent,#0b0c0d)}
+@media(max-height:680px){
+  .guide-chat .guide-media .guide-title{font-size:13px}
+  .guide-chat .head-row{min-height:40px}
+  .guide-chat .guide-media input[type=range]{height:16px}
+}
+.paper-answer.guide-alternatives .guide-card .guide-hint{display:block}
+.guide-chat .guide-press:not(.guide-large) .guide-stage:after{pointer-events:none}
+.guide-chat .paper-answer-label small{font-size:11px;letter-spacing:0;font-weight:500;color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -1657,9 +1710,378 @@ function generateNutrition(input){
 
 return {generateProgram:generateProgram, generateNutrition:generateNutrition, MUSCLE_RU:MUSCLE_RU, splitOptionsFor:splitOptionsFor};
 })();
+// Generated by tools/import-guides.cjs
+const GUIDE_NAMES = {
+  "inc_db_press": "Жим гантелей на наклонной 30°",
+  "flat_bb_bench": "Жим штанги лёжа",
+  "flat_db_press": "Жим гантелей лёжа",
+  "dip": "Отжимания на брусьях",
+  "cable_fly": "Сведения в кроссовере снизу-вверх",
+  "pecdeck": "Бабочка (пек-дек)",
+  "pullup": "Подтягивания",
+  "lat_pulldown": "Тяга верхнего блока",
+  "pullover": "Пуловер на блоке",
+  "barbell_row": "Тяга штанги в наклоне",
+  "chest_row": "Тяга гантели в упоре (грудь в лавку)",
+  "seated_row": "Горизонтальная тяга блока",
+  "facepull": "Тяга к лицу (face pull)",
+  "reverse_pecdeck": "Обратная бабочка",
+  "cable_rear_fly": "Разведение на задние дельты в кроссовере",
+  "db_lat_raise": "Махи гантелями в стороны",
+  "cable_lat_raise": "Махи в стороны на блоке",
+  "ohp": "Жим штанги стоя",
+  "db_shoulder_press": "Жим гантелей сидя",
+  "incline_db_curl": "Сгибания на бицепс на наклонной",
+  "preacher_curl": "Сгибания на скамье Скотта",
+  "cable_curl": "Сгибания на блоке",
+  "bb_curl": "Подъём штанги на бицепс",
+  "overhead_ext": "Разгибание на трицепс из-за головы",
+  "pushdown": "Разгибание на трицепс вниз (канат)",
+  "skullcrusher": "Французский жим",
+  "close_grip_bench": "Жим узким хватом",
+  "back_squat": "Присед со штангой",
+  "leg_press": "Жим ногами",
+  "hack_squat": "Гакк-присед",
+  "bulgarian_split": "Болгарские выпады",
+  "leg_extension": "Разгибание ног",
+  "rdl": "Румынская тяга",
+  "leg_curl": "Сгибание ног лёжа",
+  "seated_leg_curl": "Сгибание ног сидя",
+  "hip_thrust": "Ягодичный мост со штангой",
+  "standing_calf": "Подъёмы на носки стоя",
+  "seated_calf": "Подъёмы на носки сидя",
+  "shrug": "Шраги с гантелями",
+  "hanging_leg_raise": "Подъём ног в висе",
+  "cable_crunch": "Скручивания на блоке",
+  "plank": "Планка",
+  "kb_floor_press": "Жим гири лёжа на полу",
+  "kb_row": "Тяга гири одной рукой",
+  "kb_pullover": "Пуловер с гирей лёжа на полу",
+  "kb_wide_row": "Тяга гири в упоре к рёбрам",
+  "kb_rear_row": "Тяга гири на заднюю дельту",
+  "kb_press": "Жим гири стоя одной рукой",
+  "kb_curl": "Сгибание руки с гирей",
+  "kb_overhead_ext": "Разгибание рук с гирей из-за головы",
+  "kb_goblet_squat": "Гоблет-присед с гирей",
+  "kb_reverse_lunge": "Выпады назад с гирей",
+  "kb_rdl": "Румынская тяга с гирей",
+  "kb_bridge": "Ягодичный мост с гирей",
+  "kb_swing": "Махи гирей двумя руками",
+  "kb_calf_raise": "Подъём на носки с гирей",
+  "kb_shrug": "Шраги с гирей",
+  "kb_suitcase_march": "Марш на месте с гирей в одной руке"
+};
+// Deterministic fallback for offline questions and older text-only proxies.
+const GUIDE_ALIASES = {
+  flat_bb_bench:["жим лежа","жим штанги лежа","жим лежа со штангой","жима лежа","жиме лежа"],
+  flat_db_press:["жим лежа с гантелями","жим гантелей лежа","жиме гантелей лежа"],
+  inc_db_press:["жим гантелей на наклонной","наклонный жим гантелей"],
+  ohp:["армейский жим","армейском жиме","армейского жима","жим стоя","жиме стоя","жима стоя","жим штанги стоя","жиме штанги стоя","жима штанги стоя","жим стоя со штангой","жим над головой","ohp"],
+  db_shoulder_press:["жим гантелей сидя","жим сидя с гантелями"],
+  back_squat:["присед","приседать","приседания","приседе","приседаниях","присед со штангой"],
+  pullup:["подтягиваться","подтягиваниях","подтягивание","подтягивания"],
+  dip:["отжиматься на брусьях","брусья","отжимания на брусьях"],
+  lat_pulldown:["тягу верхнего блока","верхнюю тягу","вертикальная тяга"],
+  barbell_row:["тягу штанги в наклоне"], seated_row:["тягу горизонтального блока","тяга нижнего блока"],
+  leg_press:["жиме ногами"], rdl:["румынскую тягу","румынка","румынской тяге","рдл"],
+  kb_rdl:["румынскую тягу с гирей"], kb_swing:["мах гирей","махи гирей","свинг с гирей"],
+  kb_reverse_lunge:["выпад назад с гирей"],kb_goblet_squat:["гоблет присед","кубковый присед","присед с гирей"],
+  plank:["планку","планке","стоять в планке"],skullcrusher:["французском жиме"],
+  db_lat_raise:["разведения гантелей в стороны"], facepull:["фейс пул","тягу к лицу"],
+  leg_extension:["разгибания ног"], bulgarian_split:["болгарский сплит присед"],
+  pecdeck:["бабочку","пек дек"],hack_squat:["гакк приседания"]
+};
+function guideText(s){
+  return String(s||"").toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z0-9]+/g," ").trim();
+}
+function guideMentions(s){
+  const text=" "+guideText(s)+" ", found=[];
+  for(const id of Object.keys(GUIDE_NAMES)){
+    for(const name of [GUIDE_NAMES[id]].concat(GUIDE_ALIASES[id]||[])){
+      const term=guideText(name), i=text.indexOf(" "+term+" ");
+      if(i>=0)found.push({id,i,end:i+term.length});
+    }
+  }
+  // Prefer the longest phrase, e.g. «присед с гирей» over «присед».
+  const matches=found.filter(a=>!found.some(b=>b.i<=a.i && b.end>=a.end && b.end-b.i>a.end-a.i));
+  return [...new Set(matches.sort((a,b)=>a.i-b.i).map(m=>m.id))];
+}
+const GUIDE_PARTS={elbow:/локт|локот/,wrist:/кист|запяст|хват/,knee:/колен/,shoulder:/плеч/,pelvis:/таз|бедр/,chest:/корпус|спин|поясниц/,sole:/стоп|пятк/};
+function guideChoice(question,context,answer,remote){
+  const q=guideText(question);
+  const none={ids:[],focus:null};
+  if(!q || /болит|болят|боли|боль|травм|онемен|заболел|калори|питани|белк|поесть|съесть|диет|протеин|кбжу|сколько подход|сколько повтор|сколько раз|отдых|какой вес|без видео|без анимац/.test(q))return none;
+  const valid=id=>typeof id==="string" && Object.hasOwn(GUIDE_NAMES,id);
+  if(/уточни|какой (именно )?вариант ты|какое упражнение ты/.test(guideText(answer)))return none;
+  const named=guideMentions(q);
+  const focus=Object.keys(GUIDE_PARTS).find(part=>GUIDE_PARTS[part].test(q));
+  const suggested=(Array.isArray(remote)?remote:[]).filter(g=>g && valid(g.id));
+  const replace=/замен|вместо|альтернатив/.test(q);
+  if(replace){
+    const original=named[0]||context;
+    const ids=suggested.map(g=>g.id).concat(guideMentions(answer)).filter(i=>i!==original);
+    return {ids:[...new Set(ids)].slice(0,3),focus:null,alternatives:true};
+  }
+  if(named.length>1)return none;
+  const explicit=/покаж|показыв|видео|видос|анимац|техник|демонстр|как (дела|сдела|выполн|правильн|жать|присед|подтя|отжим|держат|встат|нужно дел|мне дел|его дел|ее дел|их дел)|куда (девать|вести|направ)/.test(q);
+  if(!explicit && !focus && !suggested.length)return none;
+  if(!explicit && /подход|повтор|нагрузк|вес|сколько|растут|накача|мышц/.test(q))return none;
+  const picked=suggested[0];
+  const specific=/жим|присед|тяг[ауи]|выпад|сгибан|разгибан|махи|отжиман|планк|пресс|штанг|гантел|гири|гирей|становую/.test(q);
+  const id=named[0] || (picked && picked.id) || (!specific && valid(context) && context);
+  if(!id)return none;
+  const part=picked && picked.id===id && Object.hasOwn(GUIDE_PARTS,picked.focus) ? picked.focus : null;
+  return {ids:[id],focus:focus||part};
+}
 (function(){
 "use strict";
 var KEY="forge_v2";
+/* Guide media is fetched whole and played as a Blob. Range requests don't enter the shell cache. */
+const GUIDE_CACHE="forge-guides-v32";
+const guideJobs=new Map();
+let guideGeneration=0, guideDownload=null;
+function guideURL(id,ext){
+  if(!Object.hasOwn(GUIDE_NAMES,id))throw Error("Unknown exercise");
+  return new URL("./guides/v32/"+id+"."+ext,location.href).href;
+}
+async function guideCache(){
+  try{return await caches.open(GUIDE_CACHE);}catch(_){return null;}
+}
+async function loadGuide(id){
+  if(guideJobs.has(id))return guideJobs.get(id);
+  const generation=guideGeneration;
+  const job=(async()=>{
+    const cache=await guideCache();
+    const [data,video]=await Promise.all(["json","mp4"].map(async ext=>{
+      const url=guideURL(id,ext);
+      const hit=cache && await cache.match(url).catch(()=>null);
+      const response=hit || await fetch(url,{referrerPolicy:"no-referrer"});
+      if(response.status!==200)throw Error("Guide unavailable");
+      const copy=cache && !hit && response.clone();
+      const value=ext==="mp4" ? await response.blob() : await response.json();
+      if(ext==="mp4" ? !value.size || !value.type.startsWith("video/") : !value.points || !value.cues)throw Error("Invalid media");
+      if(copy && generation===guideGeneration)await cache.put(url,copy).catch(()=>{});
+      return value;
+    }));
+    return {data,video};
+  })();
+  guideJobs.set(id,job);
+  try{return await job;}finally{guideJobs.delete(id);}
+}
+async function guideCount(ids){
+  const cache=await guideCache();
+  if(!cache)return null;
+  const urls=new Set((await cache.keys().catch(()=>[])).map(req=>req.url));
+  return ids.filter(id=>urls.has(guideURL(id,"mp4")) && urls.has(guideURL(id,"json"))).length;
+}
+function clearGuides(){
+  guideGeneration++;
+  guideDownload=null;
+  try{return caches.delete(GUIDE_CACHE).catch(()=>false);}catch(_){return false;}
+}
+function guideSettings(){
+  const all=Object.keys(GUIDE_NAMES),plan=[...new Set(S.program.days.flatMap(d=>d.exercises.map(e=>e.id)))].filter(id=>all.includes(id));
+  const status=h("p",{class:"fine",role:"status"});
+  const section=h("section",{class:"group"},h("h2",{class:"section-title"},"Техника без интернета"),status);
+  const buttons=[];
+  const update=async()=>{
+    const count=await guideCount(all);
+    if(guideDownload)return;
+    status.textContent=count===null?"Хранилище недоступно. Ролики можно смотреть онлайн.":"На устройстве "+count+" из "+all.length+". Просмотренные ролики сохраняются автоматически.";
+    buttons.forEach(b=>b.disabled=count===null);
+  };
+  async function download(ids){
+    if(guideDownload)return;
+    const token=guideGeneration;
+    guideDownload={done:0,total:ids.length};
+    for(const id of ids){
+      if(token!==guideGeneration)return;
+      try{await loadGuide(id);}catch(_){}
+      if(token!==guideGeneration)return;
+      guideDownload.done++;
+      notify();
+    }
+    const saved=await guideCount(ids);
+    if(token!==guideGeneration)return;
+    guideDownload=null;
+    notify(saved===ids.length?"Готово. Для просмотра без сети доступно "+saved+" из "+ids.length+".":"Сохранено "+(saved||0)+" из "+ids.length+". Проверь сеть и свободное место.");
+  }
+  function notify(message){
+    const live=document.querySelector(".guide-settings");
+    if(!live)return;
+    live.querySelector("[role=status]").textContent=message||"Загрузка… "+guideDownload.done+" из "+guideDownload.total;
+    live.querySelectorAll("button").forEach(b=>b.disabled=!!guideDownload);
+  }
+  section.classList.add("guide-settings");
+  for(const [text,fn] of [["Скачать мою программу · "+plan.length,()=>download(plan)],["Скачать все · около 10 МБ",()=>download(all)],["Удалить скачанные ролики",async()=>{await clearGuides();update();}]]){
+    const b=btn("link",text,fn);buttons.push(b);section.appendChild(b);
+  }
+  if(guideDownload){
+    buttons.forEach(b=>b.disabled=true);
+    status.textContent="Загрузка… "+guideDownload.done+" из "+guideDownload.total;
+  }else update().catch(()=>{status.textContent="Хранилище недоступно";});
+  return section;
+}
+
+const guideLabels={elbow:"Локти",wrist:"Кисти",grip:"Хват",knee:"Колени",chest:"Корпус",pelvis:"Таз",hip:"Бёдра",shoulder:"Плечи",sole:"Стопы",ankle:"Стопы",lumbar:"Поясница",head:"Голова"};
+const guidePlayers=new Set();
+function disposeGuides(){
+  guidePlayers.forEach(clean=>clean());
+  guidePlayers.clear();
+}
+function guideButton(id,focus,auto=false,customTitle){
+  const host=h("div",{class:"guide-host"});
+  const open=btn("guide-open",[icon("bar"),h("span",null,customTitle||"Посмотреть технику в 3D"),icon("next","i-sm")],show);
+  host.appendChild(open);
+  async function show(){
+    if(!host.isConnected || open.disabled)return;
+    open.disabled=true;
+    host.replaceChildren(h("p",{class:"fine",role:"status"},"Загружаю движение…"));
+    try{
+      const media=await loadGuide(id);
+      if(!host.isConnected)return;
+      mountGuide(host,id,focus,media);
+    }catch(_){
+      open.disabled=false;
+      host.replaceChildren(h("p",{class:"fine"},navigator.onLine===false?"Ролик ещё не скачан. Открой его при подключении к сети.":"Не удалось открыть ролик. Проверь подключение и попробуй ещё раз."),open);
+    }
+  }
+  if(auto)requestAnimationFrame(show);
+  return host;
+}
+
+function mountGuide(host,id,focus,{video:blob,data}){
+  const v=h("video",{playsinline:true,muted:true,loop:true,preload:"auto","aria-label":GUIDE_NAMES[id]});
+  const url=URL.createObjectURL(blob);
+  v.muted=true;
+  const title=h("div",{class:"guide-title"},h("strong",null,GUIDE_NAMES[id]),h("span",null,"3D"));
+  const stage=h("div",{class:"guide-stage"},v);
+  const canvas=h("canvas",{width:600,height:720,"aria-hidden":"true"});
+  stage.appendChild(canvas);
+  const ctx=canvas.getContext("2d");
+  const hint=h("p",{class:"guide-hint"});
+  const tabs=h("div",{class:"guide-tabs",role:"group","aria-label":"На что обратить внимание"});
+  const time=h("span",null,"0:00 / 0:04");
+  const play=btn("", "▶",toggle,{"aria-label":"Смотреть"});
+  const speed=btn("", "1×",()=>{
+    v.playbackRate=v.playbackRate===1?0.5:1;
+    speed.textContent=v.playbackRate===1?"1×":"0,5×";
+    speed.setAttribute("aria-label",v.playbackRate===1?"Замедлить вдвое":"Обычная скорость");
+  },{"aria-label":"Замедлить вдвое"});
+  const expand=btn("guide-expand","⛶",()=>{
+    const big=card.classList.toggle("guide-large");
+    expand.textContent=big?"×":"⛶";
+    expand.setAttribute("aria-label",big?"Свернуть":"Развернуть");
+    expand.setAttribute("aria-expanded",String(big));
+    if(big)expand.focus({preventScroll:true});
+  },{"aria-label":"Развернуть","aria-expanded":"false"});
+  const seek=h("input",{type:"range",min:0,max:95,value:0,step:1,"aria-label":"Кадр упражнения"});
+  seek.oninput=()=>{v.currentTime=+seek.value/24;draw(+seek.value);};
+  const media=h("div",{class:"guide-media"},title,stage,seek,h("div",{class:"guide-controls"},play,time,speed,expand));
+  const card=h("div",{class:"guide-card"+(id==="ohp"?" guide-press":"")},media,tabs,hint);
+  const answer=host.closest(".paper-answer")?.querySelector(".msg-m");
+  const original=answer && answer.textContent;
+  const local=answer && answer.hasAttribute("data-local-guide");
+  const controls=new Map(), part=key=>key.split(".")[0];
+  const options=[];
+  for(const {joint,text} of data.cues){
+    const prev=options.find(o=>o.key===joint);
+    if(prev)prev.text+=". "+text;
+    else options.push({key:joint,text});
+  }
+  const add=kind=>{
+    if(!kind || options.some(o=>part(o.key)===kind))return;
+    const key=Object.keys(data.points).find(k=>part(k)===kind);
+    if(key)options.push({key,text:"Следи за выделенной точкой во время движения."});
+  };
+  add(focus);
+  if(options.length<3)add("chest");
+  if(id==="ohp")options.sort((a,b)=>Number(a.key==="head")-Number(b.key==="head"));
+  const chosen=options.find(o=>part(o.key)===focus);
+  const visible=options.slice(0,3);
+  if(chosen && !visible.includes(chosen))visible[2]=chosen;
+  let active, raf=0, last=-1, disposed=false;
+  function select(o){
+    active=o;
+    controls.forEach((b,key)=>b.setAttribute("aria-pressed",String(key===o.key)));
+    hint.textContent=o.text;
+    if(answer && !host.closest(".guide-alternatives")){
+      answer.textContent=!local && o===(chosen||visible[0]) ? original : o.text;
+    }
+    draw(frame());
+  }
+  for(const o of visible){
+    const b=btn("",guideLabels[part(o.key)],()=>select(o));
+    controls.set(o.key,b);
+    tabs.appendChild(b);
+  }
+  function frame(){return Math.min(95,Math.floor(v.currentTime*24));}
+  function draw(i){
+    last=i;
+    const points=data.points[active.key];
+    const [x,y]=points[i],left=x<300;
+    ctx.clearRect(0,0,600,720);
+    ctx.lineWidth=3;ctx.strokeStyle="#ff8b52";ctx.setLineDash([5,7]);
+    ctx.beginPath();
+    for(let n=0;n<points.length;n++)ctx.lineTo(...points[n]);
+    ctx.stroke();ctx.setLineDash([]);
+    const label=guideLabels[part(active.key)];
+    ctx.font="600 23px -apple-system, system-ui, sans-serif";
+    const w=ctx.measureText(label).width+30;
+    const tx=left?18:582-w,ty=Math.max(42,Math.min(id==="ohp"?412:670,y+(y>440?-90:90)));
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,y);
+    ctx.lineTo(tx+(left?w:0),ty);ctx.stroke();
+    ctx.fillStyle="#1d2127ee";ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(tx,ty-22,w,44,12);else ctx.rect(tx,ty-22,w,44);
+    ctx.fill();ctx.fillStyle="#fff";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(label,tx+w/2,ty);
+    ctx.beginPath();ctx.arc(x,y,11,0,2*Math.PI);ctx.fillStyle="#ff6926";ctx.fill();ctx.lineWidth=3;ctx.stroke();
+    seek.value=i;
+    seek.style.setProperty("--pos",i/95*100+"%");
+    time.textContent="0:0"+Math.floor(i/24)+" / 0:04";
+  }
+  function update(){
+    if(disposed)return;
+    if(last!==frame())draw(frame());
+    if(!v.paused)raf=requestAnimationFrame(update);
+  }
+  function toggle(){if(v.paused)v.play().catch(()=>{});else v.pause();}
+  function state(){
+    cancelAnimationFrame(raf);
+    play.textContent=v.paused?"▶":"Ⅱ";
+    play.setAttribute("aria-label",v.paused?"Смотреть":"Пауза");
+    update();
+  }
+  function close(e){if(e.key==="Escape" && card.classList.contains("guide-large"))expand.click();}
+  function cleanup(){
+    if(disposed)return;
+    disposed=true;cancelAnimationFrame(raf);
+    document.removeEventListener("keydown",close);
+    v.onerror=null;v.pause();v.removeAttribute("src");v.load();
+    URL.revokeObjectURL(url);
+    guidePlayers.delete(cleanup);
+  }
+  document.addEventListener("keydown",close);
+  guidePlayers.add(cleanup);
+  stage.onclick=toggle;
+  v.onplay=()=>{
+    document.querySelectorAll(".guide-stage video").forEach(other=>{if(other!==v)other.pause();});
+    state();
+  };
+  v.onpause=state;
+  v.onseeked=()=>draw(frame());
+  v.onerror=()=>{
+    cleanup();
+    host.replaceChildren(h("p",{class:"fine"},"Видео недоступно. "+active.text),guideButton(id,focus,false,"Повторить"));
+  };
+  host.replaceChildren(card);
+  select(chosen||visible[0]);
+  v.src=url;
+  if(!reduceMotion())v.play().catch(state);
+  const log=host.closest(".chat");
+  if(log && host.closest(".paper-answer")===log.lastElementChild)askScroll();
+}
+
 var NB=" ";
 // The «Спросить» proxy (worker/). Empty hides the feature.
 var ASK_URL=window.FORGE_ASK_URL||"https://forge-ask.feadal.workers.dev/";
@@ -3115,7 +3537,8 @@ function renderExercise(root, id){
     fact("Запас до отказа", (isMaintenance()?x.rir:ph.rir)+NB+"повт."),
     fact("Мышца", MUSCLE(x.muscle))));
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
-  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name}); })));
+  if(Object.hasOwn(GUIDE_NAMES,x.id))root.appendChild(guideButton(x.id));
+  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name, id:x.id}); })));
   var restV=restFor(x);
   root.appendChild(h("section",{class:"group"},
     h("div",{class:"stepper"},
@@ -3243,6 +3666,7 @@ function renderSettings(root){
   if(ASK_URL) root.appendChild(h("section",{class:"group"},
     segField("Помощник", [["on","Вкл"],["off","Выкл"]], S.ask==="off" ? "off" : "on", function(v){ S.ask=v; save(); render(); }),
     h("p",{class:"fine"}, "Вопросы и фото отправляются в Google Gemini или Cloudflare Workers AI.")));
+  root.appendChild(guideSettings());
   var nEx=Object.keys(S.restEx).length;
   root.appendChild(h("section",{class:"group"},
     h("h2",{class:"section-title"},"Отдых"),
@@ -3255,7 +3679,7 @@ function renderSettings(root){
       confirmSheet({title:"Удалить все данные?", text:"Программа, питание и история тренировок сотрутся с этого телефона.", ok:"Удалить", danger:true, onOk:function(){
         if(S.restPushEnabled)disableRestPush(false);
         try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+"_broken"); }catch(e){}
-        setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
+        clearGuides(); newChat(); setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
       }});
     })));
   root.appendChild(h("p",{class:"fine about"}, "Программа, питание и история хранятся только на этом телефоне."+(PING_URL ? " Чтобы считать пользователей, раз в день уходит анонимный номер установки." : "")));
@@ -3344,14 +3768,31 @@ function pickPhoto(){
 function askSend(text){
   var q=(text!=null ? text : askDraft).trim(), img=askImg;
   if(askBusy || (!q && !img)) return;
+  var prior=chat.slice().reverse().find(m=>m.guides && m.guides.ids.length===1 && !m.guides.alternatives);
+  var context=prior ? prior.guides.ids[0] : askCtx && askCtx.id;
+  var local=img ? null : guideChoice(q,context);
+  function localAnswer(){
+    if(!local || !local.ids.length || local.alternatives)return false;
+    var id=local.ids[0], found=findExercise(id);
+    var cue=found && found.x.cue;
+    var a=cue || GUIDE_NAMES[id];
+    chat.push({r:"m",t:a,guides:local,local:true});
+    announce(a);
+    return true;
+  }
+  if(navigator.onLine===false && local && local.ids.length && !local.alternatives){
+    chat.push({r:"u",t:q});localAnswer();
+    if(text==null)askDraft="";
+    askErr=null;render();askScroll();return;
+  }
   // The consent names where questions go; when that list changes, ASK_TERMS goes up and it is asked again.
   if(S.askOk!==ASK_TERMS){
     confirmSheet({title:"Отправить вопрос?", text:"Вопрос и фото уйдут в Google Gemini или Cloudflare Workers AI, чтобы получить ответ. Программа и история остаются на телефоне.",
       ok:"Отправить", onOk:function(){ S.askOk=ASK_TERMS; save(); askSend(text); }});
     return;
   }
-  var hist=chat.slice(-6).map(function(m){ return {r:m.r, t:m.r==="u" && m.img ? (m.t||"Фото блюда")+" [фото]" : m.t}; });
-  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:askCtx && askCtx.exercise || null};
+  var hist=chat.filter((m,i)=>!m.local && !(chat[i+1] && chat[i+1].local)).slice(-6).map(function(m){ return {r:m.r, t:m.r==="u" && m.img ? (m.t||"Фото блюда")+" [фото]" : m.t}; });
+  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:context && GUIDE_NAMES[context] || (askCtx && askCtx.exercise) || null, guides:!img};
   chat.push({r:"u", t:q, img:img ? img.url : null});
   if(text==null) askDraft="";
   askImg=null; askBusy=true; askErr=null;
@@ -3360,15 +3801,18 @@ function askSend(text){
   pendingFocus=null;
   render(); askScroll();
   var gen=askGen;
-  askFetch({q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a){
+  askFetch({q:q, img:img ? {mime:img.mime, data:img.data} : null, hist:hist, ctx:ctx}, function(err, a, guides){
     if(gen!==askGen) return;
     askBusy=false;
-    if(err){
+    if(!err){
+      chat.push({r:"m",t:a,guides:img ? null : guideChoice(q,context,a,guides)});
+      announce(a);
+    } else if(!["net","timeout","offline","busy","limit","rate"].includes(err) || !localAnswer()){
       // Put the question back so nothing typed or picked is lost.
       chat.pop(); askErr=ASK_ERR[err]||ASK_ERR.fail;
       if(!askDraft) askDraft=q;
       if(!askImg) askImg=img;
-    } else { chat.push({r:"m", t:a}); announce(a); }
+    }
     if(route()==="ask"){ render(); askScroll(); }
   });
 }
@@ -3377,12 +3821,27 @@ function askFetch(payload, done){
   var timer=setTimeout(function(){ if(ctl) ctl.abort(); }, 35000);
   fetch(ASK_URL, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload), signal:ctl ? ctl.signal : undefined})
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ return {status:r.status, j:j||{}}; }); })
-    .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a); else done(x.j.err||"fail"); },
+    .then(function(x){ clearTimeout(timer); if(x.status===200 && x.j.a) done(null, x.j.a,x.j.guides); else done(x.j.err||"fail"); },
       function(){ clearTimeout(timer); done(navigator.onLine===false ? "offline" : "net"); });
 }
-function askScroll(){ var log=document.querySelector("#app .chat"); if(log){ log.scrollTop=log.scrollHeight; requestAnimationFrame(function(){if(log.isConnected)log.scrollTop=log.scrollHeight;}); } }
+function askScroll(){
+  const log=document.querySelector("#app .chat");
+  if(!log)return;
+  function align(){
+    if(!log.isConnected)return;
+    const tail=log.lastElementChild;
+    const card=tail && tail.querySelector(".guide-card");
+    log.scrollTop=log.scrollHeight;
+    if(card && tail.offsetHeight>log.clientHeight){
+      // Start at the answer so a long explanation isn't silently skipped.
+      log.scrollTop+=tail.getBoundingClientRect().top-log.getBoundingClientRect().top-6;
+    }
+  }
+  align();requestAnimationFrame(align);
+}
 function renderAsk(root){
   var ex=askCtx && askCtx.exercise;
+  if(chat.some(m=>m.guides && m.guides.ids.length))root.classList.add("guide-chat");
   var empty=!chat.length && !askBusy && !askErr;
   root.appendChild(pageHead("Спросить", ex ? "Про «"+ex+"»" : null, {back:true,
     action:empty ? null : btn("icon-btn", icon("compose"), function(){
@@ -3398,16 +3857,28 @@ function renderAsk(root){
       h("span",{class:"paper-eyebrow"},"FORGE · ПОМОЩНИК"),
       h("h2",null,ex?"Разберём упражнение":"Чем помочь?"),
       h("p",null,ex?"Спроси про технику, нагрузку или замену упражнения.":"Спроси про тренировку, питание или восстановление.")));
-    var ideas=ex?[["bar","Как делать правильно?","Техника выполнения"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
+    var ideas=ex?[["bar","Как делать правильно?","Техника и 3D-анимация"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
     log.appendChild(h("div",{class:"paper-ask-ideas"},ideas.map(function(idea){
       return btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon(idea[0])),h("span",null,h("b",null,idea[1]),h("small",null,idea[2])),icon("next","i-sm")],function(){askSend(idea[1]);});
     }),ex?null:btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Фото блюда"),h("small",null,"Оценить калории и КБЖУ")),icon("next","i-sm")],pickPhoto)));
   }
-  chat.forEach(function(m){
+  chat.forEach(function(m,index){
     if(m.r==="u") log.appendChild(h("div",{class:"msg msg-u"},
       m.img?h("img",{class:"msg-img",src:m.img,alt:"Фото к вопросу"}):null,
       m.t?h("p",null,m.t):null));
-    else log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t)));
+    else {
+      var card=h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m"},m.t));
+      if(m.local){
+        card.querySelector(".paper-answer-label").appendChild(h("small",null,"Гайд из библиотеки"));
+        card.querySelector(".msg-m").setAttribute("data-local-guide","");
+      }
+      if(m.guides && m.guides.alternatives)card.classList.add("guide-alternatives");
+      if(m.guides)m.guides.ids.forEach(id=>{
+        const auto=index===chat.length-1 && !m.guides.alternatives;
+        card.appendChild(guideButton(id,m.guides.focus,auto,GUIDE_NAMES[id]));
+      });
+      log.appendChild(card);
+    }
   });
   if(askBusy) log.appendChild(h("div",{class:"paper-answer"},h("div",{class:"paper-answer-label"},h("span",{class:"paper-feature-icon"},icon("ask")),"FORGE"),h("p",{class:"msg msg-m msg-wait"},h("span",{"aria-hidden":"true"},"…"),h("span",{class:"sr-only"},"Ждём ответ"))));
   if(askErr) log.appendChild(h("p",{class:"msg-err paper-ask-error",role:"alert"},askErr));
@@ -3712,6 +4183,7 @@ function render(){
   var key=viewKey(), same=key===lastView, y=root.scrollTop, oldChat=root.querySelector(".chat"), chatY=oldChat?oldChat.scrollTop:0;
   var act=document.activeElement, fk=pendingFocus || (act && ($("app").contains(act) || $("dock").contains(act)) ? focusKey(act) : null);
   pendingFocus=null;
+  disposeGuides();
   root.innerHTML="";
   root.className="view-"+(S.step!=="app" ? S.step : key.split("/")[0]);
   if(S.step==="welcome") renderWelcome(root);
