@@ -85,6 +85,13 @@ Three features use the network:
 
 CORS is not authentication; FORGE is an account-free PWA. Global rolling minute / UTC daily limits: Ask 9/120, ping 60/4000, timer 120/6000. Each source gets a smaller allowance (Ask 3/20, ping 6/50, timer 20/300); daily HMAC pseudonyms are cleared on rollover, and raw IPs are not stored. The public VAPID key has an independent regional source limit of 8/minute and uses no Durable Object. Regional edge limits and short-circuiting known global cooldowns reduce Durable Object load, but an anonymous distributed flood can still exhaust shared account/provider quotas. Install counts are approximate. Stats login uses an address limit independent of public APIs, the STATS_KEY secret (configure a strong random password), signed random sessions with 7-day server-enforced expiry, and CSP. Rotate STATS_KEY if a session is compromised.
 
+### Training and nutrition refinements
+
+- Choose muscle gain and strength together for the hybrid program, or one of the distinct fat-loss/maintenance modes. Training duration accepts 20–180 whole minutes, and the generator scales its session budget.
+- Set entry is limited to 0–500 kg and 1–200 reps (data-entry limits, not recommended loads). Explicit values continue when the keypad is reopened; suggested values are replaced, and Clear is available. Warm-ups can be skipped and restored without counting them as completed sets. The active exercise includes direct 3D guidance.
+- The estimated average TDEE separates BMR, NEAT, EAT and TEF. Optional manually entered average steps outside training replace the lifestyle NEAT estimate; planned training minutes and frequency estimate EAT. No phone or Health data is read. The estimate is not a measurement.
+- Major allergen groups and individual catalogue foods can be excluded. Always check ingredient labels and cross-contact; the app does not guarantee allergy-safe meals. Adult calorie targets and menus are not generated for users under 18.
+
 ## Architecture
 
 ```text
@@ -117,7 +124,7 @@ To regenerate assets from a Blender export, run `node tools/import-guides.cjs ..
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-shell:<scope>:v29) and push handling
+sw.js                      offline cache (forge-shell:<scope>:v30) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library

@@ -2,6 +2,15 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## 28 декабря 2026 · тренировки, анкета и расход энергии
+
+- Ограничены новые записи до 500 кг и 200 повторов; цифровая клавиатура продолжает сохранённое число и допускает явную очистку.
+- На главной карточке упражнения появились техника в 3D и обратимый пропуск разминочного подхода.
+- Рост мышц и сила выбираются совместно; снижение жира и поддержание остаются отдельными целями. Время тренировок вводится от 20 до 180 минут, объём масштабируется.
+- Убрана перекрывающая заголовок тень анкеты. Расширены фильтры аллергенов, добавлен поиск отдельных продуктов каталога.
+- Новый оценочный TDEE: BMR + NEAT + EAT + TEF, длительность и частота тренировок, опциональный ручной ввод средних шагов вне зала. Показатели не являются измерениями; для несовершеннолетних взрослые нормы и меню не рассчитываются.
+- Проверены 3456 конфигураций питания, 375 длительностей, действующие тесты генератора, Chromium/WebKit, все 58 гидов и офлайн-режим. Состояние `forge_v2` и кэш видео сохранены.
+
 ## 25 декабря 2026 · поддержание формы
 
 - Новая отдельная цель «Поддерживать форму» в анкете и настройках тренировок. Генератор снижает рабочий объём, учитывает выбранную схему, время, инвентарь и ограничения; в коротких программах сохраняет приоритет крупных движений.
@@ -58,6 +67,14 @@
 ---
 
 ## English
+
+### 28 December 2026 · Training, questionnaire and energy expenditure
+
+- Bounded new set entries, persistent keypad digits with clear action, direct 3D guidance and reversible warm-up skipping.
+- Compatible muscle/strength choices, custom 20–180 minute duration and scaled session budget, no wizard shadow covering text.
+- Expanded allergen and individual catalogue food exclusions; estimated TDEE separates BMR, NEAT, EAT and TEF with optional manually entered non-exercise steps. Adult targets/menus are not generated for minors.
+- Verified in Chromium and WebKit, including existing 58 guides and offline playback; existing workout and video data are preserved.
+
 
 ### December 25, 2026 · maintain fitness
 

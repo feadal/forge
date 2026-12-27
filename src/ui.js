@@ -156,19 +156,33 @@ function btn(cls, label, onclick, extra){
 
 /* ---------- the barbell: plates are computed from the load, not drawn by hand ---------- */
 
+var MAX_SET_WEIGHT=500, MAX_SET_REPS=200;
 var BAR_KG=20, PLATESET=[20,15,10,5,2.5,1.25];
+// An entry limit is not a recommendation to lift that much; it prevents accidental
+// extra digits. Historical records remain visible even if they predate these limits.
+function setValueLimit(f){ return f==="w" ? MAX_SET_WEIGHT : MAX_SET_REPS; }
+function validSetValue(f,v){
+  if(v==null) return f==="w";
+  return typeof v==="number" && Number.isFinite(v) && v>=(f==="w"?0:1) && v<=setValueLimit(f) &&
+    (f==="w" || Number.isInteger(v));
+}
+function setValueError(f){ return f==="w" ? "Вес: от 0 до "+MAX_SET_WEIGHT+" кг." : "Повторы: от 1 до "+MAX_SET_REPS+"."; }
+function clampedSetValue(f,v){ return Math.max(f==="w"?0:1,Math.min(setValueLimit(f),f==="w"?Math.round(v*100)/100:Math.round(v))); }
+function validSuggestion(r){
+  return r ? {w:validSetValue("w",r.w)?r.w:null, r:validSetValue("r",r.r)?r.r:null} : null;
+}
 // Diameter (share of height), thickness (exaggerated x2), colour step. Small plates differ in both.
 var PLATE={20:{d:1,t:21,c:1}, 15:{d:1,t:17,c:2}, 10:{d:1,t:13,c:2}, 5:{d:.6,t:11,c:3}, 2.5:{d:.46,t:9,c:4}, 1.25:{d:.3,t:5,c:4}};
 function isBarbell(x){ return eqFor(x)==="bb"; }
 function perSide(load){
-  var r=(load-BAR_KG)/2, out=[];
+  var r=(Math.min(MAX_SET_WEIGHT,load)-BAR_KG)/2, out=[];
   if(!(r>0)) return out;
   PLATESET.forEach(function(p){ while(r>=p-1e-9){ out.push(p); r-=p; } });
   return out;
 }
 function barLabel(load){
   var ps=perSide(load);
-  return "На грифе "+kg(load)+(ps.length ? ": по "+ps.map(fmt).join(", ")+" с каждой стороны" : "");
+  return "На грифе "+kg(load)+(ps.length && load<=MAX_SET_WEIGHT ? ": по "+ps.map(fmt).join(", ")+" с каждой стороны" : "");
 }
 var barUid=0;
 function barSVG(load, o){
@@ -504,10 +518,10 @@ function lastResult(id, si){
 function ghostFor(p, si){
   if(si==="w"){
     var lw=lastResult(p.x.id,"w");
-    if(lw) return {w:lw.w, r:lw.r};
+    if(lw) return validSuggestion(lw);
     var first=planned(p,0);
     if(loadKind(p.x)==="bw") return {w:0, r:8};
-    if(first && first.w){
+    if(first && first.w && validSetValue("w",first.w)){
       var step=weightStep(p.x), half=Math.round(first.w*0.5/step)*step;
       return {w:isBarbell(p.x) ? Math.max(BAR_KG, half) : (half || null), r:8};
     }
@@ -515,10 +529,10 @@ function ghostFor(p, si){
   }
   if(si>0){
     var prev=cur(p, si-1);
-    if(prev && prev.done) return {w:prev.w, r:prev.r};
+    if(prev && prev.done) return validSuggestion(prev);
   }
   var last=lastResult(p.x.id, si);
-  return last ? {w:last.w, r:last.r} : null;
+  return validSuggestion(last);
 }
 // What a not-yet-done set will be logged as: values already set on it (the finder, an edit),
 // else the suggestion. toggleSet logs exactly this, so rows and previews show it too.
@@ -621,7 +635,7 @@ document.addEventListener("visibilitychange", function(){
 // Sets can be ticked out of order, so "next" is the first one still open, as the set list shows it.
 function firstOpen(p){
   var wr=cur(p,"w");
-  if(p.warm && !(wr && wr.done) && !exProgress(p).done) return "w";
+  if(p.warm && !(wr && (wr.done||wr.skipped)) && !exProgress(p).done) return "w";
   for(var i=0;i<p.n;i++){ var r=cur(p,i); if(!(r && r.done)) return i; }
   return null;
 }
@@ -638,9 +652,36 @@ function restNext(p, si){
   return null;
 }
 
+// Skip is a state of the warm-up row, not a performed set. It neither starts
+// a session nor charges tonnage/rest. Rest may already be running from another
+// row; only its upcoming-set label needs refreshing.
+function refreshRestNext(){
+  if(!S.rest || !S.rest.key) return;
+  var a=S.rest.key.split("|");
+  if(+a[0]!==S.week || +a[1]!==S.day) return;
+  var prev=planFor(S.day,S.week).find(function(q){ return q.x.id===a[2]; });
+  if(prev) S.rest.next=restNext(prev,a[3]==="w"?"w":+a[3]);
+}
+function skipWarmup(p){
+  if(busy || !p.warm) return;
+  var k=lkey(S.week,S.day,p.x.id,"w"), rec=S.log[k]||{};
+  if(rec.done) return;
+  rec.skipped=true; rec.done=false; rec.t="w"; S.log[k]=rec;
+  refreshRestNext(); save(); buzz(6); reveal="auto"; render(); announce("Разминка пропущена");
+}
+function restoreWarmup(p){
+  if(busy) return;
+  var k=lkey(S.week,S.day,p.x.id,"w"), rec=S.log[k];
+  if(!rec || !rec.skipped || rec.done) return;
+  delete rec.skipped; S.log[k]=rec;
+  refreshRestNext(); save(); reveal="auto"; render(); announce("Разминка восстановлена");
+}
+
 var busy=false;
 function markDone(p, si, w, r){
   if(busy) return;
+  var bad=!validSetValue("w",w)?"w":!validSetValue("r",r)?"r":null;
+  if(bad){ openPad(p,si,bad); pad.err=setValueError(bad); renderSheet(); return; }
   var art=document.querySelector(".act .bar-art");
   if(art && !reduceMotion()){
     busy=true; art.classList.add("unload");
@@ -653,7 +694,7 @@ function commitDone(p, si, w, r){
   var k=lkey(S.week, S.day, p.x.id, si);
   var rec=S.log[k]||{};
   beginSession();
-  rec.w=w; rec.r=r; rec.done=true; rec.at=Date.now();
+  rec.w=w; rec.r=r; rec.done=true; rec.at=Date.now(); delete rec.skipped;
   if(si==="w") rec.t="w";
   S.log[k]=rec;
   buzz(14); unlockAudio();
@@ -670,6 +711,7 @@ function commitDone(p, si, w, r){
 function toggleSet(p, si){
   var k=lkey(S.week, S.day, p.x.id, si);
   var rec=S.log[k];
+  if(si==="w" && rec && rec.skipped){ restoreWarmup(p); return; }
   if(rec && rec.done){
     rec.done=false; S.log[k]=rec;
     if(S.rest && S.rest.key===k) S.rest=null;
@@ -748,7 +790,7 @@ function cycleDone(){ if(S.week<8) return false; var d=doneDays(8); return S.pro
 function route(){ var r=(location.hash||"").replace(/^#/,""); return r; }
 function go(r){ location.hash=r; }
 function back(){ if(history.length>1 && route()) history.back(); else go(""); }
-window.addEventListener("hashchange", function(){ closeSheet(true); render(); });
+window.addEventListener("hashchange", function(){ if(pad && pad.dirty){ padSave(); save(); } closeSheet(true); render(); });
 
 /* ---------- sheet ---------- */
 
@@ -844,38 +886,64 @@ function openPad(p, si, field){
     w:fmt(rec.w!=null ? rec.w : gw),
     r:rec.r!=null ? String(rec.r) : (g && g.r!=null ? String(g.r) : ""),
     ghost:{w:rec.w==null && gw!=null, r:rec.r==null && !!g},
-    t:si==="w" ? "w" : (rec.t||null), fresh:{w:true, r:true}};
+    t:si==="w" ? "w" : (rec.t||null), fresh:{w:rec.w==null, r:rec.r==null}, dirtyFields:{}};
   openSheet(padView, p.x.name+", "+(si==="w" ? "разминка" : "подход "+(si+1)));
 }
+function padChanged(state,f,v){
+  state[f]=v; state.fresh[f]=false; if(state.ghost)state.ghost[f]=false;
+  state.dirty=true; if(state.dirtyFields)state.dirtyFields[f]=true;
+  state.err=null; buzz(6); renderSheet();
+}
 function typeIn(state, ch){
-  var f=state.field, v=state[f];
-  state.err=null;
-  if(state.fresh[f] && ch!=="del") v="";
-  state.fresh[f]=false; if(state.ghost) state.ghost[f]=false;
-  if(ch==="del") v=v.slice(0,-1);
-  else if(ch===","){ if(f==="w" && v.indexOf(",")<0) v=(v||"0")+","; }
-  else { if(v==="0") v=""; if(v.replace(",","").length<5) v+=ch; }
-  state[f]=v; state.dirty=true; buzz(6); renderSheet();
+  var f=state.field, v=state[f], next=v;
+  if(ch==="clear") next="";
+  else if(ch==="del") next=v.slice(0,-1);
+  else {
+    if(state.fresh[f]) v="";
+    if(ch===","){ if(f!=="w" || v.indexOf(",")>=0)return; next=(v||"0")+","; }
+    else {
+      if(v==="0")v="";
+      next=v+ch;
+      if(f==="w" && next.indexOf(",")>=0 && next.split(",")[1].length>2){
+        state.err="До двух знаков после запятой."; buzz([8,40,8]); renderSheet(); return;
+      }
+    }
+    // Reject the extra digit rather than changing the number silently.
+    if(num(next)>setValueLimit(f)){
+      state.err=setValueError(f); buzz([8,40,8]); renderSheet(); return;
+    }
+  }
+  padChanged(state,f,next);
 }
 function stepIn(state, d){
   var f=state.field, v=num(state[f])||0;
-  v=Math.max(0, Math.round((v+d)*100)/100);
-  state[f]=f==="w" ? fmt(v) : String(Math.round(v));
-  state.fresh[f]=true; if(state.ghost) state.ghost[f]=false;
-  state.dirty=true; buzz(6); renderSheet();
+  v=clampedSetValue(f,v+d);
+  padChanged(state,f,f==="w"?fmt(v):String(v));
 }
-function padSave(){
-  var k=lkey(S.week, S.day, pad.p.x.id, pad.si);
-  var rec=S.log[k]||{}, r=num(pad.r)!=null ? Math.round(num(pad.r)) : null;
-  // A done set keeps its reps if the field was left empty.
-  rec.w=num(pad.w); rec.r=r==null && rec.done ? rec.r : r; rec.t=pad.t;
+function padSave(all){
+  var k=lkey(S.week, S.day, pad.p.x.id, pad.si), rec=S.log[k]||{};
+  ["w","r"].forEach(function(f){
+    if(!all && !pad.dirtyFields[f])return;
+    var v=num(pad[f]);
+    if(validSetValue(f,v))rec[f]=v;
+    else if(!rec.done)rec[f]=null; // unfinished zero/empty reps do not become a completed set
+  });
+  rec.t=pad.t;
   S.log[k]=rec;
   return rec;
 }
 function padNext(){
-  if(pad.field==="w"){ pad.field="r"; renderSheet(); return; }
-  if(num(pad.r)==null){ pad.err="Введи повторы"; buzz([8,40,8]); renderSheet(); return; }
-  var p=pad.p, si=pad.si, rec=padSave();
+  var f=pad.field, v=num(pad[f]);
+  if((!pad.done || pad.dirtyFields[f]) && !validSetValue(f,v)){
+    pad.err=setValueError(f); buzz([8,40,8]); renderSheet(); return;
+  }
+  if(f==="w"){ pad.field="r"; pad.err=null; renderSheet(); return; }
+  // Recording a new set validates both values even when the user skipped from weight
+  // to reps. Editing an old completed set does not rewrite untouched historical data.
+  if((!pad.done || pad.dirtyFields.w) && !validSetValue("w",num(pad.w))){
+    pad.field="w"; pad.err=setValueError("w"); renderSheet(); return;
+  }
+  var p=pad.p, si=pad.si, rec=padSave(!pad.done);
   sheetFn=null; closeSheet(true);
   if(!rec.done) markDone(p, si, rec.w, rec.r); else { save(); render(); }
 }
@@ -889,7 +957,7 @@ function slot(state, f, unit){
   var wl=f==="w" && weightNote(x) ? weightNote(x) : "Вес";
   return h("button",{class:"pocket"+(on?" is-focus":""), type:"button", "aria-pressed":String(on), "data-fk":"slot-"+f,
       "aria-label":(f==="w"?wl:"Повторы")+" "+shown+(ghost?", предложено":""),
-      onclick:function(){ state.field=f; state.fresh[f]=true; renderSheet(); }},
+      onclick:function(){ state.field=f; state.err=null; renderSheet(); }},
     h("span",{class:"disp"+(ghost?" is-ghost":"")+(shown.replace(",","").length>=4?" is-long":"")}, shown),
     on ? h("span",{class:"caret","aria-hidden":"true"}) : null,
     unit ? h("span",{class:"unit"}, unit) : null);
@@ -899,7 +967,10 @@ function keysGrid(state, retLabel, onRet){
   function k(ch, label, cls, aria){
     return h("button",{class:"key"+(cls?" "+cls:""), type:"button", "aria-label":aria||null, "data-fk":"key-"+ch, onclick:function(){ typeIn(state, ch); }}, label||ch);
   }
-  return h("div",{class:"keys"},
+  return h("div",{class:"pad-keyboard"},
+    h("div",{class:"pad-keyboard-meta"}, h("small",null,isW?"До "+MAX_SET_WEIGHT+" кг":"До "+MAX_SET_REPS+" повторов"),
+      btn("pad-clear","Очистить",function(){typeIn(state,"clear");},{"aria-label":"Очистить поле","data-fk":"key-clear"})),
+    h("div",{class:"keys"},
     k("1"), k("2"), k("3"),
     h("button",{class:"key fn", type:"button", "aria-label":"Минус "+fmt(step), onclick:function(){ stepIn(state, -step); }}, "−"+fmt(step)),
     k("4"), k("5"), k("6"),
@@ -908,7 +979,7 @@ function keysGrid(state, retLabel, onRet){
     h("button",{class:"key ret", type:"button", "data-fk":"key-ret", onclick:onRet}, retLabel),
     isW ? k(",", ",", null, "Запятая") : h("span",{class:"key is-blank","aria-hidden":"true"}),
     k("0"),
-    k("del", icon("del"), null, "Стереть"));
+    k("del", icon("del"), null, "Стереть")));
 }
 function padView(){
   var p=pad.p, last=pad.si==="w" ? null : lastResult(p.x.id, pad.si);
@@ -921,7 +992,13 @@ function padView(){
           h("span",{class:"sh-title"}, title), pad.t ? h("span",{class:"sh-type"}, "· "+typeLabel(pad.t).toLowerCase()) : null, icon("down","i-sm"))
         : h("div",{class:"sh-titles"}, h("span",{class:"sh-title"}, title)),
       last ? h("button",{class:"prev", type:"button", "aria-label":"Взять прошлый результат: "+setXR(last.w,last.r),
-        onclick:function(){ pad.w=fmt(last.w); pad.r=String(last.r); pad.ghost={w:false,r:false}; pad.fresh={w:true,r:true}; pad.dirty=true; buzz(8); renderSheet(); }},
+        onclick:function(){
+          var g=validSuggestion(last);
+          pad.w=fmt(g.w); pad.r=g.r==null?"":String(g.r); pad.ghost={w:false,r:false}; pad.fresh={w:false,r:false};
+          pad.dirtyFields={w:true,r:true}; pad.dirty=true;
+          pad.err=(g.w==null && last.w!=null || g.r==null)?"Прошлый результат за пределами допустимых значений. Укажи новые числа.":null;
+          buzz(8); renderSheet();
+        }},
         icon("again","i-sm"), setXR(last.w, last.r)) : null),
     pad.typeOpen ? h("div",{class:"seg seg-types", role:"radiogroup", "aria-label":"Тип подхода"}, TYPE_ORDER.map(function(t){
       var on=pad.t===t;
@@ -941,10 +1018,10 @@ var finder=null;
 function midReps(range){ var m=String(range||"").match(/(\d+)\D+(\d+)/); return m ? Math.round((+m[1] + +m[2])/2) : 10; }
 function finderCalc(){
   var w=num(finder.w), r=num(finder.r), rir=finder.rir;
-  if(!(w>0 && r>0 && rir!=null)) return null;
+  if(!(w>0 && validSetValue("w",w) && validSetValue("r",r) && rir!=null)) return null;
   var e=w*(1+(r+rir)/30), target=midReps(finder.x.reps);
   var step=weightStep(finder.x);
-  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step), r:target};
+  return {w:Math.min(MAX_SET_WEIGHT,Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step)), r:Math.min(MAX_SET_REPS,target)};
 }
 function openFinder(x){ finder={x:x, w:"", r:"", rir:null, field:"w", fresh:{w:true, r:true}}; openSheet(finderView, "Стартовый вес: "+x.name); }
 function finderView(){
@@ -1125,14 +1202,23 @@ function exRow(p, selected){
 
 function setLabel(si){ return si==="w" ? "Разминка" : String(si+1); }
 function exOpen(p){
-  var x=p.x, pr=exProgress(p), wr=cur(p,"w");
+  var x=p.x;
   var sec=h("section",{class:"cur", "aria-label":"Текущее упражнение: "+x.name});
   sec.appendChild(h("div",{class:"cur-row"},
     h("button",{class:"cur-title", type:"button", "data-fk":"ex-"+x.id, onclick:function(){ go("ex/"+x.id); }}, x.name, NB, icon("next","i-sm")),
     h("span",{class:"cur-tg"}, x.reps)));
-  var active=null;
-  if(p.warm && !(wr && wr.done) && !pr.done) active="w";
-  if(active===null) for(var si=0; si<p.n; si++){ var r=cur(p,si); if(!(r && r.done)){ active=si; break; } }
+  if(Object.hasOwn(GUIDE_NAMES,x.id)){
+    var guideWrap=h("div",{class:"cur-guide"});
+    function guideEntry(){
+      var guide=guideButton(x.id,null,false,"Техника в 3D");
+      var hide=btn("link guide-hide","Скрыть технику",function(){disposeGuides();guideEntry();});
+      hide.hidden=true;
+      guide.addEventListener("click",function(e){ if(e.target.closest(".guide-open"))hide.hidden=false; },true);
+      guideWrap.replaceChildren(guide,hide);
+    }
+    guideEntry(); sec.appendChild(guideWrap);
+  }
+  var active=firstOpen(p);
   var sets=h("div",{class:"sets", role:"list"}), order=(p.warm ? ["w"] : []);
   for(var j=0;j<p.n;j++) order.push(j);
   if(active!==null)sets.appendChild(S.rest ? nextRow(p,active) : activeSet(p,active));
@@ -1141,10 +1227,16 @@ function exOpen(p){
   if(history.length)sets.appendChild(h("div",{class:"paper-set-head"},"Подходы"));
   history.forEach(function(si){
     var rec=cur(p, si);
-    sets.appendChild(rec&&rec.done?doneRow(p,si,rec):todoRow(p,si));
+    sets.appendChild(rec&&rec.done?doneRow(p,si,rec):si==="w"&&rec&&rec.skipped?skippedWarmRow(p):todoRow(p,si));
   });
   sec.appendChild(sets);
   return sec;
+}
+function skippedWarmRow(p){
+  return h("div",{class:"set skipped",role:"listitem"},
+    h("span",{class:"lab"},"Разминка"),
+    h("span",{class:"val"},"Пропущена"),
+    btn("puck todo",icon("again","i-mark"),function(){restoreWarmup(p);},{"aria-label":"Восстановить разминку","data-fk":"warm-restore"}));
 }
 function doneRow(p, si, rec){
   var tag=si!=="w" && rec.t ? TYPE_MARK[rec.t] : null;
@@ -1167,7 +1259,7 @@ function todoRow(p, si){
 // During rest the next set's numbers live on the platform; the row keeps only its number.
 function nextRow(p, si){
   return h("div",{class:"set next", role:"listitem"},
-    h("span",{class:"lab"}, setLabel(si)), h("span"),
+    h("span",{class:"lab"}, setLabel(si)), si==="w"?btn("val warm-skip-inline","Пропустить",function(){skipWarmup(p);},{"aria-label":"Пропустить разминку","data-fk":"warm-skip"}):h("span"),
     h("button",{class:"puck todo", type:"button", "data-fk":"puck-"+p.x.id+"-"+si, onclick:function(){ toggleSet(p, si); },
       "aria-label":"Отметить "+(si==="w"?"разминку":"подход "+(si+1))}, h("i")));
 }
@@ -1184,7 +1276,7 @@ function activeSet(p, si){
   }
   function stepValue(field, delta){
     var k=lkey(S.week,S.day,p.x.id,si), record=S.log[k]||{}, g=planned(p,si), value=field==="w" ? (g&&g.w!=null?g.w:(isBarbell(p.x)?BAR_KG:0)) : (g&&g.r!=null?g.r:(si==="w"?8:midReps(p.x.reps)));
-    record[field]=Math.max(field==="w"?0:1,Math.round((value+delta)*100)/100);
+    record[field]=clampedSetValue(field,(Number(value)||0)+delta);
     S.log[k]=record; save(); buzz(6); render();
   }
   function paperValue(v,field,ghost,unit){
@@ -1198,7 +1290,7 @@ function activeSet(p, si){
     h("div",{class:"act-top"},
       h("span",{class:"lab"}, setLabel(si)),
       last ? h("button",{class:"prev", type:"button", "aria-label":"Взять прошлый результат: "+setXR(last.w,last.r,p.x),
-        onclick:function(){ var k=lkey(S.week,S.day,p.x.id,si), rc=S.log[k]||{}; rc.w=last.w; rc.r=last.r; S.log[k]=rc; buzz(8); save(); render(); }},
+        onclick:function(){ var k=lkey(S.week,S.day,p.x.id,si), rc=S.log[k]||{}; var prev=validSuggestion(last); rc.w=prev.w; rc.r=prev.r; S.log[k]=rc; buzz(8); save(); render(); }},
         icon("again","i-sm"), setXR(last.w,last.r,p.x))
       : (!hasHistory(p.x.id) && !exProgress(p).done ? btn("link", ["Подобрать стартовый вес", icon("next","i-sm")], function(){ openFinder(p.x); }) : null)),
     loadArt(p.x, w, {compact:true}) ? h("div",{class:"act-bar", html:loadArt(p.x, w, {compact:true})}) : null,
@@ -1206,7 +1298,8 @@ function activeSet(p, si){
       paperValue(w,"w",gw,"кг"), h("span",{class:"times","aria-hidden":"true"},"×"),paperValue(r,"r",gr,"повт.")),
     weightNote(p.x) ? h("p",{class:"act-hint","aria-hidden":"true"},weightNote(p.x,"short")):null,
     h("button",{class:"go paper-go",type:"button","data-fk":"go-"+p.x.id,onclick:function(){toggleSet(p,si);},
-      "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")},icon("tick","i-go"),si==="w"?"Записать разминку":"Записать подход"));
+      "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")},icon("tick","i-go"),si==="w"?"Записать разминку":"Записать подход"),
+    si==="w"?btn("warm-skip","Пропустить разминку",function(){skipWarmup(p);},{"data-fk":"warm-skip"}):null);
 }
 
 function openDayPicker(){
@@ -1260,15 +1353,22 @@ function regenNutrition(keepMenu){
   var p=S.profile;
   if(!keepMenu) S.nutI=0;
   S.nutrition=FORGE.generateNutrition({sex:p.sex, age:p.age, height:p.height, weight:p.weight, bodyfat:p.bodyfat||null,
-    activity:p.activity, trainingDays:p.days, goal:p.nutgoal, meals:p.meals, restrictions:p.restrictions, dayIndex:S.nutI});
+    activity:p.activity, trainingDays:p.days, trainingMinutes:p.minutes, dailySteps:p.dailySteps, goal:p.nutgoal, meals:p.meals, restrictions:p.restrictions, dayIndex:S.nutI});
 }
 var RESTR_SHORT={lactose:"без лактозы", milk_allergy:"без молочного", gluten:"без глютена", celiac:"без глютена", egg:"без яиц", peanut:"без арахиса",
   treenut:"без орехов", soy:"без сои", fish:"без рыбы", shellfish:"без морепродуктов", vegetarian:"вегетарианское", vegan:"веганское",
-  pescatarian:"пескетарианское", halal:"без свинины", no_beef:"без говядины", fodmap:"без FODMAP"};
+  pescatarian:"пескетарианское", halal:"без свинины", no_beef:"без говядины", fodmap:"без FODMAP",
+  wheat:"без пшеницы", sesame:"без кунжута", crustaceans:"без ракообразных", molluscs:"без моллюсков", mustard:"без горчицы",
+  celery:"без сельдерея", sulfites:"без сульфитов", lupin:"без люпина", legumes:"без бобовых", sunflower:"без семечек",
+  poultry:"без птицы", no_supplements:"без добавок", no_honey:"без мёда"};
 function restrictionsShort(list){
   list=list||[];
   if(list.length>2) return [list.length+NB+plural(list.length,"ограничение","ограничения","ограничений")];
-  var out=[]; list.forEach(function(k){ var t=RESTR_SHORT[k]; if(t && out.indexOf(t)<0) out.push(t); });
+  var out=[]; list.forEach(function(k){
+    var t=Object.hasOwn(RESTR_SHORT,k)?RESTR_SHORT[k]:null;
+    if(!t&&typeof k==="string"&&k.startsWith("no:")){var f=FORGE.foodCatalog.find(x=>x.id===k.slice(3));if(f)t="без: "+f.ru;}
+    if(t&&out.indexOf(t)<0)out.push(t);
+  });
   return out;
 }
 // The meal that fits the clock opens by itself; the rest stay folded.
@@ -1283,8 +1383,40 @@ function paperMacro(label, value, pct, cls){
   return h("div",{class:"paper-macro "+cls},h("span",{class:"paper-macro-label"},h("i",{"aria-hidden":"true"}),label),
     h("b",null,big(value),h("small",null," г")),h("span",{class:"paper-macro-pct"},pct+"% энергии"));
 }
+function ensureNutrition(){
+  // Migrate only the derived estimate, not the profile, sessions or existing workout history.
+  if(!S.nutrition || !S.nutrition.energy || !Object.hasOwn(S.nutrition.energy,"components")){
+    regenNutrition(true);save();
+  }
+}
+function expenseCard(e,details){
+  if(!e.components)return null;
+  var c=e.components, total=Math.max(1,e.tdee);
+  var a=c.bmr/total*100,b=(c.bmr+c.neat)/total*100,d=(c.bmr+c.neat+c.eat)/total*100;
+  var rows=[["Обмен (BMR)","bmr"],["Бытовая активность (NEAT)","neat"],["Тренировки (EAT)","eat"],["Пищеварение (TEF)","tef"]];
+  return h("section",{class:"expense-card","aria-label":"Расчётный общий расход калорий"},
+    h("div",{class:"expense-head"},h("div",null,h("h2",null,"Общий расход (TDEE)"),h("p",null,"Расчётный средний день")),
+      btn("paper-small-link",["Активность",icon("next","i-sm")],function(){editStep("activity");})),
+    h("div",{class:"expense-body"},
+      h("div",{class:"expense-ring",style:"--expense-a:"+a+"%;--expense-b:"+b+"%;--expense-c:"+d+"%","aria-label":"Всего "+big(e.tdee)+" килокалорий"},
+        h("div",null,h("strong",null,big(e.tdee)),h("span",null,"ккал / день"))),
+      h("dl",{class:"expense-legend"},rows.map(function(row){return h("div",{class:"expense-line"},h("dt",null,h("span",{class:"expense-dot",style:"--dot:var(--expense-"+row[1]+")","aria-hidden":"true"}),row[0]),h("dd",null,big(c[row[1]])));}))),
+    h("div",{class:"expense-inputs"},
+      h("span",null,e.neatSource==="steps"?"Шаги вне тренировок: "+big(e.dailySteps)+" · ≈"+big(e.stepsKcal)+" ккал":"Бытовая активность: "+e.activity),
+      h("span",null,"Тренировки: "+e.trainingDays+" × "+e.trainingMinutes+" мин в неделю")),
+    h("details",{class:"expense-detail",open:details?true:null},h("summary",null,"Как рассчитано"),
+      h("p",null,"Обмен — энергия в покое. NEAT — движение вне тренировок. EAT — средний расход на запланированных тренировках. TEF — расход на переваривание пищи."),
+      (e.assumptions||[]).map(t=>h("p",null,t)),
+      h("p",null,"Это оценка, а не измерение. FORGE не получает шаги или данные часов автоматически.")));
+}
+function minorNutrition(root,n){
+  root.appendChild(h("section",{class:"paper-empty"},h("h2",null,"Питание в период роста"),h("p",null,(n.day&&n.day.error)||"До 18 лет не рассчитываем взрослую норму калорий или дефицит. Для индивидуального рациона обратись к педиатру или диетологу.")));
+}
 function renderFood(root){
+  ensureNutrition();
   var n=S.nutrition, e=n.energy, m=n.macros;
+  if(e.isMinor){root.appendChild(pageHead("Питание",null,{action:headAct()}));minorNutrition(root,n);return;}
+
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
   var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=Math.round(m.fat*9/macroEnergy*100), carbPct=Math.max(0,100-proteinPct-fatPct);
   root.appendChild(h("section",{class:"paper-food-target"},
@@ -1294,12 +1426,15 @@ function renderFood(root){
       h("div",{class:"paper-energy-text"}, h("span",{class:"paper-muted"},"Дневная норма"), h("strong",null,big(e.target)), h("span",{class:"paper-muted"},"ккал в день")),
       h("div",{class:"paper-energy-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,proteinPct+fatPct)+"%","aria-label":"Доли энергии: белки "+proteinPct+"%, жиры "+fatPct+"%, углеводы "+carbPct+"%"},h("span",null,icon("bowl"),h("small",null,"КБЖУ")))),
     h("div",{class:"paper-macro-grid"},paperMacro("Белки",m.protein,proteinPct,"protein"),paperMacro("Жиры",m.fat,fatPct,"fat"),paperMacro("Углеводы",m.carbs,carbPct,"carbs"))));
+  root.appendChild(expenseCard(e,false));
   var alerts=[];
-  if(e.floored) alerts.push("Калории подняты до безопасного минимума.");
+  if(e.floored) alerts.push("Расчёт ограничен нижней границей; персональные потребности различаются.");
+  if(S.profile.nutgoal==="cut"&&e.label!=="Сушка"&&n.goalNotes&&n.goalNotes.length)alerts.push(n.goalNotes[0]);
+  (n.restrictionNotes||[]).forEach(function(t){alerts.push(t);});
   (n.fitNotes||[]).forEach(function(t){ alerts.push(t); });
   if(alerts.length) root.appendChild(h("div",{class:"paper-food-note"}, alerts.map(function(t){ return h("p",null,t); })));
   if(n.day && n.day.error){
-    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Изменить ограничения",function(){editStep("food");})));
+    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Проверить список ограничений",function(){editStep("food");})));
     return;
   }
   var list=n.day.meals, open=mealOpen==null || mealOpen>=list.length ? mealNow(list.length) : mealOpen;
@@ -1321,8 +1456,11 @@ function renderFood(root){
   if(askOn()) root.appendChild(btn("paper-feature-action",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Оценить блюдо по фото"),h("small",null,"Приблизительные калории и КБЖУ")),icon("next","i-sm")],function(){openAsk({});pickPhoto();}));
 }
 function renderFoodDetails(root){
+  ensureNutrition();
   var n=S.nutrition, e=n.energy, p=S.profile;
   root.appendChild(pageHead("Норма", null, {back:true}));
+  if(e.isMinor){minorNutrition(root,n);return;}
+  root.appendChild(expenseCard(e,true));
   root.appendChild(h("section",{class:"group"},
     h("div",{class:"field"}, h("div",{class:"field-label"},"Цель"),
       options([["cut","Сушка"],["maintain","Поддержание"],["recomp","Рекомпозиция"],["bulk","Набор массы"]], p.nutgoal,
@@ -1556,7 +1694,7 @@ function renderSettings(root){
     h("div",{class:"rows"},
       row("Пол, возраст, рост, вес", (p.sex==="f"?"Ж":"М")+", "+p.age+", "+p.height+", "+fmt(p.weight), function(){ editStep("about"); }),
       row("Процент жира", p.bodyfat ? fmt(p.bodyfat)+NB+"%" : "не указан", function(){ editStep("bodyfat"); }),
-      row("Вне зала", ACT_RU[p.activity]||"", function(){ editStep("activity"); }))));
+      row("Вне зала", (ACT_RU[p.activity]||"")+(p.dailySteps!=null?" · "+big(p.dailySteps)+" шагов":""), function(){ editStep("activity"); }))));
   root.appendChild(h("section",{class:"group"},
     h("h2",{class:"section-title"},"Тренировки"),
     h("div",{class:"rows"},
@@ -1828,9 +1966,9 @@ var REDFLAGS=[["rest_pain","Боль в покое или ночью"],["numb","
 var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"],["kb","Гиря"]];
 var EMPH=[["chest","Грудь"],["lats","Спина"],["sdelt","Плечи"],["biceps","Бицепс"],["triceps","Трицепс"],["quads","Ноги"],["glutes","Ягодицы"],["core","Пресс"]];
 var FOOD=[
-  ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"]]],
-  ["Аллергия", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Морепродукты"]]],
-  ["Непереносимость", [["lactose","Лактоза"],["gluten","Глютен"],["celiac","Целиакия"],["fodmap","FODMAP"]]]
+  ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"],["poultry","Без птицы"],["no_honey","Без мёда"],["no_supplements","Без спортпита"]]],
+  ["Аллергены", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Древесные орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Все морепродукты"],["crustaceans","Ракообразные"],["molluscs","Моллюски"],["wheat","Пшеница"],["sesame","Кунжут"],["mustard","Горчица"],["celery","Сельдерей"],["sulfites","Сульфиты"],["lupin","Люпин"],["sunflower","Подсолнечник"],["legumes","Бобовые"]]],
+  ["Непереносимость / состояние", [["lactose","Лактоза"],["gluten","Глютен"],["celiac","Целиакия"],["fodmap","Низкий FODMAP"]]]
 ];
 
 function schemeOptions(days){
@@ -1883,6 +2021,63 @@ function numField(id, label, unit, mode, d, err){
     err ? h("span",{class:"field-error", id:"e-"+id, role:"alert"}, err) : null);
 }
 
+function boundedIntField(id,label,unit,d,min,max,optional){
+  var value=d[id], err=wizErr[id];
+  var inp=h("input",{class:"num-input",id:"f-"+id,type:"text",inputmode:"numeric",autocomplete:"off",enterkeyhint:"done",
+    value:value!=null&&Number.isFinite(value)?String(value):"",placeholder:optional?"Не знаю":"", "aria-invalid":err?"true":null,"aria-describedby":err?"e-"+id:null});
+  inp.oninput=function(){
+    var raw=inp.value.trim();d[id]=!raw?null:/^\d+$/.test(raw)?Number(raw):NaN;
+    var valid=optional&&d[id]===null || Number.isInteger(d[id])&&d[id]>=min&&d[id]<=max;
+    if(valid&&wizErr[id]){delete wizErr[id];inp.removeAttribute("aria-invalid");inp.removeAttribute("aria-describedby");
+      var wrapper=inp.closest(".num-field");wrapper.classList.remove("is-error");var error=wrapper.querySelector(".field-error");if(error)error.remove();}
+    save();
+  };
+  inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();inp.blur();wizNext();}};
+  return h("div",{class:"num-field "+(id==="minutes"?"duration-field":"steps-field")+(err?" is-error":"")},
+    h("label",{class:"num-label",for:"f-"+id},h("span",{class:"field-label"},label),
+      h("span",{class:"num-wrap"},inp,h("span",{class:"num-unit"},unit))),
+    h("p",{class:"fine"},optional?"Необязательно, от "+min+" до "+big(max):"От "+min+" до "+max+" "+unit),
+    err?h("p",{class:"field-error",id:"e-"+id,role:"alert"},err):null);
+}
+function pickTrainingGoal(d,key){
+  var current=d.goal;
+  if(key==="hyp"||key==="str"){
+    if(current==="hybrid")d.goal=key==="hyp"?"str":"hyp";
+    else if(current===key)d.goal=null;
+    else if(current==="hyp"||current==="str")d.goal="hybrid";
+    else d.goal=key;
+  }else d.goal=current===key?null:key;
+  if(d.goal&&!d.nutgoalSet)d.nutgoal=nutgoalFor(d.goal);
+  wizErr={};buzz(6);save();renderWizardBody();
+}
+function trainingGoals(d){
+  var choices=[["hyp","Набрать мышцы","Объём и рост мышц"],["str","Стать сильнее","Увеличение рабочих весов"],["cut","Сбросить жир","Сохранение мышц при снижении веса"],["maintain","Поддерживать форму","Без обязательного роста нагрузки"]];
+  return h("div",{class:"goal-options",role:"group","aria-label":"Цель тренировок"},choices.map(function(c){
+    var on=d.goal===c[0]||(d.goal==="hybrid"&&(c[0]==="hyp"||c[0]==="str"));
+    return h("button",{class:"option goal-option"+(on?" is-on":""),type:"button","aria-pressed":String(on),"data-fk":"goal-"+c[0],onclick:function(){pickTrainingGoal(d,c[0]);}},
+      h("span",{class:"goal-copy"},c[1],h("small",null,c[2])),h("span",{class:"goal-state","aria-hidden":"true"},on?icon("tick","i-sm"):null));
+  }));
+}
+function productRestrictions(d){
+  var panel=h("details",{class:"food-exclusions"}), count=h("p",{class:"fine"}), list=h("div",{class:"chips","aria-label":"Исключить продукты"}), field=h("input",{class:"food-search",type:"search",placeholder:"Найти продукт…","aria-label":"Поиск продуктов",autocomplete:"off"});
+  function update(){
+    var q=field.value.toLowerCase().replace(/ё/g,"е").trim(), selected=d.restrictions.filter(k=>typeof k==="string"&&k.startsWith("no:"));
+    count.textContent="Выбрано продуктов: "+selected.length;
+    list.replaceChildren();
+    var items=FORGE.foodCatalog.filter(f=>!q||f.ru.toLowerCase().replace(/ё/g,"е").includes(q));
+    items.sort((a,b)=>Number(selected.includes("no:"+b.id))-Number(selected.includes("no:"+a.id)));
+    items.forEach(function(f){
+      var key="no:"+f.id,on=d.restrictions.includes(key);
+      list.appendChild(h("button",{class:"chip"+(on?" is-on":""),type:"button","aria-pressed":String(on),onclick:function(){
+        var i=d.restrictions.indexOf(key);if(i>=0)d.restrictions.splice(i,1);else d.restrictions.push(key);
+        save();buzz(6);update();
+      }},on?icon("tick","i-chip"):null,f.ru));
+    });
+    if(!items.length)list.appendChild(h("p",{class:"fine"},"Нет такого продукта в каталоге. Он не добавляется в автоматически составленное меню."));
+  }
+  field.oninput=update;panel.append(h("summary",null,"Исключить конкретные продукты"),field,count,list);
+  update();return panel;
+}
 var wizErr={};
 var STEPS={
   about:{title:"О себе", body:function(d){
@@ -1907,16 +2102,17 @@ var STEPS={
   level:{title:"Опыт тренировок", auto:true, body:function(d){
     return options([["beg","Новичок","меньше года"],["int","Средний","1–4 года"],["adv","Опытный","больше 4 лет"]], d.level, function(v){ d.level=v; wizNext(); }, "Опыт тренировок");
   }, check:function(d){ return d.level ? {} : {x:1}; }},
-  goal:{title:"Цель", auto:true, body:function(d){
-    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid],["maintain",GOAL_RU.maintain]], d.goal, function(v){
-      d.goal=v; if(!d.nutgoalSet) d.nutgoal=nutgoalFor(v); wizNext(); }, "Цель");
-  }, check:function(d){ return d.goal ? {} : {x:1}; }},
+  goal:{title:"Цель", lead:"Мышцы и силу можно выбрать вместе. Снижение жира и поддержание — отдельные режимы.", body:function(d){
+    return [trainingGoals(d),d.goal==="hybrid"?h("p",{class:"goal-explain"},"Выбраны сила + масса: комбинированная программа."):null,
+      wizErr.goal?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.goal):null];
+  }, check:function(d){ return Object.hasOwn(GOAL_RU,d.goal) ? {} : {goal:"Выбери цель."}; }},
   time:{title:"Сколько тренируешься", body:function(d){
+    if(d.minutes===undefined)d.minutes=60;
     return [
       segField("Дней в неделю", [[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]], d.days, function(v){ d.days=v; if(!schemeValid(d.scheme,v)) d.scheme="auto"; save(); renderWizardBody(); }),
-      segField("Минут за тренировку", [[45,"45"],[60,"60"],[75,"75"],[90,"90"]], d.minutes, function(v){ d.minutes=v; save(); renderWizardBody(); }),
-      wizErr.time ? h("p",{class:"field-error", role:"alert", tabindex:"-1"}, wizErr.time) : null];
-  }, check:function(d){ return d.days && d.minutes ? {} : {time:"Выбери дни и длительность."}; }},
+      boundedIntField("minutes","Минут за тренировку","мин",d,20,180,false),
+      wizErr.time?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.time):null];
+  }, check:function(d){ var e={};if(!Number.isInteger(d.days)||d.days<2||d.days>6)e.time="Выбери число дней.";if(!Number.isInteger(d.minutes)||d.minutes<20||d.minutes>180)e.minutes="Введи целое число от 20 до 180.";return e; }},
   scheme:{title:"Схема", body:function(d){
     var sel=d.scheme==="bro_ant"||d.scheme==="bro_syn" ? "split" : (d.scheme||"auto");
     var out=[options(schemeOptions(d.days||3), sel, function(v){
@@ -1950,13 +2146,18 @@ var STEPS={
     d.emphasis=d.emphasis||[];
     return chips(EMPH, d.emphasis);
   }, check:function(){ return {}; }},
-  activity:{title:"Вне зала", auto:true, body:function(d){
-    return options([["sed",ACT_RU.sed],["light",ACT_RU.light],["mod",ACT_RU.mod],["high",ACT_RU.high]], d.activity, function(v){ d.activity=v; wizNext(); }, "Вне зала");
-  }, check:function(d){ return d.activity ? {} : {x:1}; }},
-  food:{title:"Что нельзя в еде", body:function(d){
+  activity:{title:"Вне зала", lead:"Учитываем движение отдельно от запланированных тренировок.", body:function(d){
+    return [options([["sed",ACT_RU.sed],["light",ACT_RU.light],["mod",ACT_RU.mod],["high",ACT_RU.high]],d.activity,function(v){d.activity=v;save();renderWizardBody();},"Бытовая активность"),
+      boundedIntField("dailySteps","Среднее число шагов вне тренировок","шагов",d,0,50000,true),
+      h("p",{class:"fine"},"Если не знаешь, оставь поле пустым. Расход оценим по уровню активности."),
+      wizErr.activity?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.activity):null];
+  }, check:function(d){var e={};if(!Object.hasOwn(ACT_RU,d.activity))e.activity="Выбери уровень активности.";if(d.dailySteps!=null&&(!Number.isInteger(d.dailySteps)||d.dailySteps<0||d.dailySteps>50000))e.dailySteps="От 0 до 50 000 шагов.";return e;}},
+  food:{title:"Что нельзя в еде", lead:"Отметь аллергены или исключи конкретные продукты из каталога.", body:function(d){
     d.restrictions=d.restrictions||[];
-    return FOOD.map(function(g){ return h("div",{class:"field"}, h("div",{class:"field-label"}, g[0]), chips(g[1], d.restrictions)); });
-  }, check:function(){ return {}; }}
+    return FOOD.map(function(g){return h("div",{class:"field"},h("div",{class:"field-label"},g[0]),chips(g[1],d.restrictions));}).concat([
+      productRestrictions(d),
+      h("p",{class:"fine"},"При аллергии проверяй состав и возможные следы аллергенов на упаковке. FORGE не гарантирует отсутствие перекрёстного контакта.")]);
+  }, check:function(){return {};}}
 };
 var FLOW=["about","level","goal","time","scheme","gym","health","activity","food"];
 
@@ -2005,7 +2206,7 @@ function profileFrom(d){
     upperSplit:d.scheme==="upper" && upperSplitValid(d.upperSplit, d.days) ? d.upperSplit : null,
     equipment:d.equipment && d.equipment.length ? d.equipment : EQUIP.map(function(o){ return o[0]; }),
     limits:d.limits||[], redflags:d.redflags||[], emphasis:d.emphasis||[],
-    activity:d.activity||"light", nutgoal:d.nutgoal||nutgoalFor(d.goal), nutgoalSet:!!d.nutgoalSet, meals:d.meals||4, restrictions:d.restrictions||[]};
+    activity:d.activity||"light", dailySteps:Number.isInteger(d.dailySteps)&&d.dailySteps>=0&&d.dailySteps<=50000?d.dailySteps:null, nutgoal:d.nutgoal||nutgoalFor(d.goal), nutgoalSet:!!d.nutgoalSet, meals:d.meals||4, restrictions:d.restrictions||[]};
 }
 function archiveLog(){
   for(var k in S.log){

@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-+s/qVbBd5C7G2Scrwhf1Pa5Q4AuxVDtcAnBLqwVR4xg=&#x27; &#x27;sha256-n6LigUfblyl2qRFGzgrVk76TQsJDG60rXDk2hE7GBSI=&#x27; &#x27;sha256-LousFZpOD6E2T2q7P2nzq/wzVn8XNJWd3Y+QLh4YXvU=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; connect-src &#x27;self&#x27; https://forge-ask.feadal.workers.dev https://forge-rest.feadal.workers.dev; worker-src &#x27;self&#x27;; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; object-src &#x27;none&#x27;">
+<meta http-equiv="Content-Security-Policy" content="default-src &#x27;none&#x27;; script-src &#x27;sha256-+s/qVbBd5C7G2Scrwhf1Pa5Q4AuxVDtcAnBLqwVR4xg=&#x27; &#x27;sha256-yL/Kw+AYXa7p5SCCxO6xv1LLQmjPLo9mu3LoAh91azo=&#x27; &#x27;sha256-LousFZpOD6E2T2q7P2nzq/wzVn8XNJWd3Y+QLh4YXvU=&#x27;; style-src &#x27;self&#x27; &#x27;unsafe-inline&#x27;; img-src &#x27;self&#x27; data: blob:; media-src &#x27;self&#x27; blob:; connect-src &#x27;self&#x27; https://forge-ask.feadal.workers.dev https://forge-rest.feadal.workers.dev; worker-src &#x27;self&#x27;; manifest-src &#x27;self&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;; object-src &#x27;none&#x27;">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
@@ -142,7 +142,7 @@ noscript{display:block;padding:24px var(--m)}
 .topbar-in{position:relative;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;width:100%;max-width:520px;margin:0 auto;
   padding:max(env(safe-area-inset-top), 8px) 8px 4px;min-height:52px;
   background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
-.topbar-in::after,.wiz-head::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;pointer-events:none;
+.topbar-in::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;pointer-events:none;
   background:linear-gradient(to bottom, var(--ground) 12px, transparent)}
 .topbar-back{grid-column:1}
 .topbar-title{grid-column:2;display:grid;justify-items:center;min-height:44px;align-content:center}
@@ -656,6 +656,62 @@ body.is-keyboard .view-ask .ask-input{max-height:72px}
 body.is-keyboard .view-ask .att img{width:44px;height:44px}
 body.is-keyboard .view-ask .ask-bar{margin-top:3px;margin-bottom:0}
 @media (max-height:420px){.view-ask .ask-input{max-height:72px}.view-ask .att img{width:44px;height:44px}.view-ask .head-row{min-height:38px}}
+
+
+/* Questionnaire refinement: no gradient covering the title, opaque progress strip. */
+#app.view-wizard .wiz-head{background:var(--ground);-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:none;border-bottom:1px solid color-mix(in srgb,var(--ink) 7%,transparent);flex:none}
+.wiz-title{position:relative;z-index:0;line-height:1.2}
+.goal-options{display:grid;gap:8px}
+.goal-option{align-items:center;min-height:72px}
+.goal-copy{display:grid;gap:4px;min-width:0}
+.goal-copy small{color:var(--ink-2);font-weight:400;font-size:13px;line-height:18px}
+.goal-state{width:24px;height:24px;border:1px solid var(--ink-3);border-radius:8px;display:grid;place-items:center;flex:none;color:var(--on-accent)}
+.goal-option.is-on .goal-state{background:var(--accent);border-color:var(--accent)}
+.goal-explain{font-size:13px;line-height:19px;color:var(--ink-2);margin-top:0}
+.duration-field .num-wrap,.steps-field .num-wrap{max-width:230px}
+.duration-field .num-input,.steps-field .num-input{font-size:32px}
+.duration-field .fine,.steps-field .fine{font-size:13px;line-height:18px;color:var(--ink-2)}
+.food-exclusions{border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:14px;padding:12px;background:var(--pocket)}
+.food-exclusions summary{font-weight:700;cursor:pointer;padding:7px 0}
+.food-search{width:100%;margin:12px 0;border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);border-radius:12px;background:var(--band);padding:11px 12px;font-size:16px}
+.food-exclusions .chips{max-height:300px;overflow:auto;overscroll-behavior:contain}
+.food-exclusions .fine{color:var(--ink-2);font-size:13px;line-height:19px;margin-top:8px}
+.expense-card{margin:12px var(--m) 0;padding:16px;background:var(--pocket);border:1px solid color-mix(in srgb,var(--ink) 9%,transparent);border-radius:16px;display:grid;gap:14px}
+.expense-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.expense-head h2{font-size:18px;line-height:22px;letter-spacing:-.02em}
+.expense-head p,.expense-note{font-size:13px;line-height:19px;color:var(--ink-2)}
+.expense-body{display:grid;grid-template-columns:minmax(104px, .92fr) minmax(0,1.08fr);align-items:center;gap:15px}
+.expense-ring{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--expense-bmr) 0 var(--expense-a),var(--expense-neat) var(--expense-a) var(--expense-b),var(--expense-eat) var(--expense-b) var(--expense-c),var(--expense-tef) var(--expense-c) 100%);position:relative}
+.expense-ring::before{content:"";position:absolute;inset:15%;border-radius:50%;background:var(--pocket)}
+.expense-ring>div{z-index:1;display:grid;text-align:center;gap:2px;max-width:90%;font-size:12px;color:var(--ink-2)}
+.expense-ring strong{font-size:clamp(20px,5.3vw,30px);line-height:1.1;letter-spacing:-.05em;color:var(--ink)}
+.expense-card{--expense-bmr:var(--ink-3);--expense-neat:#68a3a2;--expense-eat:var(--accent);--expense-tef:#c36e45}
+.expense-legend{display:grid;gap:8px;margin:0}
+.expense-line{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:center;font-size:12.5px;line-height:17px}
+.expense-line dt{display:flex;align-items:center;gap:6px;min-width:0;color:var(--ink-2)}
+.expense-dot{width:9px;height:9px;border-radius:50%;flex:none;background:var(--dot)}
+.expense-line dd{font-weight:700;color:var(--ink)}
+.expense-detail{font-size:13px;line-height:19px;color:var(--ink-2);display:grid;gap:7px}
+.expense-detail summary{font-weight:600;color:var(--accent);cursor:pointer}
+.expense-detail p+p{margin-top:7px}
+@media(max-width:350px){.expense-body{gap:9px;grid-template-columns:minmax(90px,.8fr) minmax(0,1.2fr)}.expense-line{font-size:12px}.expense-card{padding:12px}}
+
+/* Explicit workout technique and warm-up controls. */
+.cur-guide{margin:0 14px 10px;display:grid;gap:6px}
+.cur-guide .guide-host{margin:0}
+.cur-guide .guide-open{min-height:44px}
+.guide-hide{justify-self:end;font-size:13px;color:var(--ink-2);min-height:32px}
+.warm-skip{width:100%;min-height:42px;border-radius:12px;background:var(--band);font-size:14px;font-weight:600;color:var(--ink-2);margin-top:8px}
+.warm-skip-inline{font-size:13px;color:var(--accent);font-weight:600;min-height:36px}
+.set.skipped .val{color:var(--ink-3)}
+.pad-keyboard-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.pad-clear{color:var(--accent);font-size:14px;font-weight:600;min-height:32px}
+.guide-hide[hidden]{display:none!important}
+.pad-keyboard-meta small{color:var(--ink-2);font-size:12px;line-height:16px}
+
+#app.view-wizard{padding-top:0}
+#app.view-wizard .wiz-head{margin-top:0;padding-top:8px}
+.expense-inputs{border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent);padding-top:9px;display:grid;gap:4px;font-size:12px;line-height:17px;color:var(--ink-2)}
 .guide-host,.guide-card{min-width:0;width:100%}
 .guide-open{width:100%;display:flex;align-items:center;gap:10px;text-align:left;background:var(--accent-tint);color:var(--accent);border-radius:13px;font-size:15px;font-weight:650;padding:12px;min-height:47px}
 .guide-open span{flex:1}
@@ -1045,16 +1101,17 @@ function weeklyVolume(input){
   return vol;
 }
 
+// Continuous duration budget: keep the original 45/60/75/90-minute caps,
+ // scale shorter sessions down and longer sessions conservatively up.
 function sessionCap(minutes){
-  if(minutes<=45) return 14;
-  if(minutes<=60) return 18;
-  if(minutes<=75) return 22;
-  return 26;
+  minutes=clamp(Number(minutes)||75,20,180);
+  return minutes<=90 ? Math.max(6,Math.floor(14+(minutes-45)*4/15)) : Math.min(34,26+Math.floor((minutes-90)/7.5));
 }
 
 function maxExercises(minutes, level){
-  let n = minutes<=45?4 : minutes<=60?5 : minutes<=75?6 : 7;
-  if(level==="beg") n = Math.min(n, 5);
+  minutes=clamp(Number(minutes)||75,20,180);
+  let n=clamp(4+Math.floor((minutes-45)/15),2,9);
+  if(level==="beg") n=Math.min(n,5);
   return n;
 }
 
@@ -1111,12 +1168,13 @@ function pickExercises(pool, nsets, nEx, usedPat, goal, rot, first){
 function generateProgram(input){
   input = Object.assign({level:"int", days:4, minutes:75, goal:"hyp", legs:true, emphasis:[], exclude:[]}, input||{});
   input.days = clamp(input.days,2,6);
+  input.minutes=clamp(Math.round(Number(input.minutes)||75),20,180);
   const split = chooseSplit(input.days, input.legs, input.split);
   const vol = weeklyVolume(input);
   const maintaining=input.goal==="maintain", minSets=maintaining?1:2;
   // More movement variety with less total work, rather than a growth or strength peak.
   const cap = maintaining ? Math.floor(sessionCap(input.minutes)*0.75) : sessionCap(input.minutes);
-  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+2) : maxExercises(input.minutes, input.level);
+  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+(input.minutes<=30?1:2)) : maxExercises(input.minutes, input.level);
   // Direct calf/core work takes priority over arm isolation when maintenance time is limited;
   // presses and pulls already load the arms.
   const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
@@ -1308,15 +1366,15 @@ function buildNotes(input, thin){
 "use strict";
 
 const FOODS = [
-  {id:"chicken_breast", ru:"Куриная грудка", cat:"protein", kcal:165, p:31, f:3.6, c:0, fib:0, tags:[], slot:"main", cost:1, prep:"cook"},
-  {id:"turkey_fillet", ru:"Филе индейки", cat:"protein", kcal:150, p:29, f:3, c:0, fib:0, tags:[], slot:"main", cost:2, prep:"cook"},
+  {id:"chicken_breast", ru:"Куриная грудка", cat:"protein", kcal:165, p:31, f:3.6, c:0, fib:0, tags:["poultry"], slot:"main", cost:1, prep:"cook"},
+  {id:"turkey_fillet", ru:"Филе индейки", cat:"protein", kcal:150, p:29, f:3, c:0, fib:0, tags:["poultry"], slot:"main", cost:2, prep:"cook"},
   {id:"beef_mince_5", ru:"Говяжий фарш 5 %", cat:"protein", kcal:150, p:21, f:7, c:0, fib:0, tags:["beef"], slot:"main", cost:2, prep:"cook"},
   {id:"pork_lean", ru:"Свинина нежирная", cat:"protein", kcal:180, p:21, f:10, c:0, fib:0, tags:["pork"], slot:"main", cost:2, prep:"cook"},
   {id:"cod", ru:"Треска", cat:"protein", kcal:82, p:18, f:0.7, c:0, fib:0, tags:["fish"], slot:"main", cost:2, prep:"cook"},
   {id:"mackerel", ru:"Скумбрия", cat:"protein", kcal:191, p:18, f:13, c:0, fib:0, tags:["fish"], slot:"main", cost:1, prep:"cook"},
   {id:"salmon", ru:"Лосось", cat:"protein", kcal:208, p:20, f:13, c:0, fib:0, tags:["fish"], slot:"main", cost:3, prep:"cook"},
   {id:"tuna_can", ru:"Тунец консервированный", cat:"protein", kcal:116, p:26, f:1, c:0, fib:0, tags:["fish"], slot:"main,snack", cost:2, prep:"none"},
-  {id:"shrimp", ru:"Креветки", cat:"protein", kcal:99, p:24, f:0.3, c:0, fib:0, tags:["shellfish"], slot:"main", cost:3, prep:"cook"},
+  {id:"shrimp", ru:"Креветки", cat:"protein", kcal:99, p:24, f:0.3, c:0, fib:0, tags:["shellfish","crustaceans","sulfites_possible"], slot:"main", cost:3, prep:"cook"},
   {id:"eggs", ru:"Яйца куриные", cat:"protein", kcal:143, p:13, f:10, c:0.7, fib:0, tags:["egg"], slot:"am,snack", cost:1, prep:"cook"},
   {id:"egg_whites", ru:"Яичные белки", cat:"protein", kcal:52, p:11, f:0.2, c:0.7, fib:0, tags:["egg"], slot:"am", cost:2, prep:"cook"},
   {id:"cottage_cheese", ru:"Творог 5 %", cat:"protein", kcal:121, p:17, f:5, c:3, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:1, prep:"none"},
@@ -1324,35 +1382,35 @@ const FOODS = [
   {id:"greek_yogurt", ru:"Греческий йогурт", cat:"protein", kcal:59, p:10, f:0.4, c:3.6, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:2, prep:"none"},
   {id:"kefir", ru:"Кефир 1 %", cat:"protein", kcal:40, p:3, f:1, c:4, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:1, prep:"none"},
   {id:"milk", ru:"Молоко 2,5 %", cat:"protein", kcal:52, p:2.8, f:2.5, c:4.7, fib:0, tags:["milk","lactose"], slot:"am,snack", cost:1, prep:"none"},
-  {id:"hard_cheese", ru:"Сыр твёрдый", cat:"protein", kcal:364, p:25, f:29, c:0, fib:0, tags:["milk","lactose_low"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"whey", ru:"Сывороточный протеин", cat:"protein", kcal:400, p:80, f:5, c:8, fib:0, tags:["milk","supplement"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"soy_protein", ru:"Соевый протеин", cat:"protein", kcal:380, p:80, f:2, c:5, fib:2, tags:["soy","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"pea_protein", ru:"Гороховый протеин", cat:"protein", kcal:390, p:80, f:6, c:3, fib:3, tags:["supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"tofu", ru:"Тофу", cat:"protein", kcal:144, p:16, f:9, c:2, fib:1, tags:["soy","vegan"], slot:"main", cost:2, prep:"quick"},
-  {id:"lentils", ru:"Чечевица (сухая)", cat:"protein", kcal:352, p:25, f:1, c:60, fib:11, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
-  {id:"chickpeas", ru:"Нут (сухой)", cat:"protein", kcal:364, p:19, f:6, c:61, fib:17, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
-  {id:"beans_red", ru:"Фасоль красная (сухая)", cat:"protein", kcal:333, p:24, f:1, c:60, fib:15, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"hard_cheese", ru:"Сыр твёрдый", cat:"protein", kcal:364, p:25, f:29, c:0, fib:0, tags:["milk","lactose_trace"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"whey", ru:"Сывороточный протеин", cat:"protein", kcal:400, p:80, f:5, c:8, fib:0, tags:["milk","lactose_low","supplement"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"soy_protein", ru:"Соевый протеин", cat:"protein", kcal:380, p:80, f:2, c:5, fib:2, tags:["soy","legumes","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"pea_protein", ru:"Гороховый протеин", cat:"protein", kcal:390, p:80, f:6, c:3, fib:3, tags:["legumes","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"tofu", ru:"Тофу", cat:"protein", kcal:144, p:16, f:9, c:2, fib:1, tags:["soy","legumes","vegan"], slot:"main", cost:2, prep:"quick"},
+  {id:"lentils", ru:"Чечевица (сухая)", cat:"protein", kcal:352, p:25, f:1, c:60, fib:11, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"chickpeas", ru:"Нут (сухой)", cat:"protein", kcal:364, p:19, f:6, c:61, fib:17, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"beans_red", ru:"Фасоль красная (сухая)", cat:"protein", kcal:333, p:24, f:1, c:60, fib:15, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
 
-  {id:"oats", ru:"Овсянка", cat:"carb", kcal:379, p:13, f:7, c:67, fib:10, tags:["gluten_trace","vegan"], slot:"am,snack", cost:1, prep:"quick"},
+  {id:"oats", ru:"Овсянка", cat:"carb", kcal:379, p:13, f:7, c:67, fib:10, tags:["gluten_trace","wheat_trace","vegan"], slot:"am,snack", cost:1, prep:"quick"},
   {id:"rice_white", ru:"Рис белый", cat:"carb", kcal:365, p:7, f:1, c:80, fib:1, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
   {id:"buckwheat", ru:"Гречка", cat:"carb", kcal:343, p:13, f:3, c:72, fib:10, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
-  {id:"pasta", ru:"Макароны твёрдых сортов", cat:"carb", kcal:371, p:13, f:1.5, c:75, fib:3, tags:["gluten","vegan"], slot:"main", cost:1, prep:"cook"},
+  {id:"pasta", ru:"Макароны твёрдых сортов", cat:"carb", kcal:371, p:13, f:1.5, c:75, fib:3, tags:["wheat","gluten","vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
   {id:"potato", ru:"Картофель", cat:"carb", kcal:77, p:2, f:0.1, c:17, fib:2, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
   {id:"sweet_potato", ru:"Батат", cat:"carb", kcal:86, p:1.6, f:0.1, c:20, fib:3, tags:["vegan","gf"], slot:"main", cost:2, prep:"cook"},
-  {id:"bread_whole", ru:"Хлеб цельнозерновой", cat:"carb", kcal:247, p:9, f:3, c:41, fib:7, tags:["gluten","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
-  {id:"bread_gf", spec:1, ru:"Хлеб безглютеновый", cat:"carb", kcal:250, p:5, f:4, c:47, fib:4, tags:["vegan","gf"], slot:"am,snack,main", cost:3, prep:"none"},
+  {id:"bread_whole", ru:"Хлеб цельнозерновой", cat:"carb", kcal:247, p:9, f:3, c:41, fib:7, tags:["wheat","gluten","vegan","fodmap","sesame_possible","lupin_possible"], slot:"am,snack,main", cost:1, prep:"none"},
+  {id:"bread_gf", spec:1, ru:"Хлеб безглютеновый", cat:"carb", kcal:250, p:5, f:4, c:47, fib:4, tags:["vegan","gf","wheat_possible","sesame_possible","lupin_possible"], slot:"am,snack,main", cost:3, prep:"none"},
   {id:"banana", ru:"Банан", cat:"carb", kcal:89, p:1.1, f:0.3, c:23, fib:2.6, tags:["vegan","gf"], slot:"am,snack", cost:1, prep:"none"},
   {id:"apple", ru:"Яблоко", cat:"carb", kcal:52, p:0.3, f:0.2, c:14, fib:2.4, tags:["vegan","gf","fodmap"], slot:"snack", cost:1, prep:"none"},
   {id:"berries", ru:"Ягоды", cat:"carb", kcal:57, p:0.7, f:0.3, c:14, fib:2.4, tags:["vegan","gf"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"honey", ru:"Мёд", cat:"carb", kcal:304, p:0.3, f:0, c:82, fib:0, tags:["vegan","gf","fodmap"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"honey", ru:"Мёд", cat:"carb", kcal:304, p:0.3, f:0, c:82, fib:0, tags:["honey","gf","fodmap"], slot:"am,snack", cost:2, prep:"none"},
 
   {id:"olive_oil", pure:1, ru:"Оливковое масло", cat:"fat", kcal:884, p:0, f:100, c:0, fib:0, tags:["vegan","gf"], slot:"main", cost:2, prep:"none"},
-  {id:"butter", pure:1, ru:"Сливочное масло", cat:"fat", kcal:717, p:0.9, f:81, c:0.1, fib:0, tags:["milk","lactose_low"], slot:"am,main", cost:2, prep:"none"},
-  {id:"peanut_butter", ru:"Арахисовая паста", cat:"fat", kcal:588, p:25, f:50, c:20, fib:6, tags:["peanut","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
+  {id:"butter", pure:1, ru:"Сливочное масло", cat:"fat", kcal:717, p:0.9, f:81, c:0.1, fib:0, tags:["milk","lactose_trace"], slot:"am,main", cost:2, prep:"none"},
+  {id:"peanut_butter", ru:"Арахисовая паста", cat:"fat", kcal:588, p:25, f:50, c:20, fib:6, tags:["peanut","legumes","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
   {id:"almonds", ru:"Миндаль", cat:"fat", kcal:579, p:21, f:50, c:22, fib:12, tags:["treenut","vegan","gf"], slot:"snack,main", cost:3, prep:"none"},
   {id:"walnuts", ru:"Грецкий орех", cat:"fat", kcal:654, p:15, f:65, c:14, fib:7, tags:["treenut","vegan","gf"], slot:"snack,main", cost:2, prep:"none"},
   {id:"avocado", ru:"Авокадо", cat:"fat", kcal:160, p:2, f:15, c:9, fib:7, tags:["vegan","gf"], slot:"am,main", cost:3, prep:"none"},
-  {id:"seeds_sunflower", ru:"Семечки подсолнуха", cat:"fat", kcal:584, p:21, f:51, c:20, fib:9, tags:["vegan","gf"], slot:"snack,main", cost:1, prep:"none"},
+  {id:"seeds_sunflower", ru:"Семечки подсолнуха", cat:"fat", kcal:584, p:21, f:51, c:20, fib:9, tags:["sunflower","vegan","gf"], slot:"snack,main", cost:1, prep:"none"},
 
   {id:"broccoli", ru:"Брокколи", cat:"veg", kcal:34, p:2.8, f:0.4, c:7, fib:2.6, tags:["vegan","gf"], slot:"main", cost:1, prep:"quick"},
   {id:"cucumber", ru:"Огурцы", cat:"veg", kcal:15, p:0.7, f:0.1, c:3.6, fib:0.5, tags:["vegan","gf"], slot:"main", cost:1, prep:"none"},
@@ -1360,28 +1418,47 @@ const FOODS = [
   {id:"carrot", ru:"Морковь", cat:"veg", kcal:41, p:0.9, f:0.2, c:10, fib:2.8, tags:["vegan","gf"], slot:"main,snack", cost:1, prep:"none"},
   {id:"cabbage", ru:"Капуста", cat:"veg", kcal:25, p:1.3, f:0.1, c:6, fib:2.5, tags:["vegan","gf"], slot:"main", cost:1, prep:"none"},
   {id:"spinach", ru:"Шпинат", cat:"veg", kcal:23, p:2.9, f:0.4, c:3.6, fib:2.2, tags:["vegan","gf"], slot:"am,main", cost:2, prep:"quick"},
-  {id:"mixed_veg", ru:"Овощная смесь", cat:"veg", kcal:45, p:2, f:0.3, c:9, fib:3, tags:["vegan","gf"], slot:"main", cost:1, prep:"quick"}
+  {id:"mixed_veg", ru:"Овощная смесь", cat:"veg", kcal:45, p:2, f:0.3, c:9, fib:3, tags:["vegan","gf","celery_possible","mustard_possible","fodmap"], slot:"main", cost:1, prep:"quick"}
 ];
 
+// Major allergens: EU Annex II (14 categories), FDA (9 categories).
+// https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en
+// https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies
+// "possible" tags exclude generic foods whose recipes/preservatives can include an allergen.
+// This catalogue describes foods, not brands; no filter can certify cross-contact safety.
 const RESTRICTIONS = {
-  lactose:      {excludeTags:["lactose"], note:"Твёрдый сыр, творог и йогурт обычно переносятся — оставлены."},
-  milk_allergy: {excludeTags:["milk","lactose"], note:"Молочное исключено полностью, включая сывороточный протеин."},
-  gluten:       {excludeTags:["gluten"], note:"Овсянку бери с маркировкой «без глютена»."},
-  celiac:       {excludeTags:["gluten","gluten_trace"], note:"Исключены все злаки со следами глютена."},
+  lactose:      {excludeTags:["lactose","lactose_low"], note:"Оставлены только молочные продукты с очень малым количеством лактозы (твёрдый сыр, масло). Употребляй их лишь при хорошей переносимости; при аллергии на молочный белок выбери «Молоко»."},
+  milk_allergy: {excludeTags:["milk","lactose","lactose_low","lactose_trace"], note:"Молочное исключено полностью, включая сывороточный протеин."},
+  gluten:       {excludeTags:["gluten"], note:"Овсянку выбирай только с маркировкой «без глютена»."},
+  celiac:       {excludeTags:["gluten","gluten_trace"], note:"Исключены обычные овсяные и глютенсодержащие злаки. Проверяй маркировку «без глютена» и контакт при приготовлении."},
+  wheat:        {excludeTags:["wheat","wheat_trace","wheat_possible"], note:"Аллергия на пшеницу отличается от целиакии: даже безглютеновый хлеб может содержать пшеничный крахмал. Не используй его без проверки состава."},
   egg:          {excludeTags:["egg"], note:""},
   peanut:       {excludeTags:["peanut"], note:""},
   treenut:      {excludeTags:["treenut"], note:""},
   soy:          {excludeTags:["soy"], note:""},
-  fish:         {excludeTags:["fish"], note:"Добавь омега-3 (водорослевую или льняное масло)."},
-  shellfish:    {excludeTags:["shellfish"], note:""},
-  vegetarian:   {excludeTags:["fish","shellfish","beef","pork"], excludeCatMeat:true, note:"Молочное и яйца оставлены."},
-  vegan:        {excludeTags:["milk","lactose","lactose_low","egg","fish","shellfish","beef","pork"], excludeCatMeat:true,
-                 note:"Растительный белок усваивается хуже, поэтому норма выше. Добавь B12, креатин и омега-3 из водорослей."},
-  pescatarian:  {excludeTags:["beef","pork"], excludeCatMeat:true, keepFish:true, note:"Рыба и морепродукты оставлены."},
+  fish:         {excludeTags:["fish"], note:""},
+  shellfish:    {excludeTags:["shellfish","crustaceans","molluscs"], note:"Исключены ракообразные и моллюски."},
+  crustaceans:  {excludeTags:["crustaceans"], note:"Исключены креветки и другие ракообразные; возможную реакцию на моллюсков учитывай отдельно."},
+  molluscs:     {excludeTags:["molluscs"], note:"Моллюсков нет в текущем каталоге; проверяй состав морепродуктов и общий контакт при приготовлении."},
+  sesame:       {excludeTags:["sesame","sesame_possible"], note:"Кунжут может присутствовать в хлебе, выпечке и соусах; хлеб с неопределённым составом исключён."},
+  mustard:      {excludeTags:["mustard","mustard_possible"], note:"Горчица может быть в приправах и готовых соусах; выбирай продукты без добавок."},
+  celery:       {excludeTags:["celery","celery_possible"], note:"Сельдерей может присутствовать в овощных смесях и бульонах; неопределённые смеси исключены."},
+  sulfites:     {excludeTags:["sulfites","sulfites_possible"], note:"Сульфиты (E220–E228) могут быть в консервантах и обработанных морепродуктах. Проверяй маркировку."},
+  lupin:        {excludeTags:["lupin","lupin_possible"], note:"Люпиновая мука может присутствовать в хлебе и выпечке; неопределённый хлеб исключён."},
+  legumes:      {excludeTags:["legumes"], note:"Исключены бобовые, включая сою, гороховый протеин и арахис. При аллергии на отдельное бобовое не выбирай группу без необходимости."},
+  sunflower:    {excludeTags:["sunflower"], note:""},
+  poultry:      {excludeTags:["poultry"], note:""},
+  no_supplements:{excludeTags:["supplement"], note:"Протеиновые порошки исключены."},
+  no_honey:     {excludeTags:["honey"], note:""},
+  vegetarian:   {excludeTags:["fish","shellfish","crustaceans","molluscs","beef","pork"], excludeCatMeat:true, note:"Молочное и яйца оставлены, если они не исключены отдельно."},
+  vegan:        {excludeTags:["milk","lactose","lactose_low","lactose_trace","egg","fish","shellfish","crustaceans","molluscs","beef","pork","honey"], excludeCatMeat:true,
+                 note:"Животные продукты и мёд исключены. Обсуди источники витамина B12 и другие необходимые нутриенты с врачом или диетологом."},
+  pescatarian:  {excludeTags:["beef","pork"], excludeCatMeat:true, keepFish:true, note:"Рыба и морепродукты оставлены, если они не исключены отдельно."},
   halal:        {excludeTags:["pork"], note:""},
   no_beef:      {excludeTags:["beef"], note:""},
-  fodmap:       {excludeTags:["fodmap"], note:"Бобовые и часть фруктов убраны — вводи их обратно постепенно."}
+  fodmap:       {excludeTags:["fodmap","lactose","lactose_low"], note:"Это приблизительное исключение продуктов с высоким FODMAP, а не клиническая элиминационная диета. Индивидуальная переносимость и размеры порций важны."}
 };
+const ALLERGY_RULES = new Set(["milk_allergy","wheat","egg","peanut","treenut","soy","fish","shellfish","crustaceans","molluscs","sesame","mustard","celery","sulfites","lupin","legumes","sunflower","poultry","celiac"]);
 
 const MEAT_IDS = ["chicken_breast","turkey_fillet","beef_mince_5","pork_lean"];
 const FISH_IDS = ["cod","mackerel","salmon","tuna_can","shrimp"];
@@ -1406,39 +1483,80 @@ const ACTIVITY = {
   ath:   {mul:1.9,   ru:"Очень высокая (физическая работа + спорт)"}
 };
 
-// Lifestyle outside the gym; training sessions are added on top (≈+0.025 per weekly session).
+// Lifestyle coefficients estimate non-training movement only. The previous PAL
+// values included TEF, so subtract its share to obtain a conservative NEAT term.
+// 2024 Adult Compendium: resistance training (multiple exercises) ~3.5 MET.
+// https://pacompendium.com/wp-content/uploads/2024/03/1_2024-adult-compendium_1_2024.pdf
+// A cadence of ~100 steps/min corresponds approximately to 3 MET in adults:
+// https://pubmed.ncbi.nlm.nih.gov/30654810/
+// NEAT conceptual definition: https://pubmed.ncbi.nlm.nih.gov/14692603/
+// Meal thermogenesis varies; maintenance approximation ~10% of TDEE:
+// https://pubmed.ncbi.nlm.nih.gov/38957623/
 const LIFESTYLE = {
   sed:   {mul:1.25, ru:"Сидячая работа"},
   light: {mul:1.35, ru:"Немного хожу"},
   mod:   {mul:1.45, ru:"Много хожу"},
-  high:  {mul:1.6,  ru:"Физический труд"}
+  high:  {mul:1.6,  ru:"Физический труд"},
+  ath:   {mul:1.75, ru:"Очень активный быт"}
 };
-
-function activityFactor(input){
-  const life = LIFESTYLE[input.activity];
-  if(life && typeof input.trainingDays==="number"){
-    const d = clamp(Math.round(input.trainingDays),0,7);
-    var word = (d>=2 && d<=4) ? "раза" : "раз";
-    return {mul: Math.min(1.9, life.mul + 0.025*d), ru: life.ru+", "+d+"\u00a0"+word+" в\u00a0неделю"};
-  }
-  return ACTIVITY[input.activity] || ACTIVITY.light;
+const TEF_FRACTION = 0.10;
+const TRAINING_MET = 3.5;
+const WALK_MET = 3;
+const WALK_CADENCE = 100;
+function finiteNumber(v){
+  if(v==null || v==="") return null;
+  const n=Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function numericBound(v, a, b, fallback){
+  const n=finiteNumber(v);
+  return n==null ? fallback : clamp(n,a,b);
 }
 
 function energy(input){
-  const b = bmr(input);
-  const act = activityFactor(input);
-  const tdee = b.value*act.mul;
+  const b = bmr(input), basal = Math.max(0,b.value);
+  const life = Object.hasOwn(LIFESTYLE,input.activity) ? LIFESTYLE[input.activity] : LIFESTYLE.light;
+  const rawDays = finiteNumber(input.trainingDays);
+  const days = rawDays==null ? 0 : r(clamp(rawDays,0,7));
+  const rawMinutes = finiteNumber(input.trainingMinutes);
+  const mins = rawMinutes==null ? 60 : clamp(rawMinutes,0,240);
+  const rawSteps = finiteNumber(input.dailySteps);
+  const dailySteps = rawSteps==null ? null : r(clamp(rawSteps,0,50000));
+  // Net activity: subtract 1 MET (rest is already included in BMR). A standard
+  // MET is approximately 1 kcal/kg/hour; all numbers here are estimates.
+  const eatFloat = (TRAINING_MET-1)*input.weight*(mins/60)*(days/7);
+  const stepKcal = dailySteps==null ? null : (WALK_MET-1)*input.weight*(dailySteps/WALK_CADENCE/60);
+  // A small residual for posture/chores apart from walking, not a second PAL.
+  // With manual steps we use this instead of the full lifestyle coefficient.
+  const nonWalking = dailySteps==null ? null : basal*0.08;
+  const neatFloat = dailySteps==null ? Math.max(0,basal*(life.mul*(1-TEF_FRACTION)-1)) : stepKcal+nonWalking;
+  const pre = basal+eatFloat+neatFloat;
+  const components = {bmr:r(basal), eat:r(eatFloat), neat:r(neatFloat), tef:r(pre*TEF_FRACTION/(1-TEF_FRACTION))};
+  const tdee = components.bmr+components.eat+components.neat+components.tef;
+  const assumptions = [
+    "Расход оценочный, среднесуточный. Это не показания телефона или часов.",
+    dailySteps==null ? "Бытовая активность (NEAT) оценена по выбранному образу жизни; тренировки не включены." :
+      "NEAT по введённым шагам вне тренировки (≈100 шагов/мин, 3 MET) и небольшой оценке другой бытовой активности. Счётчик шагов не подключён.",
+    days===0 ? "Тренировки (EAT) не указаны." : "EAT: "+days+" × "+r(mins)+" мин в неделю, 3,5 MET минус обмен в покое; усреднено на 7 дней.",
+    "TEF — приблизительно 10% расхода при поддержании веса; зависит от фактического питания."
+  ];
+  if(dailySteps!=null && (life===LIFESTYLE.high || life===LIFESTYLE.ath)) assumptions.push("Шаги не учитывают всю физическую работу (например, перенос тяжестей).");
+  if(rawDays!=null && rawDays>0 && rawMinutes==null) assumptions.push("Длительность не указана: для оценки принято 60 минут.");
+  const act = dailySteps==null ? life.ru : dailySteps.toLocaleString("ru-RU")+" шагов вне тренировок";
   let target, rate, label;
   switch(input.goal){
-    case "cut":    target = tdee*0.80; rate="−0,5…−0,7 кг в неделю"; label="Сушка"; break;
-    case "bulk":   target = tdee*1.10; rate="+0,2…+0,35 кг в неделю"; label="Набор массы"; break;
-    case "recomp": target = tdee*1.00; rate="вес держится ровно"; label="Рекомпозиция"; break;
-    default:       target = tdee;      rate="вес держится ровно"; label="Поддержание";
+    case "cut":    target = tdee*0.80; rate="ориентир, темп индивидуален"; label="Сушка"; break;
+    case "bulk":   target = tdee*1.10; rate="ориентир, темп индивидуален"; label="Набор массы"; break;
+    case "recomp": target = tdee; rate="без заданного изменения веса"; label="Рекомпозиция"; break;
+    default:       target = tdee; rate="без заданного изменения веса"; label="Поддержание";
   }
   const floor = input.sex==="f" ? 1200 : 1500;
   let floored = false;
   if(target < floor){ target = floor; floored = true; }
-  return {bmr:r(b.value), formula:b.formula, tdee:r(tdee), target:r(target), rate, label, activity:act.ru, floored, deficit:r(tdee-target)};
+  target = r(target);
+  return {bmr:components.bmr, formula:b.formula, tdee, target, rate, label, activity:act, floored, deficit:tdee-target,
+          isMinor:false, components, assumptions, neatSource:dailySteps==null?"activity":"steps", dailySteps,
+          trainingDays:days, trainingMinutes:mins, stepsKcal:stepKcal==null?null:r(stepKcal), otherNeatKcal:nonWalking==null?null:components.neat-r(stepKcal)};
 }
 
 function macros(input, kcal){
@@ -1471,14 +1589,15 @@ function allowedFoods(restrictions){
   let banMeat=false, keepFish=false;
   const notes=[];
   set.forEach(kR=>{
-    const rule = RESTRICTIONS[kR];
+    const rule = typeof kR==="string" && Object.hasOwn(RESTRICTIONS,kR) ? RESTRICTIONS[kR] : null;
     if(!rule) return;
     (rule.excludeTags||[]).forEach(t=>banTags.add(t));
     if(rule.excludeCatMeat) banMeat=true;
     if(rule.keepFish) keepFish=true;
     if(rule.note) notes.push(rule.note);
   });
-  const banIds = new Set(restrictions && restrictions.filter(x=>x.indexOf("no:")===0).map(x=>x.slice(3)) || []);
+  const banIds = new Set([...set].filter(x=>typeof x==="string" && x.indexOf("no:")===0).map(x=>x.slice(3)));
+  if([...set].some(k=>ALLERGY_RULES.has(k) || (typeof k==="string" && k.startsWith("no:")))) notes.push("Меню не гарантирует отсутствие аллергенов: проверяй состав, маркировку и следы аллергенов, учитывай общую посуду и производство. При тяжёлой аллергии согласуй рацион со специалистом.");
   const foods = FOODS.filter(f=>{
     if(banIds.has(f.id)) return false;
     if(banMeat && MEAT_IDS.indexOf(f.id)>=0) return false;
@@ -1522,12 +1641,14 @@ function poolFor(foods, cat, slot){
 }
 
 function buildMeals(input, m, foods, dayIndex){
-  const nMeals = clamp(input.meals||4, 3, 6);
+  const nMeals = clamp(r(input.meals||4), 3, 6);
   const slots = MEAL_SLOTS[nMeals] || MEAL_SLOTS[4];
-  const rot = dayIndex||0;
+  const rot = Math.max(0, Math.floor(finiteNumber(dayIndex)||0));
 
   if(!foods.filter(function(f){return f.cat==="protein" && f.p>=10;}).length)
-    return {error:"Не осталось источников белка — ослабь ограничения."};
+    return {error:"Не осталось подходящих источников белка. Меню по выбранным ограничениям не составлено; не снимай аллергию ради меню. Обсуди альтернативы с диетологом."};
+  if(["carb","fat","veg"].some(cat=>!foods.some(f=>f.cat===cat)))
+    return {error:"Не хватает подходящих продуктов для полноценного меню. Не снимай медицинские ограничения ради меню; обсуди альтернативы с диетологом."};
 
   // доли приёмов: завтрак и ужин весомее перекусов
   const weight = slots.map(function(sl){ return sl==="snack" ? 0.62 : sl==="night" ? 0.55 : 1; });
@@ -1677,40 +1798,56 @@ function mealName(i,n,slot){
 
 function generateNutrition(input){
   input = Object.assign({sex:"m",age:30,height:180,weight:80,activity:"light",goal:"recomp",meals:4,restrictions:[]}, input||{});
+  input.age = numericBound(input.age,1,80,30);
+  input.height = numericBound(input.height,130,220,180);
+  input.weight = numericBound(input.weight,35,200,80);
+  input.bodyfat = finiteNumber(input.bodyfat);
+  input.meals = r(numericBound(input.meals,3,6,4));
+  input.restrictions = Array.isArray(input.restrictions) ? input.restrictions.filter(x=>typeof x==="string") : [];
+  const {foods, notes} = allowedFoods(input.restrictions);
+  // Adult energy equations and calorie targets do not account for growth.
+  // NIDDK Body Weight Planner: intended for age 18+ only.
+  // https://www.niddk.nih.gov/health-information/weight-management/body-weight-planner
+  if(input.age<18){
+    const reason="До 18 лет потребность в энергии зависит от роста и развития. FORGE не рассчитывает взрослую норму калорий или меню; обсуди питание с педиатром или диетологом.";
+    return {energy:{isMinor:true,bmr:null,tdee:null,target:null,components:null,label:"Питание",formula:null,activity:null,rate:null,
+                    assumptions:[],neatSource:null,dailySteps:null,floored:false,deficit:null},
+            macros:null,restrictionNotes:notes,goalNotes:[reason],fitNotes:[],foodsAvailable:foods.length,day:{error:reason},actual:null};
+  }
+  const bmi=input.weight/((input.height/100)**2);
+  const lowWeightCut = input.goal==="cut" && bmi<18.5;
+  if(lowWeightCut) input.goal="maintain";
   const e = energy(input);
   const m = macros(input, e.target);
-  const {foods, notes} = allowedFoods(input.restrictions);
   const goalNotes = [];
+  if(lowWeightCut) goalNotes.push("При низком ИМТ не рассчитываем дефицит калорий. Если вес или питание беспокоят, обсуди это со специалистом.");
   if(input.goal==="cut"){
-    goalNotes.push("Белок "+String(m.pPerKg).replace(".",",")+" г на кг веса: в дефиците это главная защита мышц.");
-    goalNotes.push("Раз в 7–10 дней ешь на 25–30 % больше калорий, в основном за счёт углеводов.");
-    goalNotes.push("Если вес не падает 2–3 недели, убери ещё 150–200 ккал, не больше.");
-    goalNotes.push("Овощи и объёмная еда дают сытость почти без калорий.");
+    goalNotes.push("Норма белка ориентировочная: "+String(m.pPerKg).replace(".",",")+" г на кг веса. Не усиливай дефицит без оценки своего состояния.");
+    goalNotes.push("Овощи и объёмная еда помогают насыщению; соблюдай выбранные ограничения.");
   }
-  if(input.goal==="bulk"){
-    goalNotes.push("Если вес стоит 2–3 недели, добавь 150–200 ккал углеводами. Если прибавляешь больше 0,4 кг в неделю, убавь: лишнее уходит в жир.");
-  }
-  const day = buildMeals(input, m, foods, input.dayIndex||0);
+  if(input.goal==="bulk") goalNotes.push("Следи за динамикой самочувствия и веса в течение нескольких недель; оценка расхода может отличаться от индивидуальной потребности.");
+  if(bmi<18.5 || bmi>40) goalNotes.push("При значительном отличии массы тела от типичных значений расчёт может быть неточен. Для персонального рациона лучше обратиться к специалисту.");
+  goalNotes.push("Это оценка для взрослых, не индивидуальная медицинская рекомендация; не учитывает беременность, лактацию и заболевания.");
+  let day = buildMeals(input, m, foods, input.dayIndex||0);
   const sum = day.meals ? day.meals.reduce((a,x)=>({kcal:a.kcal+x.total.kcal,p:a.p+x.total.p,f:a.f+x.total.f,c:a.c+x.total.c,fib:a.fib+x.total.fib}),{kcal:0,p:0,f:0,c:0,fib:0}) : null;
-  const actual = sum ? {kcal:r(sum.kcal),p:r(sum.p),f:r(sum.f),c:r(sum.c),fib:r(sum.fib)} : null;
+  let actual = sum ? {kcal:r(sum.kcal),p:r(sum.p),f:r(sum.f),c:r(sum.c),fib:r(sum.fib)} : null;
   const fitNotes = [];
-  if(actual){
-    if(actual.p < m.protein*0.9){
-      fitNotes.push("Не хватает "+(m.protein-actual.p)+" г белка. "+
-        (input.meals<=4 ? "Добавь приём пищи или порцию протеина." : "Добавь порцию протеина."));
-    }
-    if(actual.f > m.fat*1.2){
-      fitNotes.push("Жиров на "+(actual.f-m.fat)+" г больше цели. Убери орехи или масло из одного приёма.");
-    }
-    if(actual.kcal > e.target*1.08){
-      fitNotes.push("Калорий на "+(actual.kcal-e.target)+" больше цели. Уменьши гарнир в самом большом приёме.");
-    }
+  // A severely incomplete menu must never be shown as a complete daily recommendation.
+  if(actual && (actual.kcal<(input.sex==="f"?1200:1500) || actual.kcal<e.target*0.65 || actual.p<m.protein*0.55)){
+    day={error:"По выбранным ограничениям не удалось составить достаточно полноценное меню. Не снимай аллергии или медицинские ограничения ради меню; обсуди альтернативы с диетологом."};
+    actual=null;
   }
-  return {energy:e, macros:m, restrictionNotes:notes, goalNotes:goalNotes, fitNotes:fitNotes,
+  if(actual){
+    if(actual.p < m.protein*0.9) fitNotes.push("В меню примерно на "+(m.protein-actual.p)+" г меньше белка, чем ориентир. Попробуй другое меню или добавь подходящий источник белка, соблюдая ограничения.");
+    if(actual.f > m.fat*1.2) fitNotes.push("Жиров примерно на "+(actual.f-m.fat)+" г больше ориентира.");
+    if(actual.kcal > e.target*1.08) fitNotes.push("Меню примерно на "+(actual.kcal-e.target)+" ккал выше ориентира.");
+    if(actual.kcal < e.target*0.90) fitNotes.push("Меню примерно на "+(e.target-actual.kcal)+" ккал ниже ориентира. Это не рекомендация уменьшать питание; попробуй другое меню или подходящие продукты.");
+  }
+  return {energy:e, macros:m, restrictionNotes:notes, goalNotes, fitNotes:fitNotes,
           foodsAvailable:foods.length, day, actual:actual};
 }
 
-return {generateProgram:generateProgram, generateNutrition:generateNutrition, MUSCLE_RU:MUSCLE_RU, splitOptionsFor:splitOptionsFor};
+return {generateProgram:generateProgram, generateNutrition:generateNutrition, MUSCLE_RU:MUSCLE_RU, splitOptionsFor:splitOptionsFor, foodCatalog:FOODS.map(f=>({id:f.id,ru:f.ru}))};
 })();
 // Generated by tools/import-guides.cjs
 const GUIDE_NAMES = {
@@ -2286,19 +2423,33 @@ function btn(cls, label, onclick, extra){
 
 /* ---------- the barbell: plates are computed from the load, not drawn by hand ---------- */
 
+var MAX_SET_WEIGHT=500, MAX_SET_REPS=200;
 var BAR_KG=20, PLATESET=[20,15,10,5,2.5,1.25];
+// An entry limit is not a recommendation to lift that much; it prevents accidental
+// extra digits. Historical records remain visible even if they predate these limits.
+function setValueLimit(f){ return f==="w" ? MAX_SET_WEIGHT : MAX_SET_REPS; }
+function validSetValue(f,v){
+  if(v==null) return f==="w";
+  return typeof v==="number" && Number.isFinite(v) && v>=(f==="w"?0:1) && v<=setValueLimit(f) &&
+    (f==="w" || Number.isInteger(v));
+}
+function setValueError(f){ return f==="w" ? "Вес: от 0 до "+MAX_SET_WEIGHT+" кг." : "Повторы: от 1 до "+MAX_SET_REPS+"."; }
+function clampedSetValue(f,v){ return Math.max(f==="w"?0:1,Math.min(setValueLimit(f),f==="w"?Math.round(v*100)/100:Math.round(v))); }
+function validSuggestion(r){
+  return r ? {w:validSetValue("w",r.w)?r.w:null, r:validSetValue("r",r.r)?r.r:null} : null;
+}
 // Diameter (share of height), thickness (exaggerated x2), colour step. Small plates differ in both.
 var PLATE={20:{d:1,t:21,c:1}, 15:{d:1,t:17,c:2}, 10:{d:1,t:13,c:2}, 5:{d:.6,t:11,c:3}, 2.5:{d:.46,t:9,c:4}, 1.25:{d:.3,t:5,c:4}};
 function isBarbell(x){ return eqFor(x)==="bb"; }
 function perSide(load){
-  var r=(load-BAR_KG)/2, out=[];
+  var r=(Math.min(MAX_SET_WEIGHT,load)-BAR_KG)/2, out=[];
   if(!(r>0)) return out;
   PLATESET.forEach(function(p){ while(r>=p-1e-9){ out.push(p); r-=p; } });
   return out;
 }
 function barLabel(load){
   var ps=perSide(load);
-  return "На грифе "+kg(load)+(ps.length ? ": по "+ps.map(fmt).join(", ")+" с каждой стороны" : "");
+  return "На грифе "+kg(load)+(ps.length && load<=MAX_SET_WEIGHT ? ": по "+ps.map(fmt).join(", ")+" с каждой стороны" : "");
 }
 var barUid=0;
 function barSVG(load, o){
@@ -2634,10 +2785,10 @@ function lastResult(id, si){
 function ghostFor(p, si){
   if(si==="w"){
     var lw=lastResult(p.x.id,"w");
-    if(lw) return {w:lw.w, r:lw.r};
+    if(lw) return validSuggestion(lw);
     var first=planned(p,0);
     if(loadKind(p.x)==="bw") return {w:0, r:8};
-    if(first && first.w){
+    if(first && first.w && validSetValue("w",first.w)){
       var step=weightStep(p.x), half=Math.round(first.w*0.5/step)*step;
       return {w:isBarbell(p.x) ? Math.max(BAR_KG, half) : (half || null), r:8};
     }
@@ -2645,10 +2796,10 @@ function ghostFor(p, si){
   }
   if(si>0){
     var prev=cur(p, si-1);
-    if(prev && prev.done) return {w:prev.w, r:prev.r};
+    if(prev && prev.done) return validSuggestion(prev);
   }
   var last=lastResult(p.x.id, si);
-  return last ? {w:last.w, r:last.r} : null;
+  return validSuggestion(last);
 }
 // What a not-yet-done set will be logged as: values already set on it (the finder, an edit),
 // else the suggestion. toggleSet logs exactly this, so rows and previews show it too.
@@ -2751,7 +2902,7 @@ document.addEventListener("visibilitychange", function(){
 // Sets can be ticked out of order, so "next" is the first one still open, as the set list shows it.
 function firstOpen(p){
   var wr=cur(p,"w");
-  if(p.warm && !(wr && wr.done) && !exProgress(p).done) return "w";
+  if(p.warm && !(wr && (wr.done||wr.skipped)) && !exProgress(p).done) return "w";
   for(var i=0;i<p.n;i++){ var r=cur(p,i); if(!(r && r.done)) return i; }
   return null;
 }
@@ -2768,9 +2919,36 @@ function restNext(p, si){
   return null;
 }
 
+// Skip is a state of the warm-up row, not a performed set. It neither starts
+// a session nor charges tonnage/rest. Rest may already be running from another
+// row; only its upcoming-set label needs refreshing.
+function refreshRestNext(){
+  if(!S.rest || !S.rest.key) return;
+  var a=S.rest.key.split("|");
+  if(+a[0]!==S.week || +a[1]!==S.day) return;
+  var prev=planFor(S.day,S.week).find(function(q){ return q.x.id===a[2]; });
+  if(prev) S.rest.next=restNext(prev,a[3]==="w"?"w":+a[3]);
+}
+function skipWarmup(p){
+  if(busy || !p.warm) return;
+  var k=lkey(S.week,S.day,p.x.id,"w"), rec=S.log[k]||{};
+  if(rec.done) return;
+  rec.skipped=true; rec.done=false; rec.t="w"; S.log[k]=rec;
+  refreshRestNext(); save(); buzz(6); reveal="auto"; render(); announce("Разминка пропущена");
+}
+function restoreWarmup(p){
+  if(busy) return;
+  var k=lkey(S.week,S.day,p.x.id,"w"), rec=S.log[k];
+  if(!rec || !rec.skipped || rec.done) return;
+  delete rec.skipped; S.log[k]=rec;
+  refreshRestNext(); save(); reveal="auto"; render(); announce("Разминка восстановлена");
+}
+
 var busy=false;
 function markDone(p, si, w, r){
   if(busy) return;
+  var bad=!validSetValue("w",w)?"w":!validSetValue("r",r)?"r":null;
+  if(bad){ openPad(p,si,bad); pad.err=setValueError(bad); renderSheet(); return; }
   var art=document.querySelector(".act .bar-art");
   if(art && !reduceMotion()){
     busy=true; art.classList.add("unload");
@@ -2783,7 +2961,7 @@ function commitDone(p, si, w, r){
   var k=lkey(S.week, S.day, p.x.id, si);
   var rec=S.log[k]||{};
   beginSession();
-  rec.w=w; rec.r=r; rec.done=true; rec.at=Date.now();
+  rec.w=w; rec.r=r; rec.done=true; rec.at=Date.now(); delete rec.skipped;
   if(si==="w") rec.t="w";
   S.log[k]=rec;
   buzz(14); unlockAudio();
@@ -2800,6 +2978,7 @@ function commitDone(p, si, w, r){
 function toggleSet(p, si){
   var k=lkey(S.week, S.day, p.x.id, si);
   var rec=S.log[k];
+  if(si==="w" && rec && rec.skipped){ restoreWarmup(p); return; }
   if(rec && rec.done){
     rec.done=false; S.log[k]=rec;
     if(S.rest && S.rest.key===k) S.rest=null;
@@ -2878,7 +3057,7 @@ function cycleDone(){ if(S.week<8) return false; var d=doneDays(8); return S.pro
 function route(){ var r=(location.hash||"").replace(/^#/,""); return r; }
 function go(r){ location.hash=r; }
 function back(){ if(history.length>1 && route()) history.back(); else go(""); }
-window.addEventListener("hashchange", function(){ closeSheet(true); render(); });
+window.addEventListener("hashchange", function(){ if(pad && pad.dirty){ padSave(); save(); } closeSheet(true); render(); });
 
 /* ---------- sheet ---------- */
 
@@ -2974,38 +3153,64 @@ function openPad(p, si, field){
     w:fmt(rec.w!=null ? rec.w : gw),
     r:rec.r!=null ? String(rec.r) : (g && g.r!=null ? String(g.r) : ""),
     ghost:{w:rec.w==null && gw!=null, r:rec.r==null && !!g},
-    t:si==="w" ? "w" : (rec.t||null), fresh:{w:true, r:true}};
+    t:si==="w" ? "w" : (rec.t||null), fresh:{w:rec.w==null, r:rec.r==null}, dirtyFields:{}};
   openSheet(padView, p.x.name+", "+(si==="w" ? "разминка" : "подход "+(si+1)));
 }
+function padChanged(state,f,v){
+  state[f]=v; state.fresh[f]=false; if(state.ghost)state.ghost[f]=false;
+  state.dirty=true; if(state.dirtyFields)state.dirtyFields[f]=true;
+  state.err=null; buzz(6); renderSheet();
+}
 function typeIn(state, ch){
-  var f=state.field, v=state[f];
-  state.err=null;
-  if(state.fresh[f] && ch!=="del") v="";
-  state.fresh[f]=false; if(state.ghost) state.ghost[f]=false;
-  if(ch==="del") v=v.slice(0,-1);
-  else if(ch===","){ if(f==="w" && v.indexOf(",")<0) v=(v||"0")+","; }
-  else { if(v==="0") v=""; if(v.replace(",","").length<5) v+=ch; }
-  state[f]=v; state.dirty=true; buzz(6); renderSheet();
+  var f=state.field, v=state[f], next=v;
+  if(ch==="clear") next="";
+  else if(ch==="del") next=v.slice(0,-1);
+  else {
+    if(state.fresh[f]) v="";
+    if(ch===","){ if(f!=="w" || v.indexOf(",")>=0)return; next=(v||"0")+","; }
+    else {
+      if(v==="0")v="";
+      next=v+ch;
+      if(f==="w" && next.indexOf(",")>=0 && next.split(",")[1].length>2){
+        state.err="До двух знаков после запятой."; buzz([8,40,8]); renderSheet(); return;
+      }
+    }
+    // Reject the extra digit rather than changing the number silently.
+    if(num(next)>setValueLimit(f)){
+      state.err=setValueError(f); buzz([8,40,8]); renderSheet(); return;
+    }
+  }
+  padChanged(state,f,next);
 }
 function stepIn(state, d){
   var f=state.field, v=num(state[f])||0;
-  v=Math.max(0, Math.round((v+d)*100)/100);
-  state[f]=f==="w" ? fmt(v) : String(Math.round(v));
-  state.fresh[f]=true; if(state.ghost) state.ghost[f]=false;
-  state.dirty=true; buzz(6); renderSheet();
+  v=clampedSetValue(f,v+d);
+  padChanged(state,f,f==="w"?fmt(v):String(v));
 }
-function padSave(){
-  var k=lkey(S.week, S.day, pad.p.x.id, pad.si);
-  var rec=S.log[k]||{}, r=num(pad.r)!=null ? Math.round(num(pad.r)) : null;
-  // A done set keeps its reps if the field was left empty.
-  rec.w=num(pad.w); rec.r=r==null && rec.done ? rec.r : r; rec.t=pad.t;
+function padSave(all){
+  var k=lkey(S.week, S.day, pad.p.x.id, pad.si), rec=S.log[k]||{};
+  ["w","r"].forEach(function(f){
+    if(!all && !pad.dirtyFields[f])return;
+    var v=num(pad[f]);
+    if(validSetValue(f,v))rec[f]=v;
+    else if(!rec.done)rec[f]=null; // unfinished zero/empty reps do not become a completed set
+  });
+  rec.t=pad.t;
   S.log[k]=rec;
   return rec;
 }
 function padNext(){
-  if(pad.field==="w"){ pad.field="r"; renderSheet(); return; }
-  if(num(pad.r)==null){ pad.err="Введи повторы"; buzz([8,40,8]); renderSheet(); return; }
-  var p=pad.p, si=pad.si, rec=padSave();
+  var f=pad.field, v=num(pad[f]);
+  if((!pad.done || pad.dirtyFields[f]) && !validSetValue(f,v)){
+    pad.err=setValueError(f); buzz([8,40,8]); renderSheet(); return;
+  }
+  if(f==="w"){ pad.field="r"; pad.err=null; renderSheet(); return; }
+  // Recording a new set validates both values even when the user skipped from weight
+  // to reps. Editing an old completed set does not rewrite untouched historical data.
+  if((!pad.done || pad.dirtyFields.w) && !validSetValue("w",num(pad.w))){
+    pad.field="w"; pad.err=setValueError("w"); renderSheet(); return;
+  }
+  var p=pad.p, si=pad.si, rec=padSave(!pad.done);
   sheetFn=null; closeSheet(true);
   if(!rec.done) markDone(p, si, rec.w, rec.r); else { save(); render(); }
 }
@@ -3019,7 +3224,7 @@ function slot(state, f, unit){
   var wl=f==="w" && weightNote(x) ? weightNote(x) : "Вес";
   return h("button",{class:"pocket"+(on?" is-focus":""), type:"button", "aria-pressed":String(on), "data-fk":"slot-"+f,
       "aria-label":(f==="w"?wl:"Повторы")+" "+shown+(ghost?", предложено":""),
-      onclick:function(){ state.field=f; state.fresh[f]=true; renderSheet(); }},
+      onclick:function(){ state.field=f; state.err=null; renderSheet(); }},
     h("span",{class:"disp"+(ghost?" is-ghost":"")+(shown.replace(",","").length>=4?" is-long":"")}, shown),
     on ? h("span",{class:"caret","aria-hidden":"true"}) : null,
     unit ? h("span",{class:"unit"}, unit) : null);
@@ -3029,7 +3234,10 @@ function keysGrid(state, retLabel, onRet){
   function k(ch, label, cls, aria){
     return h("button",{class:"key"+(cls?" "+cls:""), type:"button", "aria-label":aria||null, "data-fk":"key-"+ch, onclick:function(){ typeIn(state, ch); }}, label||ch);
   }
-  return h("div",{class:"keys"},
+  return h("div",{class:"pad-keyboard"},
+    h("div",{class:"pad-keyboard-meta"}, h("small",null,isW?"До "+MAX_SET_WEIGHT+" кг":"До "+MAX_SET_REPS+" повторов"),
+      btn("pad-clear","Очистить",function(){typeIn(state,"clear");},{"aria-label":"Очистить поле","data-fk":"key-clear"})),
+    h("div",{class:"keys"},
     k("1"), k("2"), k("3"),
     h("button",{class:"key fn", type:"button", "aria-label":"Минус "+fmt(step), onclick:function(){ stepIn(state, -step); }}, "−"+fmt(step)),
     k("4"), k("5"), k("6"),
@@ -3038,7 +3246,7 @@ function keysGrid(state, retLabel, onRet){
     h("button",{class:"key ret", type:"button", "data-fk":"key-ret", onclick:onRet}, retLabel),
     isW ? k(",", ",", null, "Запятая") : h("span",{class:"key is-blank","aria-hidden":"true"}),
     k("0"),
-    k("del", icon("del"), null, "Стереть"));
+    k("del", icon("del"), null, "Стереть")));
 }
 function padView(){
   var p=pad.p, last=pad.si==="w" ? null : lastResult(p.x.id, pad.si);
@@ -3051,7 +3259,13 @@ function padView(){
           h("span",{class:"sh-title"}, title), pad.t ? h("span",{class:"sh-type"}, "· "+typeLabel(pad.t).toLowerCase()) : null, icon("down","i-sm"))
         : h("div",{class:"sh-titles"}, h("span",{class:"sh-title"}, title)),
       last ? h("button",{class:"prev", type:"button", "aria-label":"Взять прошлый результат: "+setXR(last.w,last.r),
-        onclick:function(){ pad.w=fmt(last.w); pad.r=String(last.r); pad.ghost={w:false,r:false}; pad.fresh={w:true,r:true}; pad.dirty=true; buzz(8); renderSheet(); }},
+        onclick:function(){
+          var g=validSuggestion(last);
+          pad.w=fmt(g.w); pad.r=g.r==null?"":String(g.r); pad.ghost={w:false,r:false}; pad.fresh={w:false,r:false};
+          pad.dirtyFields={w:true,r:true}; pad.dirty=true;
+          pad.err=(g.w==null && last.w!=null || g.r==null)?"Прошлый результат за пределами допустимых значений. Укажи новые числа.":null;
+          buzz(8); renderSheet();
+        }},
         icon("again","i-sm"), setXR(last.w, last.r)) : null),
     pad.typeOpen ? h("div",{class:"seg seg-types", role:"radiogroup", "aria-label":"Тип подхода"}, TYPE_ORDER.map(function(t){
       var on=pad.t===t;
@@ -3071,10 +3285,10 @@ var finder=null;
 function midReps(range){ var m=String(range||"").match(/(\d+)\D+(\d+)/); return m ? Math.round((+m[1] + +m[2])/2) : 10; }
 function finderCalc(){
   var w=num(finder.w), r=num(finder.r), rir=finder.rir;
-  if(!(w>0 && r>0 && rir!=null)) return null;
+  if(!(w>0 && validSetValue("w",w) && validSetValue("r",r) && rir!=null)) return null;
   var e=w*(1+(r+rir)/30), target=midReps(finder.x.reps);
   var step=weightStep(finder.x);
-  return {w:Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step), r:target};
+  return {w:Math.min(MAX_SET_WEIGHT,Math.max(isBarbell(finder.x) ? BAR_KG : step, Math.round(e/(1+(target+2)/30)/step)*step)), r:Math.min(MAX_SET_REPS,target)};
 }
 function openFinder(x){ finder={x:x, w:"", r:"", rir:null, field:"w", fresh:{w:true, r:true}}; openSheet(finderView, "Стартовый вес: "+x.name); }
 function finderView(){
@@ -3255,14 +3469,23 @@ function exRow(p, selected){
 
 function setLabel(si){ return si==="w" ? "Разминка" : String(si+1); }
 function exOpen(p){
-  var x=p.x, pr=exProgress(p), wr=cur(p,"w");
+  var x=p.x;
   var sec=h("section",{class:"cur", "aria-label":"Текущее упражнение: "+x.name});
   sec.appendChild(h("div",{class:"cur-row"},
     h("button",{class:"cur-title", type:"button", "data-fk":"ex-"+x.id, onclick:function(){ go("ex/"+x.id); }}, x.name, NB, icon("next","i-sm")),
     h("span",{class:"cur-tg"}, x.reps)));
-  var active=null;
-  if(p.warm && !(wr && wr.done) && !pr.done) active="w";
-  if(active===null) for(var si=0; si<p.n; si++){ var r=cur(p,si); if(!(r && r.done)){ active=si; break; } }
+  if(Object.hasOwn(GUIDE_NAMES,x.id)){
+    var guideWrap=h("div",{class:"cur-guide"});
+    function guideEntry(){
+      var guide=guideButton(x.id,null,false,"Техника в 3D");
+      var hide=btn("link guide-hide","Скрыть технику",function(){disposeGuides();guideEntry();});
+      hide.hidden=true;
+      guide.addEventListener("click",function(e){ if(e.target.closest(".guide-open"))hide.hidden=false; },true);
+      guideWrap.replaceChildren(guide,hide);
+    }
+    guideEntry(); sec.appendChild(guideWrap);
+  }
+  var active=firstOpen(p);
   var sets=h("div",{class:"sets", role:"list"}), order=(p.warm ? ["w"] : []);
   for(var j=0;j<p.n;j++) order.push(j);
   if(active!==null)sets.appendChild(S.rest ? nextRow(p,active) : activeSet(p,active));
@@ -3271,10 +3494,16 @@ function exOpen(p){
   if(history.length)sets.appendChild(h("div",{class:"paper-set-head"},"Подходы"));
   history.forEach(function(si){
     var rec=cur(p, si);
-    sets.appendChild(rec&&rec.done?doneRow(p,si,rec):todoRow(p,si));
+    sets.appendChild(rec&&rec.done?doneRow(p,si,rec):si==="w"&&rec&&rec.skipped?skippedWarmRow(p):todoRow(p,si));
   });
   sec.appendChild(sets);
   return sec;
+}
+function skippedWarmRow(p){
+  return h("div",{class:"set skipped",role:"listitem"},
+    h("span",{class:"lab"},"Разминка"),
+    h("span",{class:"val"},"Пропущена"),
+    btn("puck todo",icon("again","i-mark"),function(){restoreWarmup(p);},{"aria-label":"Восстановить разминку","data-fk":"warm-restore"}));
 }
 function doneRow(p, si, rec){
   var tag=si!=="w" && rec.t ? TYPE_MARK[rec.t] : null;
@@ -3297,7 +3526,7 @@ function todoRow(p, si){
 // During rest the next set's numbers live on the platform; the row keeps only its number.
 function nextRow(p, si){
   return h("div",{class:"set next", role:"listitem"},
-    h("span",{class:"lab"}, setLabel(si)), h("span"),
+    h("span",{class:"lab"}, setLabel(si)), si==="w"?btn("val warm-skip-inline","Пропустить",function(){skipWarmup(p);},{"aria-label":"Пропустить разминку","data-fk":"warm-skip"}):h("span"),
     h("button",{class:"puck todo", type:"button", "data-fk":"puck-"+p.x.id+"-"+si, onclick:function(){ toggleSet(p, si); },
       "aria-label":"Отметить "+(si==="w"?"разминку":"подход "+(si+1))}, h("i")));
 }
@@ -3314,7 +3543,7 @@ function activeSet(p, si){
   }
   function stepValue(field, delta){
     var k=lkey(S.week,S.day,p.x.id,si), record=S.log[k]||{}, g=planned(p,si), value=field==="w" ? (g&&g.w!=null?g.w:(isBarbell(p.x)?BAR_KG:0)) : (g&&g.r!=null?g.r:(si==="w"?8:midReps(p.x.reps)));
-    record[field]=Math.max(field==="w"?0:1,Math.round((value+delta)*100)/100);
+    record[field]=clampedSetValue(field,(Number(value)||0)+delta);
     S.log[k]=record; save(); buzz(6); render();
   }
   function paperValue(v,field,ghost,unit){
@@ -3328,7 +3557,7 @@ function activeSet(p, si){
     h("div",{class:"act-top"},
       h("span",{class:"lab"}, setLabel(si)),
       last ? h("button",{class:"prev", type:"button", "aria-label":"Взять прошлый результат: "+setXR(last.w,last.r,p.x),
-        onclick:function(){ var k=lkey(S.week,S.day,p.x.id,si), rc=S.log[k]||{}; rc.w=last.w; rc.r=last.r; S.log[k]=rc; buzz(8); save(); render(); }},
+        onclick:function(){ var k=lkey(S.week,S.day,p.x.id,si), rc=S.log[k]||{}; var prev=validSuggestion(last); rc.w=prev.w; rc.r=prev.r; S.log[k]=rc; buzz(8); save(); render(); }},
         icon("again","i-sm"), setXR(last.w,last.r,p.x))
       : (!hasHistory(p.x.id) && !exProgress(p).done ? btn("link", ["Подобрать стартовый вес", icon("next","i-sm")], function(){ openFinder(p.x); }) : null)),
     loadArt(p.x, w, {compact:true}) ? h("div",{class:"act-bar", html:loadArt(p.x, w, {compact:true})}) : null,
@@ -3336,7 +3565,8 @@ function activeSet(p, si){
       paperValue(w,"w",gw,"кг"), h("span",{class:"times","aria-hidden":"true"},"×"),paperValue(r,"r",gr,"повт.")),
     weightNote(p.x) ? h("p",{class:"act-hint","aria-hidden":"true"},weightNote(p.x,"short")):null,
     h("button",{class:"go paper-go",type:"button","data-fk":"go-"+p.x.id,onclick:function(){toggleSet(p,si);},
-      "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")},icon("tick","i-go"),si==="w"?"Записать разминку":"Записать подход"));
+      "aria-label":"Записать "+(si==="w"?"разминку":"подход "+(si+1))+(r!=null ? ": "+setXR(w,r,p.x) : "")},icon("tick","i-go"),si==="w"?"Записать разминку":"Записать подход"),
+    si==="w"?btn("warm-skip","Пропустить разминку",function(){skipWarmup(p);},{"data-fk":"warm-skip"}):null);
 }
 
 function openDayPicker(){
@@ -3390,15 +3620,22 @@ function regenNutrition(keepMenu){
   var p=S.profile;
   if(!keepMenu) S.nutI=0;
   S.nutrition=FORGE.generateNutrition({sex:p.sex, age:p.age, height:p.height, weight:p.weight, bodyfat:p.bodyfat||null,
-    activity:p.activity, trainingDays:p.days, goal:p.nutgoal, meals:p.meals, restrictions:p.restrictions, dayIndex:S.nutI});
+    activity:p.activity, trainingDays:p.days, trainingMinutes:p.minutes, dailySteps:p.dailySteps, goal:p.nutgoal, meals:p.meals, restrictions:p.restrictions, dayIndex:S.nutI});
 }
 var RESTR_SHORT={lactose:"без лактозы", milk_allergy:"без молочного", gluten:"без глютена", celiac:"без глютена", egg:"без яиц", peanut:"без арахиса",
   treenut:"без орехов", soy:"без сои", fish:"без рыбы", shellfish:"без морепродуктов", vegetarian:"вегетарианское", vegan:"веганское",
-  pescatarian:"пескетарианское", halal:"без свинины", no_beef:"без говядины", fodmap:"без FODMAP"};
+  pescatarian:"пескетарианское", halal:"без свинины", no_beef:"без говядины", fodmap:"без FODMAP",
+  wheat:"без пшеницы", sesame:"без кунжута", crustaceans:"без ракообразных", molluscs:"без моллюсков", mustard:"без горчицы",
+  celery:"без сельдерея", sulfites:"без сульфитов", lupin:"без люпина", legumes:"без бобовых", sunflower:"без семечек",
+  poultry:"без птицы", no_supplements:"без добавок", no_honey:"без мёда"};
 function restrictionsShort(list){
   list=list||[];
   if(list.length>2) return [list.length+NB+plural(list.length,"ограничение","ограничения","ограничений")];
-  var out=[]; list.forEach(function(k){ var t=RESTR_SHORT[k]; if(t && out.indexOf(t)<0) out.push(t); });
+  var out=[]; list.forEach(function(k){
+    var t=Object.hasOwn(RESTR_SHORT,k)?RESTR_SHORT[k]:null;
+    if(!t&&typeof k==="string"&&k.startsWith("no:")){var f=FORGE.foodCatalog.find(x=>x.id===k.slice(3));if(f)t="без: "+f.ru;}
+    if(t&&out.indexOf(t)<0)out.push(t);
+  });
   return out;
 }
 // The meal that fits the clock opens by itself; the rest stay folded.
@@ -3413,8 +3650,40 @@ function paperMacro(label, value, pct, cls){
   return h("div",{class:"paper-macro "+cls},h("span",{class:"paper-macro-label"},h("i",{"aria-hidden":"true"}),label),
     h("b",null,big(value),h("small",null," г")),h("span",{class:"paper-macro-pct"},pct+"% энергии"));
 }
+function ensureNutrition(){
+  // Migrate only the derived estimate, not the profile, sessions or existing workout history.
+  if(!S.nutrition || !S.nutrition.energy || !Object.hasOwn(S.nutrition.energy,"components")){
+    regenNutrition(true);save();
+  }
+}
+function expenseCard(e,details){
+  if(!e.components)return null;
+  var c=e.components, total=Math.max(1,e.tdee);
+  var a=c.bmr/total*100,b=(c.bmr+c.neat)/total*100,d=(c.bmr+c.neat+c.eat)/total*100;
+  var rows=[["Обмен (BMR)","bmr"],["Бытовая активность (NEAT)","neat"],["Тренировки (EAT)","eat"],["Пищеварение (TEF)","tef"]];
+  return h("section",{class:"expense-card","aria-label":"Расчётный общий расход калорий"},
+    h("div",{class:"expense-head"},h("div",null,h("h2",null,"Общий расход (TDEE)"),h("p",null,"Расчётный средний день")),
+      btn("paper-small-link",["Активность",icon("next","i-sm")],function(){editStep("activity");})),
+    h("div",{class:"expense-body"},
+      h("div",{class:"expense-ring",style:"--expense-a:"+a+"%;--expense-b:"+b+"%;--expense-c:"+d+"%","aria-label":"Всего "+big(e.tdee)+" килокалорий"},
+        h("div",null,h("strong",null,big(e.tdee)),h("span",null,"ккал / день"))),
+      h("dl",{class:"expense-legend"},rows.map(function(row){return h("div",{class:"expense-line"},h("dt",null,h("span",{class:"expense-dot",style:"--dot:var(--expense-"+row[1]+")","aria-hidden":"true"}),row[0]),h("dd",null,big(c[row[1]])));}))),
+    h("div",{class:"expense-inputs"},
+      h("span",null,e.neatSource==="steps"?"Шаги вне тренировок: "+big(e.dailySteps)+" · ≈"+big(e.stepsKcal)+" ккал":"Бытовая активность: "+e.activity),
+      h("span",null,"Тренировки: "+e.trainingDays+" × "+e.trainingMinutes+" мин в неделю")),
+    h("details",{class:"expense-detail",open:details?true:null},h("summary",null,"Как рассчитано"),
+      h("p",null,"Обмен — энергия в покое. NEAT — движение вне тренировок. EAT — средний расход на запланированных тренировках. TEF — расход на переваривание пищи."),
+      (e.assumptions||[]).map(t=>h("p",null,t)),
+      h("p",null,"Это оценка, а не измерение. FORGE не получает шаги или данные часов автоматически.")));
+}
+function minorNutrition(root,n){
+  root.appendChild(h("section",{class:"paper-empty"},h("h2",null,"Питание в период роста"),h("p",null,(n.day&&n.day.error)||"До 18 лет не рассчитываем взрослую норму калорий или дефицит. Для индивидуального рациона обратись к педиатру или диетологу.")));
+}
 function renderFood(root){
+  ensureNutrition();
   var n=S.nutrition, e=n.energy, m=n.macros;
+  if(e.isMinor){root.appendChild(pageHead("Питание",null,{action:headAct()}));minorNutrition(root,n);return;}
+
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
   var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=Math.round(m.fat*9/macroEnergy*100), carbPct=Math.max(0,100-proteinPct-fatPct);
   root.appendChild(h("section",{class:"paper-food-target"},
@@ -3424,12 +3693,15 @@ function renderFood(root){
       h("div",{class:"paper-energy-text"}, h("span",{class:"paper-muted"},"Дневная норма"), h("strong",null,big(e.target)), h("span",{class:"paper-muted"},"ккал в день")),
       h("div",{class:"paper-energy-ring",style:"--protein:"+proteinPct+"%;--fat:"+Math.min(100,proteinPct+fatPct)+"%","aria-label":"Доли энергии: белки "+proteinPct+"%, жиры "+fatPct+"%, углеводы "+carbPct+"%"},h("span",null,icon("bowl"),h("small",null,"КБЖУ")))),
     h("div",{class:"paper-macro-grid"},paperMacro("Белки",m.protein,proteinPct,"protein"),paperMacro("Жиры",m.fat,fatPct,"fat"),paperMacro("Углеводы",m.carbs,carbPct,"carbs"))));
+  root.appendChild(expenseCard(e,false));
   var alerts=[];
-  if(e.floored) alerts.push("Калории подняты до безопасного минимума.");
+  if(e.floored) alerts.push("Расчёт ограничен нижней границей; персональные потребности различаются.");
+  if(S.profile.nutgoal==="cut"&&e.label!=="Сушка"&&n.goalNotes&&n.goalNotes.length)alerts.push(n.goalNotes[0]);
+  (n.restrictionNotes||[]).forEach(function(t){alerts.push(t);});
   (n.fitNotes||[]).forEach(function(t){ alerts.push(t); });
   if(alerts.length) root.appendChild(h("div",{class:"paper-food-note"}, alerts.map(function(t){ return h("p",null,t); })));
   if(n.day && n.day.error){
-    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Изменить ограничения",function(){editStep("food");})));
+    root.appendChild(h("section",{class:"paper-empty"}, h("p",null,n.day.error),btn("btn btn-quiet","Проверить список ограничений",function(){editStep("food");})));
     return;
   }
   var list=n.day.meals, open=mealOpen==null || mealOpen>=list.length ? mealNow(list.length) : mealOpen;
@@ -3451,8 +3723,11 @@ function renderFood(root){
   if(askOn()) root.appendChild(btn("paper-feature-action",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Оценить блюдо по фото"),h("small",null,"Приблизительные калории и КБЖУ")),icon("next","i-sm")],function(){openAsk({});pickPhoto();}));
 }
 function renderFoodDetails(root){
+  ensureNutrition();
   var n=S.nutrition, e=n.energy, p=S.profile;
   root.appendChild(pageHead("Норма", null, {back:true}));
+  if(e.isMinor){minorNutrition(root,n);return;}
+  root.appendChild(expenseCard(e,true));
   root.appendChild(h("section",{class:"group"},
     h("div",{class:"field"}, h("div",{class:"field-label"},"Цель"),
       options([["cut","Сушка"],["maintain","Поддержание"],["recomp","Рекомпозиция"],["bulk","Набор массы"]], p.nutgoal,
@@ -3686,7 +3961,7 @@ function renderSettings(root){
     h("div",{class:"rows"},
       row("Пол, возраст, рост, вес", (p.sex==="f"?"Ж":"М")+", "+p.age+", "+p.height+", "+fmt(p.weight), function(){ editStep("about"); }),
       row("Процент жира", p.bodyfat ? fmt(p.bodyfat)+NB+"%" : "не указан", function(){ editStep("bodyfat"); }),
-      row("Вне зала", ACT_RU[p.activity]||"", function(){ editStep("activity"); }))));
+      row("Вне зала", (ACT_RU[p.activity]||"")+(p.dailySteps!=null?" · "+big(p.dailySteps)+" шагов":""), function(){ editStep("activity"); }))));
   root.appendChild(h("section",{class:"group"},
     h("h2",{class:"section-title"},"Тренировки"),
     h("div",{class:"rows"},
@@ -3958,9 +4233,9 @@ var REDFLAGS=[["rest_pain","Боль в покое или ночью"],["numb","
 var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],["machine","Тренажёры"],["bw","Турник и брусья"],["kb","Гиря"]];
 var EMPH=[["chest","Грудь"],["lats","Спина"],["sdelt","Плечи"],["biceps","Бицепс"],["triceps","Трицепс"],["quads","Ноги"],["glutes","Ягодицы"],["core","Пресс"]];
 var FOOD=[
-  ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"]]],
-  ["Аллергия", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Морепродукты"]]],
-  ["Непереносимость", [["lactose","Лактоза"],["gluten","Глютен"],["celiac","Целиакия"],["fodmap","FODMAP"]]]
+  ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"],["poultry","Без птицы"],["no_honey","Без мёда"],["no_supplements","Без спортпита"]]],
+  ["Аллергены", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Древесные орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Все морепродукты"],["crustaceans","Ракообразные"],["molluscs","Моллюски"],["wheat","Пшеница"],["sesame","Кунжут"],["mustard","Горчица"],["celery","Сельдерей"],["sulfites","Сульфиты"],["lupin","Люпин"],["sunflower","Подсолнечник"],["legumes","Бобовые"]]],
+  ["Непереносимость / состояние", [["lactose","Лактоза"],["gluten","Глютен"],["celiac","Целиакия"],["fodmap","Низкий FODMAP"]]]
 ];
 
 function schemeOptions(days){
@@ -4013,6 +4288,63 @@ function numField(id, label, unit, mode, d, err){
     err ? h("span",{class:"field-error", id:"e-"+id, role:"alert"}, err) : null);
 }
 
+function boundedIntField(id,label,unit,d,min,max,optional){
+  var value=d[id], err=wizErr[id];
+  var inp=h("input",{class:"num-input",id:"f-"+id,type:"text",inputmode:"numeric",autocomplete:"off",enterkeyhint:"done",
+    value:value!=null&&Number.isFinite(value)?String(value):"",placeholder:optional?"Не знаю":"", "aria-invalid":err?"true":null,"aria-describedby":err?"e-"+id:null});
+  inp.oninput=function(){
+    var raw=inp.value.trim();d[id]=!raw?null:/^\d+$/.test(raw)?Number(raw):NaN;
+    var valid=optional&&d[id]===null || Number.isInteger(d[id])&&d[id]>=min&&d[id]<=max;
+    if(valid&&wizErr[id]){delete wizErr[id];inp.removeAttribute("aria-invalid");inp.removeAttribute("aria-describedby");
+      var wrapper=inp.closest(".num-field");wrapper.classList.remove("is-error");var error=wrapper.querySelector(".field-error");if(error)error.remove();}
+    save();
+  };
+  inp.onkeydown=function(e){if(e.key==="Enter"){e.preventDefault();inp.blur();wizNext();}};
+  return h("div",{class:"num-field "+(id==="minutes"?"duration-field":"steps-field")+(err?" is-error":"")},
+    h("label",{class:"num-label",for:"f-"+id},h("span",{class:"field-label"},label),
+      h("span",{class:"num-wrap"},inp,h("span",{class:"num-unit"},unit))),
+    h("p",{class:"fine"},optional?"Необязательно, от "+min+" до "+big(max):"От "+min+" до "+max+" "+unit),
+    err?h("p",{class:"field-error",id:"e-"+id,role:"alert"},err):null);
+}
+function pickTrainingGoal(d,key){
+  var current=d.goal;
+  if(key==="hyp"||key==="str"){
+    if(current==="hybrid")d.goal=key==="hyp"?"str":"hyp";
+    else if(current===key)d.goal=null;
+    else if(current==="hyp"||current==="str")d.goal="hybrid";
+    else d.goal=key;
+  }else d.goal=current===key?null:key;
+  if(d.goal&&!d.nutgoalSet)d.nutgoal=nutgoalFor(d.goal);
+  wizErr={};buzz(6);save();renderWizardBody();
+}
+function trainingGoals(d){
+  var choices=[["hyp","Набрать мышцы","Объём и рост мышц"],["str","Стать сильнее","Увеличение рабочих весов"],["cut","Сбросить жир","Сохранение мышц при снижении веса"],["maintain","Поддерживать форму","Без обязательного роста нагрузки"]];
+  return h("div",{class:"goal-options",role:"group","aria-label":"Цель тренировок"},choices.map(function(c){
+    var on=d.goal===c[0]||(d.goal==="hybrid"&&(c[0]==="hyp"||c[0]==="str"));
+    return h("button",{class:"option goal-option"+(on?" is-on":""),type:"button","aria-pressed":String(on),"data-fk":"goal-"+c[0],onclick:function(){pickTrainingGoal(d,c[0]);}},
+      h("span",{class:"goal-copy"},c[1],h("small",null,c[2])),h("span",{class:"goal-state","aria-hidden":"true"},on?icon("tick","i-sm"):null));
+  }));
+}
+function productRestrictions(d){
+  var panel=h("details",{class:"food-exclusions"}), count=h("p",{class:"fine"}), list=h("div",{class:"chips","aria-label":"Исключить продукты"}), field=h("input",{class:"food-search",type:"search",placeholder:"Найти продукт…","aria-label":"Поиск продуктов",autocomplete:"off"});
+  function update(){
+    var q=field.value.toLowerCase().replace(/ё/g,"е").trim(), selected=d.restrictions.filter(k=>typeof k==="string"&&k.startsWith("no:"));
+    count.textContent="Выбрано продуктов: "+selected.length;
+    list.replaceChildren();
+    var items=FORGE.foodCatalog.filter(f=>!q||f.ru.toLowerCase().replace(/ё/g,"е").includes(q));
+    items.sort((a,b)=>Number(selected.includes("no:"+b.id))-Number(selected.includes("no:"+a.id)));
+    items.forEach(function(f){
+      var key="no:"+f.id,on=d.restrictions.includes(key);
+      list.appendChild(h("button",{class:"chip"+(on?" is-on":""),type:"button","aria-pressed":String(on),onclick:function(){
+        var i=d.restrictions.indexOf(key);if(i>=0)d.restrictions.splice(i,1);else d.restrictions.push(key);
+        save();buzz(6);update();
+      }},on?icon("tick","i-chip"):null,f.ru));
+    });
+    if(!items.length)list.appendChild(h("p",{class:"fine"},"Нет такого продукта в каталоге. Он не добавляется в автоматически составленное меню."));
+  }
+  field.oninput=update;panel.append(h("summary",null,"Исключить конкретные продукты"),field,count,list);
+  update();return panel;
+}
 var wizErr={};
 var STEPS={
   about:{title:"О себе", body:function(d){
@@ -4037,16 +4369,17 @@ var STEPS={
   level:{title:"Опыт тренировок", auto:true, body:function(d){
     return options([["beg","Новичок","меньше года"],["int","Средний","1–4 года"],["adv","Опытный","больше 4 лет"]], d.level, function(v){ d.level=v; wizNext(); }, "Опыт тренировок");
   }, check:function(d){ return d.level ? {} : {x:1}; }},
-  goal:{title:"Цель", auto:true, body:function(d){
-    return options([["hyp",GOAL_RU.hyp],["cut",GOAL_RU.cut],["str",GOAL_RU.str],["hybrid",GOAL_RU.hybrid],["maintain",GOAL_RU.maintain]], d.goal, function(v){
-      d.goal=v; if(!d.nutgoalSet) d.nutgoal=nutgoalFor(v); wizNext(); }, "Цель");
-  }, check:function(d){ return d.goal ? {} : {x:1}; }},
+  goal:{title:"Цель", lead:"Мышцы и силу можно выбрать вместе. Снижение жира и поддержание — отдельные режимы.", body:function(d){
+    return [trainingGoals(d),d.goal==="hybrid"?h("p",{class:"goal-explain"},"Выбраны сила + масса: комбинированная программа."):null,
+      wizErr.goal?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.goal):null];
+  }, check:function(d){ return Object.hasOwn(GOAL_RU,d.goal) ? {} : {goal:"Выбери цель."}; }},
   time:{title:"Сколько тренируешься", body:function(d){
+    if(d.minutes===undefined)d.minutes=60;
     return [
       segField("Дней в неделю", [[2,"2"],[3,"3"],[4,"4"],[5,"5"],[6,"6"]], d.days, function(v){ d.days=v; if(!schemeValid(d.scheme,v)) d.scheme="auto"; save(); renderWizardBody(); }),
-      segField("Минут за тренировку", [[45,"45"],[60,"60"],[75,"75"],[90,"90"]], d.minutes, function(v){ d.minutes=v; save(); renderWizardBody(); }),
-      wizErr.time ? h("p",{class:"field-error", role:"alert", tabindex:"-1"}, wizErr.time) : null];
-  }, check:function(d){ return d.days && d.minutes ? {} : {time:"Выбери дни и длительность."}; }},
+      boundedIntField("minutes","Минут за тренировку","мин",d,20,180,false),
+      wizErr.time?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.time):null];
+  }, check:function(d){ var e={};if(!Number.isInteger(d.days)||d.days<2||d.days>6)e.time="Выбери число дней.";if(!Number.isInteger(d.minutes)||d.minutes<20||d.minutes>180)e.minutes="Введи целое число от 20 до 180.";return e; }},
   scheme:{title:"Схема", body:function(d){
     var sel=d.scheme==="bro_ant"||d.scheme==="bro_syn" ? "split" : (d.scheme||"auto");
     var out=[options(schemeOptions(d.days||3), sel, function(v){
@@ -4080,13 +4413,18 @@ var STEPS={
     d.emphasis=d.emphasis||[];
     return chips(EMPH, d.emphasis);
   }, check:function(){ return {}; }},
-  activity:{title:"Вне зала", auto:true, body:function(d){
-    return options([["sed",ACT_RU.sed],["light",ACT_RU.light],["mod",ACT_RU.mod],["high",ACT_RU.high]], d.activity, function(v){ d.activity=v; wizNext(); }, "Вне зала");
-  }, check:function(d){ return d.activity ? {} : {x:1}; }},
-  food:{title:"Что нельзя в еде", body:function(d){
+  activity:{title:"Вне зала", lead:"Учитываем движение отдельно от запланированных тренировок.", body:function(d){
+    return [options([["sed",ACT_RU.sed],["light",ACT_RU.light],["mod",ACT_RU.mod],["high",ACT_RU.high]],d.activity,function(v){d.activity=v;save();renderWizardBody();},"Бытовая активность"),
+      boundedIntField("dailySteps","Среднее число шагов вне тренировок","шагов",d,0,50000,true),
+      h("p",{class:"fine"},"Если не знаешь, оставь поле пустым. Расход оценим по уровню активности."),
+      wizErr.activity?h("p",{class:"field-error",role:"alert",tabindex:"-1"},wizErr.activity):null];
+  }, check:function(d){var e={};if(!Object.hasOwn(ACT_RU,d.activity))e.activity="Выбери уровень активности.";if(d.dailySteps!=null&&(!Number.isInteger(d.dailySteps)||d.dailySteps<0||d.dailySteps>50000))e.dailySteps="От 0 до 50 000 шагов.";return e;}},
+  food:{title:"Что нельзя в еде", lead:"Отметь аллергены или исключи конкретные продукты из каталога.", body:function(d){
     d.restrictions=d.restrictions||[];
-    return FOOD.map(function(g){ return h("div",{class:"field"}, h("div",{class:"field-label"}, g[0]), chips(g[1], d.restrictions)); });
-  }, check:function(){ return {}; }}
+    return FOOD.map(function(g){return h("div",{class:"field"},h("div",{class:"field-label"},g[0]),chips(g[1],d.restrictions));}).concat([
+      productRestrictions(d),
+      h("p",{class:"fine"},"При аллергии проверяй состав и возможные следы аллергенов на упаковке. FORGE не гарантирует отсутствие перекрёстного контакта.")]);
+  }, check:function(){return {};}}
 };
 var FLOW=["about","level","goal","time","scheme","gym","health","activity","food"];
 
@@ -4135,7 +4473,7 @@ function profileFrom(d){
     upperSplit:d.scheme==="upper" && upperSplitValid(d.upperSplit, d.days) ? d.upperSplit : null,
     equipment:d.equipment && d.equipment.length ? d.equipment : EQUIP.map(function(o){ return o[0]; }),
     limits:d.limits||[], redflags:d.redflags||[], emphasis:d.emphasis||[],
-    activity:d.activity||"light", nutgoal:d.nutgoal||nutgoalFor(d.goal), nutgoalSet:!!d.nutgoalSet, meals:d.meals||4, restrictions:d.restrictions||[]};
+    activity:d.activity||"light", dailySteps:Number.isInteger(d.dailySteps)&&d.dailySteps>=0&&d.dailySteps<=50000?d.dailySteps:null, nutgoal:d.nutgoal||nutgoalFor(d.goal), nutgoalSet:!!d.nutgoalSet, meals:d.meals||4, restrictions:d.restrictions||[]};
 }
 function archiveLog(){
   for(var k in S.log){

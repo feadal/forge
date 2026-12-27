@@ -1,15 +1,15 @@
 "use strict";
 
 const FOODS = [
-  {id:"chicken_breast", ru:"Куриная грудка", cat:"protein", kcal:165, p:31, f:3.6, c:0, fib:0, tags:[], slot:"main", cost:1, prep:"cook"},
-  {id:"turkey_fillet", ru:"Филе индейки", cat:"protein", kcal:150, p:29, f:3, c:0, fib:0, tags:[], slot:"main", cost:2, prep:"cook"},
+  {id:"chicken_breast", ru:"Куриная грудка", cat:"protein", kcal:165, p:31, f:3.6, c:0, fib:0, tags:["poultry"], slot:"main", cost:1, prep:"cook"},
+  {id:"turkey_fillet", ru:"Филе индейки", cat:"protein", kcal:150, p:29, f:3, c:0, fib:0, tags:["poultry"], slot:"main", cost:2, prep:"cook"},
   {id:"beef_mince_5", ru:"Говяжий фарш 5 %", cat:"protein", kcal:150, p:21, f:7, c:0, fib:0, tags:["beef"], slot:"main", cost:2, prep:"cook"},
   {id:"pork_lean", ru:"Свинина нежирная", cat:"protein", kcal:180, p:21, f:10, c:0, fib:0, tags:["pork"], slot:"main", cost:2, prep:"cook"},
   {id:"cod", ru:"Треска", cat:"protein", kcal:82, p:18, f:0.7, c:0, fib:0, tags:["fish"], slot:"main", cost:2, prep:"cook"},
   {id:"mackerel", ru:"Скумбрия", cat:"protein", kcal:191, p:18, f:13, c:0, fib:0, tags:["fish"], slot:"main", cost:1, prep:"cook"},
   {id:"salmon", ru:"Лосось", cat:"protein", kcal:208, p:20, f:13, c:0, fib:0, tags:["fish"], slot:"main", cost:3, prep:"cook"},
   {id:"tuna_can", ru:"Тунец консервированный", cat:"protein", kcal:116, p:26, f:1, c:0, fib:0, tags:["fish"], slot:"main,snack", cost:2, prep:"none"},
-  {id:"shrimp", ru:"Креветки", cat:"protein", kcal:99, p:24, f:0.3, c:0, fib:0, tags:["shellfish"], slot:"main", cost:3, prep:"cook"},
+  {id:"shrimp", ru:"Креветки", cat:"protein", kcal:99, p:24, f:0.3, c:0, fib:0, tags:["shellfish","crustaceans","sulfites_possible"], slot:"main", cost:3, prep:"cook"},
   {id:"eggs", ru:"Яйца куриные", cat:"protein", kcal:143, p:13, f:10, c:0.7, fib:0, tags:["egg"], slot:"am,snack", cost:1, prep:"cook"},
   {id:"egg_whites", ru:"Яичные белки", cat:"protein", kcal:52, p:11, f:0.2, c:0.7, fib:0, tags:["egg"], slot:"am", cost:2, prep:"cook"},
   {id:"cottage_cheese", ru:"Творог 5 %", cat:"protein", kcal:121, p:17, f:5, c:3, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:1, prep:"none"},
@@ -17,35 +17,35 @@ const FOODS = [
   {id:"greek_yogurt", ru:"Греческий йогурт", cat:"protein", kcal:59, p:10, f:0.4, c:3.6, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:2, prep:"none"},
   {id:"kefir", ru:"Кефир 1 %", cat:"protein", kcal:40, p:3, f:1, c:4, fib:0, tags:["milk","lactose_low"], slot:"am,snack,night", cost:1, prep:"none"},
   {id:"milk", ru:"Молоко 2,5 %", cat:"protein", kcal:52, p:2.8, f:2.5, c:4.7, fib:0, tags:["milk","lactose"], slot:"am,snack", cost:1, prep:"none"},
-  {id:"hard_cheese", ru:"Сыр твёрдый", cat:"protein", kcal:364, p:25, f:29, c:0, fib:0, tags:["milk","lactose_low"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"whey", ru:"Сывороточный протеин", cat:"protein", kcal:400, p:80, f:5, c:8, fib:0, tags:["milk","supplement"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"soy_protein", ru:"Соевый протеин", cat:"protein", kcal:380, p:80, f:2, c:5, fib:2, tags:["soy","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"pea_protein", ru:"Гороховый протеин", cat:"protein", kcal:390, p:80, f:6, c:3, fib:3, tags:["supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"tofu", ru:"Тофу", cat:"protein", kcal:144, p:16, f:9, c:2, fib:1, tags:["soy","vegan"], slot:"main", cost:2, prep:"quick"},
-  {id:"lentils", ru:"Чечевица (сухая)", cat:"protein", kcal:352, p:25, f:1, c:60, fib:11, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
-  {id:"chickpeas", ru:"Нут (сухой)", cat:"protein", kcal:364, p:19, f:6, c:61, fib:17, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
-  {id:"beans_red", ru:"Фасоль красная (сухая)", cat:"protein", kcal:333, p:24, f:1, c:60, fib:15, tags:["vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"hard_cheese", ru:"Сыр твёрдый", cat:"protein", kcal:364, p:25, f:29, c:0, fib:0, tags:["milk","lactose_trace"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"whey", ru:"Сывороточный протеин", cat:"protein", kcal:400, p:80, f:5, c:8, fib:0, tags:["milk","lactose_low","supplement"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"soy_protein", ru:"Соевый протеин", cat:"protein", kcal:380, p:80, f:2, c:5, fib:2, tags:["soy","legumes","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"pea_protein", ru:"Гороховый протеин", cat:"protein", kcal:390, p:80, f:6, c:3, fib:3, tags:["legumes","supplement","vegan"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"tofu", ru:"Тофу", cat:"protein", kcal:144, p:16, f:9, c:2, fib:1, tags:["soy","legumes","vegan"], slot:"main", cost:2, prep:"quick"},
+  {id:"lentils", ru:"Чечевица (сухая)", cat:"protein", kcal:352, p:25, f:1, c:60, fib:11, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"chickpeas", ru:"Нут (сухой)", cat:"protein", kcal:364, p:19, f:6, c:61, fib:17, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
+  {id:"beans_red", ru:"Фасоль красная (сухая)", cat:"protein", kcal:333, p:24, f:1, c:60, fib:15, tags:["vegan","legumes","fodmap"], slot:"main", cost:1, prep:"cook"},
 
-  {id:"oats", ru:"Овсянка", cat:"carb", kcal:379, p:13, f:7, c:67, fib:10, tags:["gluten_trace","vegan"], slot:"am,snack", cost:1, prep:"quick"},
+  {id:"oats", ru:"Овсянка", cat:"carb", kcal:379, p:13, f:7, c:67, fib:10, tags:["gluten_trace","wheat_trace","vegan"], slot:"am,snack", cost:1, prep:"quick"},
   {id:"rice_white", ru:"Рис белый", cat:"carb", kcal:365, p:7, f:1, c:80, fib:1, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
   {id:"buckwheat", ru:"Гречка", cat:"carb", kcal:343, p:13, f:3, c:72, fib:10, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
-  {id:"pasta", ru:"Макароны твёрдых сортов", cat:"carb", kcal:371, p:13, f:1.5, c:75, fib:3, tags:["gluten","vegan"], slot:"main", cost:1, prep:"cook"},
+  {id:"pasta", ru:"Макароны твёрдых сортов", cat:"carb", kcal:371, p:13, f:1.5, c:75, fib:3, tags:["wheat","gluten","vegan","fodmap"], slot:"main", cost:1, prep:"cook"},
   {id:"potato", ru:"Картофель", cat:"carb", kcal:77, p:2, f:0.1, c:17, fib:2, tags:["vegan","gf"], slot:"main", cost:1, prep:"cook"},
   {id:"sweet_potato", ru:"Батат", cat:"carb", kcal:86, p:1.6, f:0.1, c:20, fib:3, tags:["vegan","gf"], slot:"main", cost:2, prep:"cook"},
-  {id:"bread_whole", ru:"Хлеб цельнозерновой", cat:"carb", kcal:247, p:9, f:3, c:41, fib:7, tags:["gluten","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
-  {id:"bread_gf", spec:1, ru:"Хлеб безглютеновый", cat:"carb", kcal:250, p:5, f:4, c:47, fib:4, tags:["vegan","gf"], slot:"am,snack,main", cost:3, prep:"none"},
+  {id:"bread_whole", ru:"Хлеб цельнозерновой", cat:"carb", kcal:247, p:9, f:3, c:41, fib:7, tags:["wheat","gluten","vegan","fodmap","sesame_possible","lupin_possible"], slot:"am,snack,main", cost:1, prep:"none"},
+  {id:"bread_gf", spec:1, ru:"Хлеб безглютеновый", cat:"carb", kcal:250, p:5, f:4, c:47, fib:4, tags:["vegan","gf","wheat_possible","sesame_possible","lupin_possible"], slot:"am,snack,main", cost:3, prep:"none"},
   {id:"banana", ru:"Банан", cat:"carb", kcal:89, p:1.1, f:0.3, c:23, fib:2.6, tags:["vegan","gf"], slot:"am,snack", cost:1, prep:"none"},
   {id:"apple", ru:"Яблоко", cat:"carb", kcal:52, p:0.3, f:0.2, c:14, fib:2.4, tags:["vegan","gf","fodmap"], slot:"snack", cost:1, prep:"none"},
   {id:"berries", ru:"Ягоды", cat:"carb", kcal:57, p:0.7, f:0.3, c:14, fib:2.4, tags:["vegan","gf"], slot:"am,snack", cost:2, prep:"none"},
-  {id:"honey", ru:"Мёд", cat:"carb", kcal:304, p:0.3, f:0, c:82, fib:0, tags:["vegan","gf","fodmap"], slot:"am,snack", cost:2, prep:"none"},
+  {id:"honey", ru:"Мёд", cat:"carb", kcal:304, p:0.3, f:0, c:82, fib:0, tags:["honey","gf","fodmap"], slot:"am,snack", cost:2, prep:"none"},
 
   {id:"olive_oil", pure:1, ru:"Оливковое масло", cat:"fat", kcal:884, p:0, f:100, c:0, fib:0, tags:["vegan","gf"], slot:"main", cost:2, prep:"none"},
-  {id:"butter", pure:1, ru:"Сливочное масло", cat:"fat", kcal:717, p:0.9, f:81, c:0.1, fib:0, tags:["milk","lactose_low"], slot:"am,main", cost:2, prep:"none"},
-  {id:"peanut_butter", ru:"Арахисовая паста", cat:"fat", kcal:588, p:25, f:50, c:20, fib:6, tags:["peanut","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
+  {id:"butter", pure:1, ru:"Сливочное масло", cat:"fat", kcal:717, p:0.9, f:81, c:0.1, fib:0, tags:["milk","lactose_trace"], slot:"am,main", cost:2, prep:"none"},
+  {id:"peanut_butter", ru:"Арахисовая паста", cat:"fat", kcal:588, p:25, f:50, c:20, fib:6, tags:["peanut","legumes","vegan"], slot:"am,snack,main", cost:1, prep:"none"},
   {id:"almonds", ru:"Миндаль", cat:"fat", kcal:579, p:21, f:50, c:22, fib:12, tags:["treenut","vegan","gf"], slot:"snack,main", cost:3, prep:"none"},
   {id:"walnuts", ru:"Грецкий орех", cat:"fat", kcal:654, p:15, f:65, c:14, fib:7, tags:["treenut","vegan","gf"], slot:"snack,main", cost:2, prep:"none"},
   {id:"avocado", ru:"Авокадо", cat:"fat", kcal:160, p:2, f:15, c:9, fib:7, tags:["vegan","gf"], slot:"am,main", cost:3, prep:"none"},
-  {id:"seeds_sunflower", ru:"Семечки подсолнуха", cat:"fat", kcal:584, p:21, f:51, c:20, fib:9, tags:["vegan","gf"], slot:"snack,main", cost:1, prep:"none"},
+  {id:"seeds_sunflower", ru:"Семечки подсолнуха", cat:"fat", kcal:584, p:21, f:51, c:20, fib:9, tags:["sunflower","vegan","gf"], slot:"snack,main", cost:1, prep:"none"},
 
   {id:"broccoli", ru:"Брокколи", cat:"veg", kcal:34, p:2.8, f:0.4, c:7, fib:2.6, tags:["vegan","gf"], slot:"main", cost:1, prep:"quick"},
   {id:"cucumber", ru:"Огурцы", cat:"veg", kcal:15, p:0.7, f:0.1, c:3.6, fib:0.5, tags:["vegan","gf"], slot:"main", cost:1, prep:"none"},
@@ -53,28 +53,47 @@ const FOODS = [
   {id:"carrot", ru:"Морковь", cat:"veg", kcal:41, p:0.9, f:0.2, c:10, fib:2.8, tags:["vegan","gf"], slot:"main,snack", cost:1, prep:"none"},
   {id:"cabbage", ru:"Капуста", cat:"veg", kcal:25, p:1.3, f:0.1, c:6, fib:2.5, tags:["vegan","gf"], slot:"main", cost:1, prep:"none"},
   {id:"spinach", ru:"Шпинат", cat:"veg", kcal:23, p:2.9, f:0.4, c:3.6, fib:2.2, tags:["vegan","gf"], slot:"am,main", cost:2, prep:"quick"},
-  {id:"mixed_veg", ru:"Овощная смесь", cat:"veg", kcal:45, p:2, f:0.3, c:9, fib:3, tags:["vegan","gf"], slot:"main", cost:1, prep:"quick"}
+  {id:"mixed_veg", ru:"Овощная смесь", cat:"veg", kcal:45, p:2, f:0.3, c:9, fib:3, tags:["vegan","gf","celery_possible","mustard_possible","fodmap"], slot:"main", cost:1, prep:"quick"}
 ];
 
+// Major allergens: EU Annex II (14 categories), FDA (9 categories).
+// https://food.ec.europa.eu/food-safety/campaign-2026/allergies_en
+// https://www.fda.gov/food/nutrition-food-labeling-and-critical-foods/food-allergies
+// "possible" tags exclude generic foods whose recipes/preservatives can include an allergen.
+// This catalogue describes foods, not brands; no filter can certify cross-contact safety.
 const RESTRICTIONS = {
-  lactose:      {excludeTags:["lactose"], note:"Твёрдый сыр, творог и йогурт обычно переносятся — оставлены."},
-  milk_allergy: {excludeTags:["milk","lactose"], note:"Молочное исключено полностью, включая сывороточный протеин."},
-  gluten:       {excludeTags:["gluten"], note:"Овсянку бери с маркировкой «без глютена»."},
-  celiac:       {excludeTags:["gluten","gluten_trace"], note:"Исключены все злаки со следами глютена."},
+  lactose:      {excludeTags:["lactose","lactose_low"], note:"Оставлены только молочные продукты с очень малым количеством лактозы (твёрдый сыр, масло). Употребляй их лишь при хорошей переносимости; при аллергии на молочный белок выбери «Молоко»."},
+  milk_allergy: {excludeTags:["milk","lactose","lactose_low","lactose_trace"], note:"Молочное исключено полностью, включая сывороточный протеин."},
+  gluten:       {excludeTags:["gluten"], note:"Овсянку выбирай только с маркировкой «без глютена»."},
+  celiac:       {excludeTags:["gluten","gluten_trace"], note:"Исключены обычные овсяные и глютенсодержащие злаки. Проверяй маркировку «без глютена» и контакт при приготовлении."},
+  wheat:        {excludeTags:["wheat","wheat_trace","wheat_possible"], note:"Аллергия на пшеницу отличается от целиакии: даже безглютеновый хлеб может содержать пшеничный крахмал. Не используй его без проверки состава."},
   egg:          {excludeTags:["egg"], note:""},
   peanut:       {excludeTags:["peanut"], note:""},
   treenut:      {excludeTags:["treenut"], note:""},
   soy:          {excludeTags:["soy"], note:""},
-  fish:         {excludeTags:["fish"], note:"Добавь омега-3 (водорослевую или льняное масло)."},
-  shellfish:    {excludeTags:["shellfish"], note:""},
-  vegetarian:   {excludeTags:["fish","shellfish","beef","pork"], excludeCatMeat:true, note:"Молочное и яйца оставлены."},
-  vegan:        {excludeTags:["milk","lactose","lactose_low","egg","fish","shellfish","beef","pork"], excludeCatMeat:true,
-                 note:"Растительный белок усваивается хуже, поэтому норма выше. Добавь B12, креатин и омега-3 из водорослей."},
-  pescatarian:  {excludeTags:["beef","pork"], excludeCatMeat:true, keepFish:true, note:"Рыба и морепродукты оставлены."},
+  fish:         {excludeTags:["fish"], note:""},
+  shellfish:    {excludeTags:["shellfish","crustaceans","molluscs"], note:"Исключены ракообразные и моллюски."},
+  crustaceans:  {excludeTags:["crustaceans"], note:"Исключены креветки и другие ракообразные; возможную реакцию на моллюсков учитывай отдельно."},
+  molluscs:     {excludeTags:["molluscs"], note:"Моллюсков нет в текущем каталоге; проверяй состав морепродуктов и общий контакт при приготовлении."},
+  sesame:       {excludeTags:["sesame","sesame_possible"], note:"Кунжут может присутствовать в хлебе, выпечке и соусах; хлеб с неопределённым составом исключён."},
+  mustard:      {excludeTags:["mustard","mustard_possible"], note:"Горчица может быть в приправах и готовых соусах; выбирай продукты без добавок."},
+  celery:       {excludeTags:["celery","celery_possible"], note:"Сельдерей может присутствовать в овощных смесях и бульонах; неопределённые смеси исключены."},
+  sulfites:     {excludeTags:["sulfites","sulfites_possible"], note:"Сульфиты (E220–E228) могут быть в консервантах и обработанных морепродуктах. Проверяй маркировку."},
+  lupin:        {excludeTags:["lupin","lupin_possible"], note:"Люпиновая мука может присутствовать в хлебе и выпечке; неопределённый хлеб исключён."},
+  legumes:      {excludeTags:["legumes"], note:"Исключены бобовые, включая сою, гороховый протеин и арахис. При аллергии на отдельное бобовое не выбирай группу без необходимости."},
+  sunflower:    {excludeTags:["sunflower"], note:""},
+  poultry:      {excludeTags:["poultry"], note:""},
+  no_supplements:{excludeTags:["supplement"], note:"Протеиновые порошки исключены."},
+  no_honey:     {excludeTags:["honey"], note:""},
+  vegetarian:   {excludeTags:["fish","shellfish","crustaceans","molluscs","beef","pork"], excludeCatMeat:true, note:"Молочное и яйца оставлены, если они не исключены отдельно."},
+  vegan:        {excludeTags:["milk","lactose","lactose_low","lactose_trace","egg","fish","shellfish","crustaceans","molluscs","beef","pork","honey"], excludeCatMeat:true,
+                 note:"Животные продукты и мёд исключены. Обсуди источники витамина B12 и другие необходимые нутриенты с врачом или диетологом."},
+  pescatarian:  {excludeTags:["beef","pork"], excludeCatMeat:true, keepFish:true, note:"Рыба и морепродукты оставлены, если они не исключены отдельно."},
   halal:        {excludeTags:["pork"], note:""},
   no_beef:      {excludeTags:["beef"], note:""},
-  fodmap:       {excludeTags:["fodmap"], note:"Бобовые и часть фруктов убраны — вводи их обратно постепенно."}
+  fodmap:       {excludeTags:["fodmap","lactose","lactose_low"], note:"Это приблизительное исключение продуктов с высоким FODMAP, а не клиническая элиминационная диета. Индивидуальная переносимость и размеры порций важны."}
 };
+const ALLERGY_RULES = new Set(["milk_allergy","wheat","egg","peanut","treenut","soy","fish","shellfish","crustaceans","molluscs","sesame","mustard","celery","sulfites","lupin","legumes","sunflower","poultry","celiac"]);
 
 const MEAT_IDS = ["chicken_breast","turkey_fillet","beef_mince_5","pork_lean"];
 const FISH_IDS = ["cod","mackerel","salmon","tuna_can","shrimp"];
@@ -99,39 +118,80 @@ const ACTIVITY = {
   ath:   {mul:1.9,   ru:"Очень высокая (физическая работа + спорт)"}
 };
 
-// Lifestyle outside the gym; training sessions are added on top (≈+0.025 per weekly session).
+// Lifestyle coefficients estimate non-training movement only. The previous PAL
+// values included TEF, so subtract its share to obtain a conservative NEAT term.
+// 2024 Adult Compendium: resistance training (multiple exercises) ~3.5 MET.
+// https://pacompendium.com/wp-content/uploads/2024/03/1_2024-adult-compendium_1_2024.pdf
+// A cadence of ~100 steps/min corresponds approximately to 3 MET in adults:
+// https://pubmed.ncbi.nlm.nih.gov/30654810/
+// NEAT conceptual definition: https://pubmed.ncbi.nlm.nih.gov/14692603/
+// Meal thermogenesis varies; maintenance approximation ~10% of TDEE:
+// https://pubmed.ncbi.nlm.nih.gov/38957623/
 const LIFESTYLE = {
   sed:   {mul:1.25, ru:"Сидячая работа"},
   light: {mul:1.35, ru:"Немного хожу"},
   mod:   {mul:1.45, ru:"Много хожу"},
-  high:  {mul:1.6,  ru:"Физический труд"}
+  high:  {mul:1.6,  ru:"Физический труд"},
+  ath:   {mul:1.75, ru:"Очень активный быт"}
 };
-
-function activityFactor(input){
-  const life = LIFESTYLE[input.activity];
-  if(life && typeof input.trainingDays==="number"){
-    const d = clamp(Math.round(input.trainingDays),0,7);
-    var word = (d>=2 && d<=4) ? "раза" : "раз";
-    return {mul: Math.min(1.9, life.mul + 0.025*d), ru: life.ru+", "+d+"\u00a0"+word+" в\u00a0неделю"};
-  }
-  return ACTIVITY[input.activity] || ACTIVITY.light;
+const TEF_FRACTION = 0.10;
+const TRAINING_MET = 3.5;
+const WALK_MET = 3;
+const WALK_CADENCE = 100;
+function finiteNumber(v){
+  if(v==null || v==="") return null;
+  const n=Number(v);
+  return Number.isFinite(n) ? n : null;
+}
+function numericBound(v, a, b, fallback){
+  const n=finiteNumber(v);
+  return n==null ? fallback : clamp(n,a,b);
 }
 
 function energy(input){
-  const b = bmr(input);
-  const act = activityFactor(input);
-  const tdee = b.value*act.mul;
+  const b = bmr(input), basal = Math.max(0,b.value);
+  const life = Object.hasOwn(LIFESTYLE,input.activity) ? LIFESTYLE[input.activity] : LIFESTYLE.light;
+  const rawDays = finiteNumber(input.trainingDays);
+  const days = rawDays==null ? 0 : r(clamp(rawDays,0,7));
+  const rawMinutes = finiteNumber(input.trainingMinutes);
+  const mins = rawMinutes==null ? 60 : clamp(rawMinutes,0,240);
+  const rawSteps = finiteNumber(input.dailySteps);
+  const dailySteps = rawSteps==null ? null : r(clamp(rawSteps,0,50000));
+  // Net activity: subtract 1 MET (rest is already included in BMR). A standard
+  // MET is approximately 1 kcal/kg/hour; all numbers here are estimates.
+  const eatFloat = (TRAINING_MET-1)*input.weight*(mins/60)*(days/7);
+  const stepKcal = dailySteps==null ? null : (WALK_MET-1)*input.weight*(dailySteps/WALK_CADENCE/60);
+  // A small residual for posture/chores apart from walking, not a second PAL.
+  // With manual steps we use this instead of the full lifestyle coefficient.
+  const nonWalking = dailySteps==null ? null : basal*0.08;
+  const neatFloat = dailySteps==null ? Math.max(0,basal*(life.mul*(1-TEF_FRACTION)-1)) : stepKcal+nonWalking;
+  const pre = basal+eatFloat+neatFloat;
+  const components = {bmr:r(basal), eat:r(eatFloat), neat:r(neatFloat), tef:r(pre*TEF_FRACTION/(1-TEF_FRACTION))};
+  const tdee = components.bmr+components.eat+components.neat+components.tef;
+  const assumptions = [
+    "Расход оценочный, среднесуточный. Это не показания телефона или часов.",
+    dailySteps==null ? "Бытовая активность (NEAT) оценена по выбранному образу жизни; тренировки не включены." :
+      "NEAT по введённым шагам вне тренировки (≈100 шагов/мин, 3 MET) и небольшой оценке другой бытовой активности. Счётчик шагов не подключён.",
+    days===0 ? "Тренировки (EAT) не указаны." : "EAT: "+days+" × "+r(mins)+" мин в неделю, 3,5 MET минус обмен в покое; усреднено на 7 дней.",
+    "TEF — приблизительно 10% расхода при поддержании веса; зависит от фактического питания."
+  ];
+  if(dailySteps!=null && (life===LIFESTYLE.high || life===LIFESTYLE.ath)) assumptions.push("Шаги не учитывают всю физическую работу (например, перенос тяжестей).");
+  if(rawDays!=null && rawDays>0 && rawMinutes==null) assumptions.push("Длительность не указана: для оценки принято 60 минут.");
+  const act = dailySteps==null ? life.ru : dailySteps.toLocaleString("ru-RU")+" шагов вне тренировок";
   let target, rate, label;
   switch(input.goal){
-    case "cut":    target = tdee*0.80; rate="−0,5…−0,7 кг в неделю"; label="Сушка"; break;
-    case "bulk":   target = tdee*1.10; rate="+0,2…+0,35 кг в неделю"; label="Набор массы"; break;
-    case "recomp": target = tdee*1.00; rate="вес держится ровно"; label="Рекомпозиция"; break;
-    default:       target = tdee;      rate="вес держится ровно"; label="Поддержание";
+    case "cut":    target = tdee*0.80; rate="ориентир, темп индивидуален"; label="Сушка"; break;
+    case "bulk":   target = tdee*1.10; rate="ориентир, темп индивидуален"; label="Набор массы"; break;
+    case "recomp": target = tdee; rate="без заданного изменения веса"; label="Рекомпозиция"; break;
+    default:       target = tdee; rate="без заданного изменения веса"; label="Поддержание";
   }
   const floor = input.sex==="f" ? 1200 : 1500;
   let floored = false;
   if(target < floor){ target = floor; floored = true; }
-  return {bmr:r(b.value), formula:b.formula, tdee:r(tdee), target:r(target), rate, label, activity:act.ru, floored, deficit:r(tdee-target)};
+  target = r(target);
+  return {bmr:components.bmr, formula:b.formula, tdee, target, rate, label, activity:act, floored, deficit:tdee-target,
+          isMinor:false, components, assumptions, neatSource:dailySteps==null?"activity":"steps", dailySteps,
+          trainingDays:days, trainingMinutes:mins, stepsKcal:stepKcal==null?null:r(stepKcal), otherNeatKcal:nonWalking==null?null:components.neat-r(stepKcal)};
 }
 
 function macros(input, kcal){
@@ -164,14 +224,15 @@ function allowedFoods(restrictions){
   let banMeat=false, keepFish=false;
   const notes=[];
   set.forEach(kR=>{
-    const rule = RESTRICTIONS[kR];
+    const rule = typeof kR==="string" && Object.hasOwn(RESTRICTIONS,kR) ? RESTRICTIONS[kR] : null;
     if(!rule) return;
     (rule.excludeTags||[]).forEach(t=>banTags.add(t));
     if(rule.excludeCatMeat) banMeat=true;
     if(rule.keepFish) keepFish=true;
     if(rule.note) notes.push(rule.note);
   });
-  const banIds = new Set(restrictions && restrictions.filter(x=>x.indexOf("no:")===0).map(x=>x.slice(3)) || []);
+  const banIds = new Set([...set].filter(x=>typeof x==="string" && x.indexOf("no:")===0).map(x=>x.slice(3)));
+  if([...set].some(k=>ALLERGY_RULES.has(k) || (typeof k==="string" && k.startsWith("no:")))) notes.push("Меню не гарантирует отсутствие аллергенов: проверяй состав, маркировку и следы аллергенов, учитывай общую посуду и производство. При тяжёлой аллергии согласуй рацион со специалистом.");
   const foods = FOODS.filter(f=>{
     if(banIds.has(f.id)) return false;
     if(banMeat && MEAT_IDS.indexOf(f.id)>=0) return false;
@@ -215,12 +276,14 @@ function poolFor(foods, cat, slot){
 }
 
 function buildMeals(input, m, foods, dayIndex){
-  const nMeals = clamp(input.meals||4, 3, 6);
+  const nMeals = clamp(r(input.meals||4), 3, 6);
   const slots = MEAL_SLOTS[nMeals] || MEAL_SLOTS[4];
-  const rot = dayIndex||0;
+  const rot = Math.max(0, Math.floor(finiteNumber(dayIndex)||0));
 
   if(!foods.filter(function(f){return f.cat==="protein" && f.p>=10;}).length)
-    return {error:"Не осталось источников белка — ослабь ограничения."};
+    return {error:"Не осталось подходящих источников белка. Меню по выбранным ограничениям не составлено; не снимай аллергию ради меню. Обсуди альтернативы с диетологом."};
+  if(["carb","fat","veg"].some(cat=>!foods.some(f=>f.cat===cat)))
+    return {error:"Не хватает подходящих продуктов для полноценного меню. Не снимай медицинские ограничения ради меню; обсуди альтернативы с диетологом."};
 
   // доли приёмов: завтрак и ужин весомее перекусов
   const weight = slots.map(function(sl){ return sl==="snack" ? 0.62 : sl==="night" ? 0.55 : 1; });
@@ -370,37 +433,53 @@ function mealName(i,n,slot){
 
 function generateNutrition(input){
   input = Object.assign({sex:"m",age:30,height:180,weight:80,activity:"light",goal:"recomp",meals:4,restrictions:[]}, input||{});
+  input.age = numericBound(input.age,1,80,30);
+  input.height = numericBound(input.height,130,220,180);
+  input.weight = numericBound(input.weight,35,200,80);
+  input.bodyfat = finiteNumber(input.bodyfat);
+  input.meals = r(numericBound(input.meals,3,6,4));
+  input.restrictions = Array.isArray(input.restrictions) ? input.restrictions.filter(x=>typeof x==="string") : [];
+  const {foods, notes} = allowedFoods(input.restrictions);
+  // Adult energy equations and calorie targets do not account for growth.
+  // NIDDK Body Weight Planner: intended for age 18+ only.
+  // https://www.niddk.nih.gov/health-information/weight-management/body-weight-planner
+  if(input.age<18){
+    const reason="До 18 лет потребность в энергии зависит от роста и развития. FORGE не рассчитывает взрослую норму калорий или меню; обсуди питание с педиатром или диетологом.";
+    return {energy:{isMinor:true,bmr:null,tdee:null,target:null,components:null,label:"Питание",formula:null,activity:null,rate:null,
+                    assumptions:[],neatSource:null,dailySteps:null,floored:false,deficit:null},
+            macros:null,restrictionNotes:notes,goalNotes:[reason],fitNotes:[],foodsAvailable:foods.length,day:{error:reason},actual:null};
+  }
+  const bmi=input.weight/((input.height/100)**2);
+  const lowWeightCut = input.goal==="cut" && bmi<18.5;
+  if(lowWeightCut) input.goal="maintain";
   const e = energy(input);
   const m = macros(input, e.target);
-  const {foods, notes} = allowedFoods(input.restrictions);
   const goalNotes = [];
+  if(lowWeightCut) goalNotes.push("При низком ИМТ не рассчитываем дефицит калорий. Если вес или питание беспокоят, обсуди это со специалистом.");
   if(input.goal==="cut"){
-    goalNotes.push("Белок "+String(m.pPerKg).replace(".",",")+" г на кг веса: в дефиците это главная защита мышц.");
-    goalNotes.push("Раз в 7–10 дней ешь на 25–30 % больше калорий, в основном за счёт углеводов.");
-    goalNotes.push("Если вес не падает 2–3 недели, убери ещё 150–200 ккал, не больше.");
-    goalNotes.push("Овощи и объёмная еда дают сытость почти без калорий.");
+    goalNotes.push("Норма белка ориентировочная: "+String(m.pPerKg).replace(".",",")+" г на кг веса. Не усиливай дефицит без оценки своего состояния.");
+    goalNotes.push("Овощи и объёмная еда помогают насыщению; соблюдай выбранные ограничения.");
   }
-  if(input.goal==="bulk"){
-    goalNotes.push("Если вес стоит 2–3 недели, добавь 150–200 ккал углеводами. Если прибавляешь больше 0,4 кг в неделю, убавь: лишнее уходит в жир.");
-  }
-  const day = buildMeals(input, m, foods, input.dayIndex||0);
+  if(input.goal==="bulk") goalNotes.push("Следи за динамикой самочувствия и веса в течение нескольких недель; оценка расхода может отличаться от индивидуальной потребности.");
+  if(bmi<18.5 || bmi>40) goalNotes.push("При значительном отличии массы тела от типичных значений расчёт может быть неточен. Для персонального рациона лучше обратиться к специалисту.");
+  goalNotes.push("Это оценка для взрослых, не индивидуальная медицинская рекомендация; не учитывает беременность, лактацию и заболевания.");
+  let day = buildMeals(input, m, foods, input.dayIndex||0);
   const sum = day.meals ? day.meals.reduce((a,x)=>({kcal:a.kcal+x.total.kcal,p:a.p+x.total.p,f:a.f+x.total.f,c:a.c+x.total.c,fib:a.fib+x.total.fib}),{kcal:0,p:0,f:0,c:0,fib:0}) : null;
-  const actual = sum ? {kcal:r(sum.kcal),p:r(sum.p),f:r(sum.f),c:r(sum.c),fib:r(sum.fib)} : null;
+  let actual = sum ? {kcal:r(sum.kcal),p:r(sum.p),f:r(sum.f),c:r(sum.c),fib:r(sum.fib)} : null;
   const fitNotes = [];
-  if(actual){
-    if(actual.p < m.protein*0.9){
-      fitNotes.push("Не хватает "+(m.protein-actual.p)+" г белка. "+
-        (input.meals<=4 ? "Добавь приём пищи или порцию протеина." : "Добавь порцию протеина."));
-    }
-    if(actual.f > m.fat*1.2){
-      fitNotes.push("Жиров на "+(actual.f-m.fat)+" г больше цели. Убери орехи или масло из одного приёма.");
-    }
-    if(actual.kcal > e.target*1.08){
-      fitNotes.push("Калорий на "+(actual.kcal-e.target)+" больше цели. Уменьши гарнир в самом большом приёме.");
-    }
+  // A severely incomplete menu must never be shown as a complete daily recommendation.
+  if(actual && (actual.kcal<(input.sex==="f"?1200:1500) || actual.kcal<e.target*0.65 || actual.p<m.protein*0.55)){
+    day={error:"По выбранным ограничениям не удалось составить достаточно полноценное меню. Не снимай аллергии или медицинские ограничения ради меню; обсуди альтернативы с диетологом."};
+    actual=null;
   }
-  return {energy:e, macros:m, restrictionNotes:notes, goalNotes:goalNotes, fitNotes:fitNotes,
+  if(actual){
+    if(actual.p < m.protein*0.9) fitNotes.push("В меню примерно на "+(m.protein-actual.p)+" г меньше белка, чем ориентир. Попробуй другое меню или добавь подходящий источник белка, соблюдая ограничения.");
+    if(actual.f > m.fat*1.2) fitNotes.push("Жиров примерно на "+(actual.f-m.fat)+" г больше ориентира.");
+    if(actual.kcal > e.target*1.08) fitNotes.push("Меню примерно на "+(actual.kcal-e.target)+" ккал выше ориентира.");
+    if(actual.kcal < e.target*0.90) fitNotes.push("Меню примерно на "+(e.target-actual.kcal)+" ккал ниже ориентира. Это не рекомендация уменьшать питание; попробуй другое меню или подходящие продукты.");
+  }
+  return {energy:e, macros:m, restrictionNotes:notes, goalNotes, fitNotes:fitNotes,
           foodsAvailable:foods.length, day, actual:actual};
 }
 
-if(typeof module!=="undefined") module.exports = {generateNutrition, FOODS, RESTRICTIONS, ACTIVITY};
+if(typeof module!=="undefined") module.exports = {generateNutrition, FOODS, RESTRICTIONS, ACTIVITY, allowedFoods};

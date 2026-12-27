@@ -323,16 +323,17 @@ function weeklyVolume(input){
   return vol;
 }
 
+// Continuous duration budget: keep the original 45/60/75/90-minute caps,
+ // scale shorter sessions down and longer sessions conservatively up.
 function sessionCap(minutes){
-  if(minutes<=45) return 14;
-  if(minutes<=60) return 18;
-  if(minutes<=75) return 22;
-  return 26;
+  minutes=clamp(Number(minutes)||75,20,180);
+  return minutes<=90 ? Math.max(6,Math.floor(14+(minutes-45)*4/15)) : Math.min(34,26+Math.floor((minutes-90)/7.5));
 }
 
 function maxExercises(minutes, level){
-  let n = minutes<=45?4 : minutes<=60?5 : minutes<=75?6 : 7;
-  if(level==="beg") n = Math.min(n, 5);
+  minutes=clamp(Number(minutes)||75,20,180);
+  let n=clamp(4+Math.floor((minutes-45)/15),2,9);
+  if(level==="beg") n=Math.min(n,5);
   return n;
 }
 
@@ -389,12 +390,13 @@ function pickExercises(pool, nsets, nEx, usedPat, goal, rot, first){
 function generateProgram(input){
   input = Object.assign({level:"int", days:4, minutes:75, goal:"hyp", legs:true, emphasis:[], exclude:[]}, input||{});
   input.days = clamp(input.days,2,6);
+  input.minutes=clamp(Math.round(Number(input.minutes)||75),20,180);
   const split = chooseSplit(input.days, input.legs, input.split);
   const vol = weeklyVolume(input);
   const maintaining=input.goal==="maintain", minSets=maintaining?1:2;
   // More movement variety with less total work, rather than a growth or strength peak.
   const cap = maintaining ? Math.floor(sessionCap(input.minutes)*0.75) : sessionCap(input.minutes);
-  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+2) : maxExercises(input.minutes, input.level);
+  const maxEx = maintaining ? Math.min(8,maxExercises(input.minutes,input.level)+(input.minutes<=30?1:2)) : maxExercises(input.minutes, input.level);
   // Direct calf/core work takes priority over arm isolation when maintenance time is limited;
   // presses and pulls already load the arms.
   const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
