@@ -80,6 +80,17 @@ for(const [key, ids] of Object.entries(blocked)){
     for(const it of allItems(n))assert(!ids.includes(it.id),key+" "+it.id);
   }
 }
+// Independent fish and shellfish choices must remain stable for legacy profiles.
+let fishMenus=0;
+for(let dayIndex=0;dayIndex<120;dayIndex++){
+  for(const restrictions of [["shellfish"],["fish"],["shellfish","fish"]]){
+    const items=allItems(nut({restrictions,dayIndex}));
+    if(restrictions.includes("fish")) assert(!items.some(it=>blocked.fish.includes(it.id)));
+    if(restrictions.includes("shellfish")) assert(!items.some(it=>it.id==="shrimp"));
+    if(restrictions.length===1&&restrictions[0]==="shellfish"&&items.some(it=>blocked.fish.includes(it.id)))fishMenus++;
+  }
+}
+assert(fishMenus>0,"Shellfish is not the fish exclusion");
 assert(allowedFoods(["molluscs"]).foods.some(f=>f.id==="shrimp"));
 assert(allowedFoods(["lactose"]).foods.some(f=>f.id==="hard_cheese"));
 assert(allowedFoods(["vegetarian","pescatarian"]).foods.every(f=>!blocked.vegetarian.includes(f.id)));

@@ -1356,7 +1356,7 @@ function regenNutrition(keepMenu){
     activity:p.activity, trainingDays:p.days, trainingMinutes:p.minutes, dailySteps:p.dailySteps, goal:p.nutgoal, meals:p.meals, restrictions:p.restrictions, dayIndex:S.nutI});
 }
 var RESTR_SHORT={lactose:"без лактозы", milk_allergy:"без молочного", gluten:"без глютена", celiac:"без глютена", egg:"без яиц", peanut:"без арахиса",
-  treenut:"без орехов", soy:"без сои", fish:"без рыбы", shellfish:"без морепродуктов", vegetarian:"вегетарианское", vegan:"веганское",
+  treenut:"без орехов", soy:"без сои", fish:"без рыбы", shellfish:"без ракообразных и моллюсков", vegetarian:"вегетарианское", vegan:"веганское",
   pescatarian:"пескетарианское", halal:"без свинины", no_beef:"без говядины", fodmap:"без FODMAP",
   wheat:"без пшеницы", sesame:"без кунжута", crustaceans:"без ракообразных", molluscs:"без моллюсков", mustard:"без горчицы",
   celery:"без сельдерея", sulfites:"без сульфитов", lupin:"без люпина", legumes:"без бобовых", sunflower:"без семечек",
@@ -1418,6 +1418,11 @@ function renderFood(root){
   if(e.isMinor){root.appendChild(pageHead("Питание",null,{action:headAct()}));minorNutrition(root,n);return;}
 
   root.appendChild(pageHead("Питание", [e.label].concat(restrictionsShort(S.profile.restrictions)).join(" · "), {action:headAct()}));
+  var restrictions=S.profile.restrictions||[];
+  if(restrictions.includes("shellfish")&&!restrictions.includes("fish")){
+    root.appendChild(h("div",{class:"paper-food-note allergy-clarification"},h("p",null,"Пункт «Ракообразные и моллюски» не исключает рыбу. Если нужно исключить и рыбу, отметь её отдельно."),
+      btn("paper-small-link",["Проверить ограничения",icon("next","i-sm")],function(){editStep("food");})));
+  }
   var macroEnergy=Math.max(1,m.protein*4+m.fat*9+m.carbs*4), proteinPct=Math.round(m.protein*4/macroEnergy*100), fatPct=Math.round(m.fat*9/macroEnergy*100), carbPct=Math.max(0,100-proteinPct-fatPct);
   root.appendChild(h("section",{class:"paper-food-target"},
     h("div",{class:"paper-food-top"},h("span",{class:"paper-eyebrow"},"ПЛАН НА ДЕНЬ"),
@@ -1967,7 +1972,7 @@ var EQUIP=[["bb","Штанга"],["db","Гантели"],["cable","Блоки"],
 var EMPH=[["chest","Грудь"],["lats","Спина"],["sdelt","Плечи"],["biceps","Бицепс"],["triceps","Трицепс"],["quads","Ноги"],["glutes","Ягодицы"],["core","Пресс"]];
 var FOOD=[
   ["Диета", [["vegetarian","Вегетарианство"],["vegan","Веганство"],["pescatarian","Пескетарианство"],["halal","Без свинины"],["no_beef","Без говядины"],["poultry","Без птицы"],["no_honey","Без мёда"],["no_supplements","Без спортпита"]]],
-  ["Аллергены", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Древесные орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Все морепродукты"],["crustaceans","Ракообразные"],["molluscs","Моллюски"],["wheat","Пшеница"],["sesame","Кунжут"],["mustard","Горчица"],["celery","Сельдерей"],["sulfites","Сульфиты"],["lupin","Люпин"],["sunflower","Подсолнечник"],["legumes","Бобовые"]]],
+  ["Аллергены", [["milk_allergy","Молоко"],["egg","Яйца"],["peanut","Арахис"],["treenut","Древесные орехи"],["soy","Соя"],["fish","Рыба"],["shellfish","Ракообразные и моллюски"],["crustaceans","Ракообразные"],["molluscs","Моллюски"],["wheat","Пшеница"],["sesame","Кунжут"],["mustard","Горчица"],["celery","Сельдерей"],["sulfites","Сульфиты"],["lupin","Люпин"],["sunflower","Подсолнечник"],["legumes","Бобовые"]]],
   ["Непереносимость / состояние", [["lactose","Лактоза"],["gluten","Глютен"],["celiac","Целиакия"],["fodmap","Низкий FODMAP"]]]
 ];
 
@@ -2154,7 +2159,7 @@ var STEPS={
   }, check:function(d){var e={};if(!Object.hasOwn(ACT_RU,d.activity))e.activity="Выбери уровень активности.";if(d.dailySteps!=null&&(!Number.isInteger(d.dailySteps)||d.dailySteps<0||d.dailySteps>50000))e.dailySteps="От 0 до 50 000 шагов.";return e;}},
   food:{title:"Что нельзя в еде", lead:"Отметь аллергены или исключи конкретные продукты из каталога.", body:function(d){
     d.restrictions=d.restrictions||[];
-    return FOOD.map(function(g){return h("div",{class:"field"},h("div",{class:"field-label"},g[0]),chips(g[1],d.restrictions));}).concat([
+    return FOOD.map(function(g){return h("div",{class:"field"},h("div",{class:"field-label"},g[0]),chips(g[1],d.restrictions),g[0]==="Аллергены"?h("p",{class:"fine"},"Рыба исключается отдельно."):null);}).concat([
       productRestrictions(d),
       h("p",{class:"fine"},"При аллергии проверяй состав и возможные следы аллергенов на упаковке. FORGE не гарантирует отсутствие перекрёстного контакта.")]);
   }, check:function(){return {};}}

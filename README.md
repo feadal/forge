@@ -18,7 +18,12 @@ Screenshots use a fictional example profile.
 
 </div>
 
-## Latest update · Maintain fitness
+## Latest update · v2.5.1
+
+- Clarified the combined crustacean and mollusc exclusion: fish is a separate choice. Existing selections are preserved, with a visible reminder for profiles that only selected shellfish. Always check ingredient labels and possible allergen cross-contact.
+- FORGE 2.5 includes 58 exercise guides with optional offline downloads, reversible warm-up skipping, typed workout durations and an estimated energy expenditure breakdown. [Release notes](https://github.com/feadal/forge/releases/tag/v2.5.1).
+
+## Maintain fitness
 
 - Select **Maintain fitness** in the training goal questionnaire or Settings → Training → Goal. It produces fewer working sets, keeps a stable plan for all eight weeks and does not require adding weight or a peak week. Aim to keep customary working weights with 2–3 reps in reserve.
 - Nutrition defaults to maintenance calories unless a separate nutrition goal was selected. Existing workout history is preserved. [Goal selector](screenshots/maintenance.png).
@@ -49,7 +54,7 @@ See the [full release notes](CHANGELOG.md#english).
 | Workout log | Prefills weights and reps from previous sets or weeks; tracks warm-ups, working sets, drop sets and sets to failure; suggests starting weights and draws the equipment/load. |
 | Rest & recovery | Configurable timers for compound, isolation, warm-up and individual exercises; +30 seconds, skip, wake-lock when supported, in-app chime and optional background notification. |
 | Progress | Workout duration, volume and personal records; estimated one-rep max (including body weight for pull-ups and dips), eight-week charts and session history. |
-| Nutrition | Calorie and macro targets, daily menu with portions, 16 dietary restrictions, different menus and nutrition settings. |
+| Nutrition | Calorie and macro targets, daily menu with portions, allergen groups and individual food exclusions, different menus and nutrition settings. |
 | Ask | Online questions about technique, workouts, nutrition and recovery; approximate meal/photo calorie and macro estimates. |
 
 Exercises are filtered for reported physical limitations. Warning symptoms in the questionnaire prompt the user to consult a doctor first.
@@ -124,7 +129,7 @@ To regenerate assets from a Blender export, run `node tools/import-guides.cjs ..
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-shell:<scope>:v30) and push handling
+sw.js                      offline cache (forge-shell:<scope>:v31) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library

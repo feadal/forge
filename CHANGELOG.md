@@ -2,6 +2,12 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## 30 декабря 2026 · v2.5.1
+
+- «Все морепродукты» переименованы в «Ракообразные и моллюски». Рыба исключается отдельным пунктом.
+- Сохранённые ограничения не изменяются автоматически; в питании отображается подсказка с переходом к их настройке. История тренировок и офлайн-гиды сохраняются.
+- Обновлены README и версия кэша оболочки.
+
 ## 28 декабря 2026 · тренировки, анкета и расход энергии
 
 - Ограничены новые записи до 500 кг и 200 повторов; цифровая клавиатура продолжает сохранённое число и допускает явную очистку.
@@ -67,6 +73,12 @@
 ---
 
 ## English
+
+### December 30, 2026 · v2.5.1
+
+- Renamed the combined shellfish exclusion to “Crustaceans and molluscs”; fish remains a separate choice.
+- Existing saved choices are unchanged; a visible notice links to dietary settings. Workout history and downloaded guides are preserved.
+- Updated the READMEs and shell cache version.
 
 ### 28 December 2026 · Training, questionnaire and energy expenditure
 
