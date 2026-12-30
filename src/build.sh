@@ -9,7 +9,7 @@ TMP="$(mktemp)"
   echo 'var FORGE=(function(){'
   grep -v '^if(typeof module' "$D/engine.js"
   grep -v '^if(typeof module' "$D/nutrition.js"
-  echo 'return {generateProgram:generateProgram, generateNutrition:generateNutrition, MUSCLE_RU:MUSCLE_RU, splitOptionsFor:splitOptionsFor, foodCatalog:FOODS.map(f=>({id:f.id,ru:f.ru}))};'
+  echo 'return {generateProgram:generateProgram, generateNutrition:generateNutrition, MUSCLE_RU:MUSCLE_RU, splitOptionsFor:splitOptionsFor, exerciseAlternatives:exerciseAlternatives, exerciseById:exerciseById, foodCatalog:FOODS.map(f=>({id:f.id,ru:f.ru}))};'
   echo '})();'
   sed 's/^export const GUIDE_NAMES/const GUIDE_NAMES/' "$D/../worker/src/guide-names.js"
   cat "$D/guide-choice.js"

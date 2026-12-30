@@ -10,7 +10,7 @@ var ASK_URL=window.FORGE_ASK_URL||"https://forge-ask.feadal.workers.dev/";
 
 function fresh(){
   return {v:2, step:"welcome", draft:{}, wq:0, edit:null, rerun:false,
-    profile:null, program:null, nutrition:null, nutI:0,
+    profile:null, program:null, swaps:{}, nutrition:null, nutI:0,
     log:{}, past:[], cycle:1, sessions:[], week:1, day:0, focus:null, session:null, rest:null, summary:null, undo:null,
     restCfg:{comp:150, iso:90, warm:60}, restEx:{}, tab:"train", theme:"auto", ask:"on", askOk:false,
     uid:null, seen:null, rerunFrom:null, restPushEnabled:false, restPushToken:null, restPushRev:0, restPushServerEnd:null, restPushCancelPending:false};
@@ -49,6 +49,7 @@ function storageWarning(){
 function normalize(s){
   var f=fresh();
   for(var k in f) if(s[k]===undefined) s[k]=f[k];
+  if(!s.swaps||typeof s.swaps!=="object"||Array.isArray(s.swaps)) s.swaps={};
   ["comp","iso","warm"].forEach(function(k){ if(typeof s.restCfg[k]!=="number") s.restCfg[k]=f.restCfg[k]; });
   return s;
 }
@@ -462,8 +463,16 @@ function isMaintenance(){return !!(S.program && S.program.meta && S.program.meta
 function phasesForProgram(){return isMaintenance()?MAINT_PHASES:PHASES;}
 function phase(w){ var phases=phasesForProgram(); for(var i=0;i<phases.length;i++) if(w>=phases[i].from && w<=phases[i].to) return phases[i]; return phases[phases.length-1]; }
 function setsForWeek(base, w){ return isMaintenance()?base:(w<=2 || w>=7) ? Math.max(2, base-1) : base; }
+function swapKey(w,di,slot){return w+"|"+di+"|"+slot;}
+function dayExercises(di,w){
+  var d=S.program.days[di];
+  return d?d.exercises.map(function(base,slot){
+    var saved=S.swaps[swapKey(w,di,slot)];
+    return saved&&saved.base===base.id&&saved.x&&saved.x.muscle===base.muscle?saved.x:base;
+  }):[];
+}
 function planFor(di, w){
-  var list=S.program.days[di] ? S.program.days[di].exercises : [];
+  var list=dayExercises(di,w);
   var n=list.length;
   if(!isMaintenance() && (w<=2 || w===7)) n=Math.min(list.length, Math.max(4, Math.round(list.length*0.6)));
   return list.slice(0,n).map(function(x){ return {x:x, n:setsForWeek(x.sets,w), warm:x.type==="comp"}; });
@@ -476,10 +485,21 @@ function isMaxSet(r){ return isWork(r) && r.t!=="d"; }
 function e1rm(w, r){ return (w>0 && r>0 && r<=20) ? w*(1+r/30) : 0; }
 function MUSCLE(m){ return (FORGE.MUSCLE_RU && FORGE.MUSCLE_RU[m]) || ""; }
 function findExercise(id){
-  var days=S.program.days;
-  for(var d=0; d<days.length; d++) for(var i=0;i<days[d].exercises.length;i++)
-    if(days[d].exercises[i].id===id) return {x:days[d].exercises[i], di:d};
-  return null;
+  // The actual selected week/day wins; then other active slots, originals,
+  // and the catalogue for historical exercises removed from a program.
+  var d,i, list=dayExercises(S.day,S.week);
+  i=list.findIndex(x=>x.id===id);if(i>=0)return {x:list[i],di:S.day,slot:i,active:true};
+  for(d=0;d<S.program.days.length;d++){
+    list=dayExercises(d,S.week);i=list.findIndex(x=>x.id===id);
+    if(i>=0)return {x:list[i],di:d,slot:i,active:true};
+  }
+  for(d=0;d<S.program.days.length;d++){
+    list=S.program.days[d].exercises;i=list.findIndex(x=>x.id===id);
+    if(i>=0)return {x:list[i],di:d,slot:i,active:false};
+  }
+  var history=Object.values(S.swaps).find(s=>s&&s.x&&s.x.id===id);
+  var x=history?history.x:FORGE.exerciseById(id);
+  return x?{x:x,di:-1,active:false}:null;
 }
 function shortSplit(name){ return String(name||"").replace(/^Сплит:\s*/,"").replace(/\s*·\s*\d+\s*дн\/нед$/,""); }
 // One spelling for a split everywhere: the questionnaire's words.
@@ -1218,6 +1238,9 @@ function exOpen(p){
     }
     guideEntry(); sec.appendChild(guideWrap);
   }
+  var slot=dayExercises(S.day,S.week).findIndex(e=>e.id===x.id);
+  if(slot>=0) sec.appendChild(btn("swap-entry",[icon("again","i-sm"),"Заменить упражнение",icon("next","i-sm")],
+    function(){openConstructor(S.day,slot);},{"data-fk":"swap-current"}));
   var active=firstOpen(p);
   var sets=h("div",{class:"sets", role:"list"}), order=(p.warm ? ["w"] : []);
   for(var j=0;j<p.n;j++) order.push(j);
@@ -1596,10 +1619,12 @@ function renderExercise(root, id){
   var x=f.x, ph=phase(S.week), n=setsForWeek(x.sets, S.week);
   root.appendChild(pageHead(x.name, null, {back:true}));
   root.appendChild(h("dl",{class:"facts"},
-    fact("План", n+NB+"×"+NB+x.reps),
+    fact("План", f.active?n+NB+"×"+NB+x.reps:"Нет в плане этой недели"),
     fact("Запас до отказа", (isMaintenance()?x.rir:ph.rir)+NB+"повт."),
     fact("Мышца", MUSCLE(x.muscle))));
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
+  if(f.active)root.appendChild(btn("swap-entry swap-details",[icon("again","i-sm"),"Заменить упражнение",icon("next","i-sm")],function(){openConstructor(f.di,f.slot);}));
+
   if(Object.hasOwn(GUIDE_NAMES,x.id))root.appendChild(guideButton(x.id));
   if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name, id:x.id}); })));
   var restV=restFor(x);
@@ -1625,7 +1650,101 @@ function renderExercise(root, id){
     }
   }
   if(hist.length) root.appendChild(h("section",{class:"group"}, h("h2",{class:"section-title"},"Последние подходы"), h("div",{class:"rows"},hist)));
-  if(!hasHistory(id)) root.appendChild(btn("btn btn-quiet", "Подобрать стартовый вес", function(){ openFinder(x); }));
+  if(f.active&&!hasHistory(id)) root.appendChild(btn("btn btn-quiet", "Подобрать стартовый вес", function(){ openFinder(x); }));
+}
+
+/* ---------- exercise constructor ---------- */
+
+var SWAP_EQ={bb:"Штанга",db:"Гантели",kb:"Гиря",cable:"Блок",machine:"Тренажёр",bw:"Вес тела"};
+function loggedExercise(w,di,id){
+  var key=w+"|"+di+"|"+id+"|";
+  return Object.keys(S.log).some(k=>k.startsWith(key)&&S.log[k]&&S.log[k].done);
+}
+function slotActive(di,w,slot){return slot<planFor(di,w).length;}
+function editableSlot(di,w,slot){
+  var list=dayExercises(di,w),x=list[slot];
+  return !!x&&slotActive(di,w,slot)&&!doneDays(w)[di]&&!loggedExercise(w,di,x.id);
+}
+function constructorChoices(di,slot,scope){
+  var base=S.program.days[di]?.exercises[slot], results=new Map();
+  if(!base||!S.profile)return [];
+  var end=scope==="once"?S.week:8;
+  for(var w=S.week;w<=end;w++){
+    if(!editableSlot(di,w,slot))continue;
+    var list=dayExercises(di,w), current=list[slot], others=list.filter((_,i)=>i!==slot);
+    var main=!list.slice(0,slot).some(e=>e.muscle===current.muscle);
+    FORGE.exerciseAlternatives(S.profile,current,others,{original:base,main:main}).forEach(function(option){
+      var x=option.exercise;
+      if(loggedExercise(w,di,x.id))return;
+      // Restoring the original restores its own prescription, not an
+      // accumulated adjustment from repeated swaps.
+      if(x.id===base.id) x=base;
+      var item=results.get(x.id);
+      if(!item){item={id:x.id,option:option,changes:[],score:option.score};results.set(x.id,item);}
+      item.changes.push({week:w,x:x,before:current});
+    });
+  }
+  return [...results.values()].sort((a,b)=>b.score-a.score||b.changes.length-a.changes.length||a.changes[0].x.name.localeCompare(b.changes[0].x.name,"ru"));
+}
+function openConstructor(di,slot){
+  if(busy||!S.program.days[di]||!S.program.days[di].exercises[slot])return;
+  var base=S.program.days[di].exercises[slot], current=dayExercises(di,S.week)[slot];
+  var scope="cycle", selected=null;
+  function choices(){return constructorChoices(di,slot,scope);}
+  function redraw(keep){
+    var old=document.querySelector(".constructor-scroll"), y=keep&&old?old.scrollTop:0;
+    renderSheet();var next=document.querySelector(".constructor-scroll");if(next)next.scrollTop=y;
+  }
+  function view(){
+    var items=choices(), chosen=items.find(a=>a.id===selected), thisWeek=editableSlot(di,S.week,slot);
+    var lock=doneDays(S.week)[di]||loggedExercise(S.week,di,current.id);
+    var description=lock?"В этой тренировке уже есть записи. Её не меняем; можно заменить упражнение в следующих незавершённых неделях."
+      : !slotActive(di,S.week,slot)?"В этой фазе упражнение не выполняется. Можно заменить его в следующих неделях.":null;
+    return h("div",{class:"exercise-constructor"},
+      h("div",{class:"constructor-scroll"},
+      h("div",{class:"constructor-sheet-heading"},h("span",{class:"paper-eyebrow"},"КОНСТРУКТОР · "+S.program.days[di].name),
+        h("h2",{class:"sheet-title"},"Заменить упражнение")),
+      h("div",{class:"swap-source"},h("span",{class:"fine"},"Сейчас · "+MUSCLE(current.muscle)),h("b",null,current.name),
+        h("span",{class:"swap-source-meta"},setsForWeek(current.sets,S.week)+NB+"×"+NB+current.reps+" · неделя "+S.week)),
+      description?h("p",{class:"swap-info",role:"status"},description):null,
+      h("div",{class:"swap-scopes",role:"group","aria-label":"Когда заменить"},
+        btn("swap-scope"+(scope==="cycle"?" is-on":""),"До конца цикла",function(){scope="cycle";selected=null;redraw(false);},{"aria-pressed":String(scope==="cycle"),"data-fk":"swap-scope-cycle"}),
+        btn("swap-scope"+(scope==="once"?" is-on":""),"Только этот день",function(){scope="once";selected=null;redraw(false);},{"aria-pressed":String(scope==="once"),disabled:!thisWeek?true:null,"data-fk":"swap-scope-once"})),
+      h("p",{class:"fine"},"Учитываем инвентарь, уровень, цель, ограничения и другие упражнения дня. Рабочие подходы целевой мышцы не сокращаем; вес подбирается для нового движения. Недели с записями или без упражнения пропускаем."),
+      h("h3",{class:"swap-section-title"},"Подходящие альтернативы"),
+      items.length?h("div",{class:"swap-options"},items.map(function(item,i){
+        var c=item.changes[0],x=c.x,a=item.option, on=selected===item.id;
+        var label=x.id===base.id?"Исходное упражнение":a.accent?"Акцент на "+MUSCLE(x.muscle).toLowerCase():a.samePattern?"Похожее движение":"Та же целевая мышца";
+        return btn("swap-option"+(on?" is-on":""),[
+          h("div",{class:"swap-option-head"},h("span",{class:"swap-badge"+(a.accent?" is-accent":"")},label),on?icon("tick","i-sm"):i===0?h("span",{class:"swap-recommend"},"Лучшее совпадение"):null),
+          h("b",{class:"swap-name"},x.name),
+          h("span",{class:"swap-meta"},(a.equipment||[]).map(k=>SWAP_EQ[k]||k).join(" / ")+(a.accent?" · основная: "+MUSCLE(x.primaryMuscle):"")),
+          h("span",{class:"swap-dose"},h("b",null,setsForWeek(x.sets,c.week)+NB+"×"+NB+x.reps),h("small",null,"Нед. "+item.changes.map(t=>t.week).join(", "))),
+          a.accent?h("span",{class:"swap-context"},"Многосуставное движение: нагрузка распределяется между мышцами."):null
+        ],function(){selected=item.id;redraw(true);},{"aria-pressed":String(on),"data-fk":"swap-option-"+item.id});
+      })):h("div",{class:"swap-empty"},h("b",null,"Подходящих замен нет"),h("p",null,"Не предлагаем движения, которые нарушают твои ограничения, уже есть в этом дне или меняют выполненную тренировку. Оставь исходное упражнение или пересмотри инвентарь в настройках.")),
+      chosen?h("div",{class:"swap-preview",role:"status"},h("b",null,"Как изменится план"),
+        chosen.changes.map(c=>h("div",{class:"swap-preview-row"},h("span",null,"Неделя "+c.week),
+          h("span",null,setsForWeek(c.before.sets,c.week)+" × "+c.before.reps+" → "+setsForWeek(c.x.sets,c.week)+" × "+c.x.reps))),
+        h("p",{class:"fine"},"Сохраняем целевой объём в подходах. Фактическое усилие зависит от веса и техники; не переноси прежний рабочий вес автоматически.")):null),
+      h("div",{class:"swap-actions"},
+        chosen?h("div",{class:"swap-selection-summary"},h("b",null,chosen.changes[0].x.name),
+          h("span",null,setsForWeek(chosen.changes[0].before.sets,chosen.changes[0].week)+" × "+chosen.changes[0].before.reps+" → "+setsForWeek(chosen.changes[0].x.sets,chosen.changes[0].week)+" × "+chosen.changes[0].x.reps)):null,
+        btn("btn btn-primary","Применить замену",function(){
+          if(busy)return;
+          var fresh=choices().find(a=>a.id===selected);
+          if(!fresh){redraw(true);return;}
+          fresh.changes.forEach(function(c){
+            var key=swapKey(c.week,di,slot);
+            if(c.x.id===base.id)delete S.swaps[key];else S.swaps[key]={base:base.id,x:c.x};
+            if(c.week===S.week&&di===S.day&&S.focus===c.before.id)S.focus=c.x.id;
+          });
+          refreshRestNext();save();closeSheet(true);
+          if(route().startsWith("ex/"))go("");reveal="auto";render();announce("Замена сохранена");
+        },{disabled:!chosen?true:null,"data-fk":"swap-apply"}),
+        btn("btn btn-quiet","Отмена",function(){closeSheet();})));
+  }
+  openSheet(view,"Конструктор упражнений");
 }
 
 /* ---------- screens: program ---------- */
@@ -1649,17 +1768,27 @@ function renderProgram(root){
         h("span",{class:"phase-weeks"}, f.from===f.to ? String(f.from) : f.from+"–"+f.to),
         h("div",null, h("b",null,f.name), h("p",null,f.text)));
     }))));
-  root.appendChild(h("section",{class:"group"},
-    h("h2",{class:"section-title"},"Дни"),
-    prog.days.map(function(d){
+  root.appendChild(h("section",{class:"group constructor-plan"},
+    h("h2",{class:"section-title"},"Конструктор программы"),
+    h("p",{class:"fine constructor-lead"},"Неделя "+S.week+" · выбери упражнение, чтобы подобрать альтернативу. Выполненные подходы не меняются."),
+    prog.days.map(function(d,di){
+      var full=dayExercises(di,S.week), active=planFor(di,S.week).map(q=>q.x.id);
       return h("div",{class:"day-plan"},
         h("h3",null,d.name),
-        h("ul",null, d.exercises.map(function(x){ return h("li",null, h("span",null,x.name), h("b",null, x.sets+NB+"×"+NB+x.reps)); })));
+        h("ul",null,full.map(function(x,slot){
+          var on=active.includes(x.id);
+          return h("li",{class:"constructor-item"},btn("constructor-line",[
+            h("span",null,h("b",null,x.name),h("small",null,on?MUSCLE(x.muscle):"В другой фазе цикла · "+MUSCLE(x.muscle))),
+            h("span",{class:"constructor-prescription"},(on?setsForWeek(x.sets,S.week):x.sets)+NB+"×"+NB+x.reps,icon("next","i-sm"))],
+            function(){openConstructor(di,slot);},{"aria-label":"Заменить: "+x.name,"data-fk":"swap-"+di+"-"+slot}));
+        })));
     })));
-  var vol=prog.weeklyVolume, keys=Object.keys(vol).filter(function(k){ return vol[k]>0; }).sort(function(a,b){ return vol[b]-vol[a]; });
+  var vol={};
+  prog.days.forEach(function(_,di){planFor(di,S.week).forEach(function(q){vol[q.x.muscle]=(vol[q.x.muscle]||0)+q.n;});});
+  var keys=Object.keys(vol).filter(function(k){return vol[k]>0;}).sort(function(a,b){return vol[b]-vol[a];});
   var mx=keys.length ? vol[keys[0]] : 1;
   root.appendChild(h("section",{class:"group"},
-    h("h2",{class:"section-title"},"Подходов в неделю"),
+    h("h2",{class:"section-title"},"Подходов в неделю "+S.week),
     h("div",{class:"volume"}, keys.map(function(k){
       return h("div",{class:"vol"}, h("span",{class:"vol-name"}, MUSCLE(k)), h("span",{class:"vol-bar","aria-hidden":"true"}, h("i",{style:"transform:scaleX("+(vol[k]/mx).toFixed(3)+")"})), h("b",{class:"vol-n"}, vol[k]));
     }))));
@@ -2187,7 +2316,12 @@ function wizNext(){
     if(bad) try{ bad.focus({preventScroll:false}); }catch(e){ bad.focus(); }
     return;
   }
-  if(S.edit){ applyEdit(id); return; }
+  if(S.edit){
+    if(PROGRAM_STEPS[id]&&Object.keys(S.swaps).length){
+      confirmSheet({title:"Пересобрать программу?",text:"Изменение тренировочных настроек обновит подбор упражнений и сбросит индивидуальные замены. История подходов сохранится.",ok:"Пересобрать", cancel:"Отмена",onOk:function(){applyEdit(id);}});
+    }else applyEdit(id);
+    return;
+  }
   if(S.wq<FLOW.length-1){ S.wq++; save(); render(); return; }
   finishWizard();
 }
@@ -2202,6 +2336,7 @@ function wizBack(){
 function upperSplitValid(u, days){ return !!u && FORGE.splitOptionsFor(days, false).indexOf(u)>=0; }
 function buildProgram(p){
   var split=p.scheme==="upper" ? (upperSplitValid(p.upperSplit, p.days) ? p.upperSplit : "upper") : (p.scheme||"auto");
+  S.swaps={};
   S.program=FORGE.generateProgram({level:p.level, days:p.days, minutes:p.minutes, goal:p.goal, legs:p.scheme!=="upper",
     emphasis:p.emphasis||[], equipment:p.equipment, limits:p.limits||[], split:split});
 }

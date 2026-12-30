@@ -5,12 +5,15 @@ from pathlib import Path
 from threading import Thread
 from tempfile import TemporaryDirectory
 import shutil
-import os, subprocess
+import os, subprocess, re
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-old = {path: subprocess.check_output(["git", "show", "f102ace:"+path], cwd=root)
+new_cache=int(re.search(r":v(\d+)",(root/"sw.js").read_text()).group(1))
+old_commit=os.getenv("FORGE_OLD_COMMIT","f102ace")
+old = {path: subprocess.check_output(["git", "show", old_commit+":"+path], cwd=root)
        for path in ("index.html", "sw.js")}
+old_cache=int(re.search(rb":v(\d+)",old["sw.js"]).group(1))
 temporary=TemporaryDirectory(prefix="forge-upgrade-")
 stage=Path(temporary.name)
 for name in ("manifest.webmanifest","icon.svg","icon-192.png","icon-512.png","apple-touch-icon-180.png","favicon.svg","favicon-64.png"):
@@ -19,6 +22,7 @@ shutil.copytree(root/"guides",stage/"guides")
 def stage_version(legacy):
     for name in old:
         (stage/name).write_bytes(old[name] if legacy else (root/name).read_bytes())
+        if legacy: os.utime(stage/name,(1700000000,1700000000))
 
 class Handler(SimpleHTTPRequestHandler):
     def log_message(self, *_): pass
@@ -65,7 +69,7 @@ try:
                 page.locator(".view-food").wait_for()
             def cache_v(v):
                 page.wait_for_function("async v=>(await caches.keys()).includes('forge-shell:/:v'+v)",arg=v)
-            cache_v(30)
+            cache_v(old_cache)
             page.get_by_role("button",name="Пропустить разминку",exact=True).click()
             page.locator('[data-fk="act-ohp-w"]').click()
             def press(value):page.locator(f'[data-fk="key-{value}"]').click()
@@ -76,19 +80,18 @@ try:
             page.wait_for_function("()=>document.querySelector('.guide-settings [role=status]').textContent.includes('Готово')",timeout=30000)
             assert page.evaluate("async()=>!!(await (await caches.open('forge-guides-v32')).match(location.origin+'/guides/v32/ohp.mp4'))")
             food()
-            assert "без морепродуктов" in page.locator(".head-sub").inner_text()
+            assert ("без морепродуктов" if old_cache==30 else "без ракообразных и моллюсков") in page.locator(".head-sub").inner_text()
             for _ in range(2):click("Другое меню")
             assert state()["nutI"]==2
             assert any(i["id"]=="tuna_can" for m in state()["nutrition"]["day"]["meals"] for i in m["items"])
             before={k:state()[k] for k in history_keys}
 
-            page.evaluate("window.__oldController=navigator.serviceWorker.controller")
             stage_version(False)
             page.evaluate("navigator.serviceWorker.getRegistration().then(r=>r.update()).then(()=>true)")
-            cache_v(31)
-            page.wait_for_function("async()=>!(await caches.keys()).includes('forge-shell:/:v30')")
-            page.wait_for_function("()=>navigator.serviceWorker.controller!==window.__oldController && navigator.serviceWorker.controller?.state==='activated'")
-            assert page.evaluate("""async()=>{const c=await caches.open('forge-shell:/:v31');const r=await c.match(location.origin+'/index.html');return r&&(await r.text()).includes('allergy-clarification')}""")
+            cache_v(new_cache)
+            page.wait_for_function("async v=>!(await caches.keys()).includes('forge-shell:/:v'+v)",arg=old_cache)
+            page.wait_for_function("async()=>{const r=await navigator.serviceWorker.getRegistration();return r?.active?.state==='activated'&&!r.installing&&!r.waiting;}")
+            page.wait_for_function("""async v=>{const n='forge-shell:/:v'+v; if(!(await caches.keys()).includes(n))return false; const c=await caches.open(n);const r=await c.match(location.origin+'/index.html');return r&&(await r.text()).includes(v>=32?'exercise-constructor':'allergy-clarification')}""",arg=new_cache)
             # Open a new page under the same browser storage; leave the previous
             # page intact until the context closes to avoid WebKit runner hangs.
             page=ctx.new_page();page.set_default_timeout(12000);page.on("pageerror",lambda e:errors.append(str(e)))
@@ -96,6 +99,7 @@ try:
             page.locator(".allergy-clarification").wait_for()
             assert "без ракообразных и моллюсков" in page.locator(".head-sub").inner_text()
             assert state()["profile"]["restrictions"]==["shellfish"]
+            if new_cache>=32: assert state()["swaps"]=={}
             for width in (320,390):
                 page.set_viewport_size({"width":width,"height":844})
                 assert page.locator(".allergy-clarification").is_visible()
@@ -122,7 +126,7 @@ try:
                 click("Другое меню")
             assert {k:state()[k] for k in history_keys}==before
             assert not errors,errors
-            print(engine,"v2.5.0 -> v2.5.1 same-install, history, offline guide and independent fish exclusion PASS",flush=True)
+            print(engine,f"shell v{old_cache} -> v{new_cache}, same install, history, offline guide and independent fish exclusion PASS",flush=True)
             ctx.close();browser.close()
 finally:
     httpd.shutdown();temporary.cleanup()

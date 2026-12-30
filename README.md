@@ -18,7 +18,13 @@ Screenshots use a fictional example profile.
 
 </div>
 
-## Latest update · v2.5.1
+## Latest update · v2.6.0
+
+- Exercise constructor on the workout card and program view: replace an exercise for a single session or remaining eligible weeks. Alternatives account for target muscle, training goal, experience, available equipment, health restrictions and duplicates.
+- Recalculates reps, working sets and rest/warm-up type; preserves the planned target-muscle set budget (an estimate, not guaranteed physiological equivalence). Logged sets and completed days are not changed, and loads are not copied between different exercises.
+- Restoring the original exercise is possible. Rebuilding the whole program from training settings resets individual replacements after confirmation. The constructor and saved choices work offline.
+
+## v2.5.1
 
 - Clarified the combined crustacean and mollusc exclusion: fish is a separate choice. Existing selections are preserved, with a visible reminder for profiles that only selected shellfish. Always check ingredient labels and possible allergen cross-contact.
 - FORGE 2.5 includes 58 exercise guides with optional offline downloads, reversible warm-up skipping, typed workout durations and an estimated energy expenditure breakdown. [Release notes](https://github.com/feadal/forge/releases/tag/v2.5.1).
@@ -129,7 +135,7 @@ To regenerate assets from a Blender export, run `node tools/import-guides.cjs ..
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-shell:<scope>:v31) and push handling
+sw.js                      offline cache (forge-shell:<scope>:v32) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library

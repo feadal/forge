@@ -360,6 +360,76 @@ function repScheme(goal, ex, isMain){
 }
 
 // How many exercises a muscle's sets for one session are split into.
+// A single eligibility filter is used by generation and the constructor.
+function exerciseEligibility(input){
+  input=input||{};
+  const equipment=new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
+  const limits=(input.limits||[]).filter(k=>Object.hasOwn(LIMITS,k)).map(k=>LIMITS[k]);
+  const banned=new Set(limits.flatMap(l=>l.ban));
+  return {limits, equipment, allows:e=>e.eq.some(k=>equipment.has(k))&&!banned.has(e.id)&&!(e.skilled&&input.level==="beg")};
+}
+function applyExerciseLimits(x,limits){
+  limits.forEach(l=>{
+    if(l.edit&&l.edit[x.id])Object.assign(x,l.edit[x.id]);
+    if(l.reps&&l.reps[x.muscle])x.reps=l.reps[x.muscle];
+  });
+  return x;
+}
+function exerciseById(id){
+  const e=EX.find(e=>e.id===id);
+  if(!e)return null;
+  const rs=repScheme("hyp",e,false);
+  return {id:e.id,name:e.n,muscle:e.m,sets:3,reps:rs.reps,rir:rs.rir,cue:e.cue,stretch:!!e.stretch,type:e.t,eq:e.eq.slice()};
+}
+// Only substantial hip-extension movements can substitute for a glute slot
+// despite a different catalogue primary muscle. Never use a generic secondary
+// muscle tag as a 1:1 substitute (e.g. chest press for direct triceps work).
+const GLUTE_ACCENT=new Set(["rdl","kb_rdl","bulgarian_split","kb_reverse_lunge","back_squat","leg_press","hack_squat","kb_goblet_squat"]);
+function exerciseAlternatives(input, current, other, context){
+  input=input||{};context=context||{};other=other||[];
+  if(!current||!EX.some(e=>e.id===current.id)||((input.redflags||[]).length))return [];
+  const {limits,equipment,allows}=exerciseEligibility(input);
+  if(limits.some(l=>l.must===current.id))return [];
+  const old=EX.find(e=>e.id===current.id), target=current.muscle;
+  if((input.legs===false||input.scheme==="upper")&&GROUP.legs.includes(target))return [];
+  const original=context.original||current, base=clamp(Number(original.sets)||2,1,5);
+  const maintaining=input.goal==="maintain";
+  const cap=maintaining?Math.floor(sessionCap(input.minutes)*.75):sessionCap(input.minutes);
+  const used=other.reduce((sum,e)=>sum+(Number(e.sets)||0),0);
+  const main=context.main!==false;
+  const occupied=new Set(other.map(x=>x.id));
+  const result=[];
+  for(const e of EX){
+    if(e.id===current.id||occupied.has(e.id)||!allows(e))continue;
+    // Do not introduce a second version of a movement already assigned to
+    // the same catalogue muscle (e.g. barbell RDL + kettlebell RDL).
+    // If that overlap was already in the original slot, allow equipment swaps.
+    if((e.pat!==old.pat||e.m!==old.m)&&other.some(x=>{
+      const def=EX.find(y=>y.id===x.id);
+      return def&&def.pat===e.pat&&def.m===e.m;
+    }))continue;
+    const accent=e.m!==target;
+    if(accent&&!(target==="glutes"&&GLUTE_ACCENT.has(e.id)&&e.sec?.includes("glutes")))continue;
+    // Ballistic swings are not a controlled strength/hypertrophy equivalent.
+    if(e.skilled&&old.pat!==e.pat)continue;
+    if(input.goal==="str"&&main&&old.t==="comp"&&e.t!=="comp")continue;
+    // Preserve the allocated target-group work sets. An additional set for a
+    // less direct movement is optional only within the existing session budget.
+    // Repeated replacements always use the original slot, not the last increase.
+    let sets=base;
+    if(!maintaining&&(accent||(old.t==="comp"&&e.t==="iso"))&&sets<5&&used+sets+1<=cap)sets++;
+    const rs=repScheme(input.goal||"hyp",e,main);
+    const x=applyExerciseLimits({id:e.id,name:e.n,muscle:target,sets,reps:rs.reps,rir:rs.rir,cue:e.cue,stretch:!!e.stretch,type:e.t,
+      eq:e.eq.slice(),primaryMuscle:e.m,secondaryMuscles:(e.sec||[]).slice()},limits);
+    const samePattern=e.pat===old.pat, sameType=e.t===old.t;
+    // An unchanged base count is valid even when legacy generator caps were
+    // exceeded by a minimum-set floor. Never add beyond that time budget.
+    const score=(accent?0:100)+(samePattern?30:0)+(sameType?10:0);
+    result.push({exercise:x,accent,samePattern,sameType,score,equipment:e.eq.filter(k=>equipment.has(k))});
+  }
+  return result.sort((a,b)=>b.score-a.score||a.exercise.name.localeCompare(b.exercise.name,"ru"));
+}
+
 function exCount(nsets){ return nsets<=5?1 : nsets<=9?2 : 3; }
 
 // pool holds only safe moves for this muscle (banned ones never come back).
@@ -401,15 +471,12 @@ function generateProgram(input){
   // presses and pulls already load the arms.
   const priority = maintaining ? ["quads","chest","lats","hams","upback","glutes","sdelt","calves","core","rdelt","triceps","biceps","traps"]
     : ["quads","chest","lats","upback","hams","glutes","sdelt","triceps","biceps","rdelt","calves","traps","core"];
-  const eqSet = new Set(input.equipment && input.equipment.length ? input.equipment : ["bb","db","cable","machine","bw","kb"]);
-  const lims = (input.limits||[]).filter(k=>Object.hasOwn(LIMITS,k)).map(k=>LIMITS[k]);
-  const banned = new Set();
-  lims.forEach(L=> L.ban.forEach(id=>banned.add(id)));
+  const {limits:lims,allows} = exerciseEligibility(input);
 
   // Safe moves per muscle. A muscle takes one exercise per movement pattern, three at most.
   const pool = {}, pats = {};
   MUSCLES.forEach(m=>{
-    pool[m] = EX.filter(e=> e.m===m && e.eq.some(x=>eqSet.has(x)) && !banned.has(e.id) && !(e.skilled && input.level==="beg"));
+    pool[m] = EX.filter(e=> e.m===m && allows(e));
     pats[m] = Math.min(3, new Set(pool[m].map(e=>e.pat)).size);
   });
   const live = (m)=> vol[m]>0 && pats[m]>0;
@@ -521,10 +588,7 @@ function generateProgram(input){
       const w = sess[di].w[m];
       pickExercises(pool[m], w, Math.min(sess[di].slot[m], exCount(w)), usedPat, input.goal, di, must[m]).forEach(x=> items.push(x));
     });
-    lims.forEach(L=> items.forEach(x=>{
-      if(L.edit && L.edit[x.id]) Object.assign(x, L.edit[x.id]);
-      if(L.reps && L.reps[x.muscle]) x.reps = L.reps[x.muscle];
-    }));
+    items.forEach(x=>applyExerciseLimits(x,lims));
     return {key:d.name, name:d.name, exercises:items};
   });
 
@@ -585,4 +649,4 @@ function buildNotes(input, thin){
   return notes;
 }
 
-if(typeof module!=="undefined") module.exports = {generateProgram, MUSCLE_RU, MUSCLES, EX, LIMITS, SPLIT_TPL, splitOptionsFor};
+if(typeof module!=="undefined") module.exports = {generateProgram, MUSCLE_RU, MUSCLES, EX, LIMITS, SPLIT_TPL, splitOptionsFor, exerciseAlternatives, exerciseById};

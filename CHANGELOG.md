@@ -2,6 +2,12 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## v2.6.0 · конструктор упражнений
+
+- Персональные замены на один день или оставшиеся недели с фильтрами исходного генератора и защитой уже выполненных подходов.
+- Повторы, подходы и отдых пересчитываются; показывается сравнение плана до и после. Можно вернуть оригинал. Для многосуставных альтернатив явно указан целевой акцент и основная мышца.
+- Обновлены недельные объёмы, ссылки на технику, офлайн-загрузка личной программы и отображение истории заменённых упражнений.
+
 ## 30 декабря 2026 · v2.5.1
 
 - «Все морепродукты» переименованы в «Ракообразные и моллюски». Рыба исключается отдельным пунктом.
@@ -73,6 +79,12 @@
 ---
 
 ## English
+
+### v2.6.0 · exercise constructor
+
+- Per-session or remaining-week substitutions with the generator's eligibility filters and protection for recorded sets.
+- Revised reps, sets and rest; before/after preview and original-exercise restore. Compound alternatives disclose the target emphasis and primary muscle.
+- Updated weekly volumes, exercise-guide entry points, offline program downloads and history display.
 
 ### December 30, 2026 · v2.5.1
 

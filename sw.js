@@ -1,4 +1,4 @@
-const CACHE='forge-shell:'+new URL(self.registration.scope).pathname+':v31';
+const CACHE='forge-shell:'+new URL(self.registration.scope).pathname+':v32';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-192.png','./icon-512.png','./apple-touch-icon-180.png','./favicon.svg','./favicon-64.png'];
 const NETWORK_WAIT=3000;
 const scope=new URL(self.registration.scope);
