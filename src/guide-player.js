@@ -88,7 +88,7 @@ function clearGuides(){
   try{return caches.delete(GUIDE_CACHE).catch(()=>false);}catch(_){return false;}
 }
 function guideSettings(){
-  const all=Object.keys(GUIDE_NAMES),plan=[...new Set(Array.from({length:9-S.week},(_,i)=>S.week+i).flatMap(w=>S.program.days.flatMap((_,di)=>dayExercises(di,w).map(e=>e.id))))].filter(id=>all.includes(id));
+  const all=Object.keys(GUIDE_NAMES),plan=[...new Set(Array.from({length:9-S.week},(_,i)=>S.week+i).flatMap(w=>S.program.days.flatMap((_,di)=>dayExercises(di,w).filter(exactGuide).map(e=>e.id))))].filter(id=>all.includes(id));
   const status=h("p",{class:"fine",role:"status"});
   const section=h("section",{class:"group"},h("h2",{class:"section-title"},"Техника без интернета"),status);
   const buttons=[];

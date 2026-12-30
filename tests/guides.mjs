@@ -8,6 +8,20 @@ import {guideReply} from "../worker/src/guides.js";
 const env={GUIDE_NAMES};
 vm.runInNewContext(read("src/guide-choice.js","utf8"),env);
 const pick=(...args)=>JSON.parse(JSON.stringify(env.guideChoice(...args)));
+for(const [q,id] of [
+  ["Как делать жим лёжа узким хватом? Покажи технику.","close_grip_bench"],
+  ["Как правильно делать присед в гакке?","hack_squat"],
+  ["Как делать приседания с гирей?","kb_goblet_squat"],
+  ["Как делать жим лёжа на наклонной с гантелями?","inc_db_press"]
+]){
+  assert.deepEqual(pick(q).ids,[id]);
+  assert.deepEqual(pick(q,null,"Смотри технику",[{id,focus:"elbow"}]),{ids:[id],focus:"elbow"});
+}
+assert.equal(pick("Как делать жим лёжа узким хватом?").focus,"elbow");
+assert.deepEqual(pick("Покажи присед с одной гирей",null,"",[{id:"kb_goblet_squat"}]).ids,["kb_goblet_squat"]);
+assert.deepEqual(pick("Покажи жим штанги лёжа",null,"",[{id:"hack_squat"}]).ids,["flat_bb_bench"]);
+assert.deepEqual(pick("Покажи присед со штангой на ящик",null,"",[{id:"back_squat"}]).ids,[]);
+assert.deepEqual(pick("Покажи жим лёжа узким хватом, куда ставить кисти?",null,"",[{id:"close_grip_bench",focus:"elbow"}]).focus,"wrist");
 assert.equal(engine.EX.length,58);
 for(const {id,n} of engine.EX){
   assert.equal(GUIDE_NAMES[id],n);

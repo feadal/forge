@@ -24,10 +24,101 @@ function load(){
   // Damaged data is not a storage problem: keep a copy aside and start clean, saving as usual.
   catch(e){ try{ localStorage.setItem(KEY+"_broken", r); }catch(e2){} return null; }
 }
+// Compare revisions while holding the same lock in all tabs. Only the latest
+// snapshot in a burst needs writing. A stale snapshot never becomes the baseline.
+var queued=null, writing=false, resetPending=false, conflictTimer;
+function storedState(){
+  var raw=localStorage.getItem(KEY);
+  try{ return JSON.parse(raw); }catch(e){ return null; }
+}
+function adoptState(next, conflict){
+  var reset=!next || next.resetId!==S.resetId;
+  var tab=S.tab, editing=pad && pad.dirty;
+  closeSheet(true);
+  S=normalize(next || fresh());
+  if(reset){
+    clearChatData(); go("");
+    try{ sessionStorage.removeItem(KEY+"_tab"); }catch(e){}
+  }else if(S.step==="app") S.tab=tab;
+  if(!S.session)dropAwake();
+  pushGen++; pushInflight=false; pushTestEnd=null;
+  pushWantedEnd=S.restPushServerEnd||null; pushSynced=!S.restPushCancelPending;
+  applyTheme(); render();
+  if((conflict || editing) && !reset){
+    var t=$("toast");
+    clearTimeout(conflictTimer);
+    t.textContent="Данные изменились в другом окне. Проверь последнюю запись и повтори ввод.";
+    t.className="is-show is-sticky";
+    conflictTimer=setTimeout(function(){ if(storageOk)t.className=""; },6500);
+  }
+}
+function refreshState(){
+  if(!storageOk || writing)return;
+  var next;
+  try{ next=storedState(); }catch(e){ return; }
+  if(next?.rev!==S.rev || next?.resetId!==S.resetId)adoptState(next,false);
+}
+// WebKit can grant a Web Lock before a different process sees the latest
+// localStorage change. A transactional revision marker closes that gap.
+// The journal itself stays exclusively in forge_v2, never in IndexedDB.
+var revisionDB;
+function openRevisionDB(){
+  if(!revisionDB)revisionDB=new Promise(function(resolve,reject){
+    var req=indexedDB.open(KEY+"_sync",1);
+    req.onupgradeneeded=function(){ req.result.createObjectStore("revision"); };
+    req.onsuccess=function(){
+      var db=req.result;
+      db.onversionchange=function(){ db.close(); revisionDB=null; };
+      resolve(db);
+    };
+    req.onerror=req.onblocked=reject;
+  });
+  return revisionDB;
+}
+async function serializeSave(){
+  try{
+    var db=await openRevisionDB();
+    await new Promise(function(resolve,reject){
+      var tx=db.transaction("revision","readwrite"), store=tx.objectStore("revision");
+      var req=store.get(KEY);
+      tx.oncomplete=resolve;
+      tx.onabort=reject;
+      req.onsuccess=function(){ commitState(store,req.result); };
+    });
+  }catch(e){
+    // Private mode and restricted storage may only support localStorage.
+    if(writing)commitState();
+  }
+}
+function commitState(store,marker){
+  var draft=JSON.parse(queued), reset=resetPending;
+  queued=null; writing=false; resetPending=false;
+  try{
+    var current=storedState();
+    var consumed=S.rev && marker?.previous===S.rev;
+    if(!reset && (consumed || current?.rev!==S.rev || current?.resetId!==S.resetId)){
+      adoptState(current,true);
+      return;
+    }
+    draft.rev=newId();
+    localStorage.setItem(KEY,JSON.stringify(draft));
+    S.rev=draft.rev;
+    if(store)store.put({previous:current?.rev},KEY);
+  }catch(e){ mem=S; if(storageOk){ storageOk=false; storageWarning(); } }
+}
 function save(skipPush){
-  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
-  catch(e){ mem=S; if(storageOk){ storageOk=false; storageWarning(); } }
+  queued=JSON.stringify(S);
+  if(!writing){
+    writing=true;
+    if(navigator.locks)navigator.locks.request(KEY,serializeSave).catch(function(){ if(writing)commitState(); });
+    else serializeSave();
+  }
   if(!skipPush && typeof pushSynced==="boolean")syncRestPush(false);
+}
+// Navigation is private to the tab and cannot overwrite a workout.
+function selectTab(tab){
+  S.tab=tab;
+  try{ sessionStorage.setItem(KEY+"_tab",tab); }catch(e){}
 }
 // Theme: "auto" follows the phone; "light" or "dark" pins it. The page head applies it before first paint.
 var THEME_BAR={light:"#F7F8FA", dark:"#0E1116"};
@@ -54,6 +145,13 @@ function normalize(s){
   return s;
 }
 var S=normalize(load()||fresh());
+try{
+  var savedTab=sessionStorage.getItem(KEY+"_tab");
+  if(S.step==="app" && ["train","food","progress"].includes(savedTab))S.tab=savedTab;
+}catch(e){}
+window.addEventListener("storage",function(e){ if(e.key===KEY || e.key===null)refreshState(); });
+window.addEventListener("pageshow",refreshState);
+document.addEventListener("visibilitychange",function(){ if(!document.hidden)refreshState(); });
 
 /* ---------- small helpers ---------- */
 
@@ -510,7 +608,7 @@ function schemeName(p){
 }
 function splitTitle(){
   var sch=S.profile && S.profile.scheme;
-  if(sch && sch!=="auto" && SCHEME_RU[sch]) return schemeName(S.profile);
+  if(!S.program.meta.adapted && sch && sch!=="auto" && SCHEME_RU[sch]) return schemeName(S.profile);
   return shortSplit(S.program.meta.split).replace(/\s*×\d+$/,"")
     .replace(/Пуш\s*\/\s*Пул\s*\/\s*Ноги/,"Жим, тяга, ноги")
     .replace(/\+\s*Верх\s*\/\s*Низ/,"+ верх и низ")
@@ -781,7 +879,7 @@ function undoFinish(){
   var u=S.undo; if(!u) return;
   S.sessions.pop();
   S.session=u.session; S.week=u.week; S.day=u.day; S.focus=u.focus;
-  S.undo=null; S.summary=null; S.step="app"; S.tab="train";
+  S.undo=null; S.summary=null; S.step="app"; selectTab("train");
   keepAwake(); save(); render(); tick();
 }
 
@@ -790,20 +888,25 @@ function doneDays(w){
   S.sessions.forEach(function(x){ if(x.week===w && (x.cycle||1)===S.cycle) set[x.day]=true; });
   return set;
 }
+function playableDay(d){ return !!(d && d.exercises.length); }
 function advance(w, di){
   var n=S.program.days.length, done=doneDays(w);
   S.focus=null;
   for(var i=1;i<=n;i++){
     var d=(di+i)%n;
-    if(!done[d]){ S.week=w; S.day=d; return; }
+    if(playableDay(S.program.days[d]) && !done[d]){ S.week=w; S.day=d; return; }
   }
   // The week is done: open the first day of a later week that is not done yet.
   for(var ww=w+1; ww<=8; ww++){
     var dd=doneDays(ww);
-    for(var j=0;j<n;j++) if(!dd[j]){ S.week=ww; S.day=j; return; }
+    for(var j=0;j<n;j++) if(playableDay(S.program.days[j]) && !dd[j]){ S.week=ww; S.day=j; return; }
   }
 }
-function cycleDone(){ if(S.week<8) return false; var d=doneDays(8); return S.program.days.every(function(_,i){ return d[i]; }); }
+function cycleDone(){
+  if(S.week<8 || !S.program.days.some(playableDay))return false;
+  var d=doneDays(8);
+  return S.program.days.every(function(day,i){ return !playableDay(day) || d[i]; });
+}
 
 /* ---------- navigation ---------- */
 
@@ -1085,7 +1188,7 @@ function renderDock(){
   root.appendChild(h("nav",{class:"tabbar", "aria-label":"Разделы"}, tabs.map(function(t){
     var on=S.tab===t[0];
     return h("button",{class:"tab"+(on?" is-on":""), type:"button", "aria-current":on?"page":null,
-      onclick:function(){ S.tab=t[0]; save(); if(route()) go(""); else render(); }}, icon(on ? t[2]+"On" : t[2]), h("span",null,t[1]));
+      onclick:function(){ selectTab(t[0]); if(route()) go(""); else render(); }}, icon(on ? t[2]+"On" : t[2]), h("span",null,t[1]));
   })));
   if(S.session || S.rest) tick();
   restEnter=false;
@@ -1164,6 +1267,8 @@ function pageHead(title, sub, opts){
 }
 
 function renderTrain(root){
+  // Preserve day indices referenced by logs and substitutions in older plans.
+  if(!S.session && !playableDay(S.program.days[S.day]))advance(S.week,-1);
   if(cycleDone()){
     root.appendChild(pageHead("Цикл пройден", "8 недель позади", {action:headAct()}));
     root.appendChild(h("section",{class:"empty"},
@@ -1221,13 +1326,17 @@ function exRow(p, selected){
 }
 
 function setLabel(si){ return si==="w" ? "Разминка" : String(si+1); }
+function exactGuide(x){
+  return Object.hasOwn(GUIDE_NAMES,x.id) && GUIDE_NAMES[x.id]===x.name;
+}
+var NO_VARIANT_GUIDE="Для этого варианта пока нет видео.";
 function exOpen(p){
   var x=p.x;
   var sec=h("section",{class:"cur", "aria-label":"Текущее упражнение: "+x.name});
   sec.appendChild(h("div",{class:"cur-row"},
     h("button",{class:"cur-title", type:"button", "data-fk":"ex-"+x.id, onclick:function(){ go("ex/"+x.id); }}, x.name, NB, icon("next","i-sm")),
     h("span",{class:"cur-tg"}, x.reps)));
-  if(Object.hasOwn(GUIDE_NAMES,x.id)){
+  if(exactGuide(x)){
     var guideWrap=h("div",{class:"cur-guide"});
     function guideEntry(){
       var guide=guideButton(x.id,null,false,"Техника в 3D");
@@ -1237,7 +1346,7 @@ function exOpen(p){
       guideWrap.replaceChildren(guide,hide);
     }
     guideEntry(); sec.appendChild(guideWrap);
-  }
+  }else sec.appendChild(h("p",{class:"cue"},[x.cue,NO_VARIANT_GUIDE].filter(Boolean).join(" ")));
   var slot=dayExercises(S.day,S.week).findIndex(e=>e.id===x.id);
   if(slot>=0) sec.appendChild(btn("swap-entry",[icon("again","i-sm"),"Заменить упражнение",icon("next","i-sm")],
     function(){openConstructor(S.day,slot);},{"data-fk":"swap-current"}));
@@ -1335,6 +1444,7 @@ function openDayPicker(){
         h("div",{class:"week-step-label"}, h("b",null,"Неделя"+NB+S.week), h("span",null, phase(S.week).name)),
         btn("icon-btn", icon("next"), function(){ if(S.week<8){ S.week++; S.focus=null; save(); renderSheet(); } }, {"aria-label":"Следующая неделя", disabled:S.week>=8?true:null})),
       h("div",{class:"options", role:"radiogroup", "aria-label":"День"}, S.program.days.map(function(d, i){
+        if(!playableDay(d))return null;
         return h("button",{class:"option"+(i===S.day?" is-on":""), type:"button", role:"radio", "aria-checked":String(i===S.day),
             onclick:function(){ S.day=i; S.focus=null; save(); closeSheet(); }},
           h("span",{class:"option-label"}, d.name),
@@ -1366,7 +1476,7 @@ function renderSummary(root){
     })) : null,
     nextName ? h("p",{class:"sum-next"}, "Дальше: ", h("b",null, nextName)) : null));
   root.appendChild(h("div",{class:"bottom-action stack"},
-    btn("btn btn-primary", "Готово", function(){ S.step="app"; S.summary=null; S.undo=null; S.tab="train"; save(); render(); }),
+    btn("btn btn-primary", "Готово", function(){ S.step="app"; S.summary=null; S.undo=null; selectTab("train"); save(); render(); }),
     S.undo ? btn("link link-center", "Вернуться к тренировке", undoFinish) : null));
 }
 
@@ -1560,7 +1670,7 @@ function renderProgress(root){
       graph?h("span",{class:"hero-art paper-hero-chart",html:graph}):null,
       top.r?h("span",{class:"hero-cap"},"Лучший подход: "+setXR(top.w,top.r,ex)):null));
   } else {
-    root.appendChild(h("section",{class:"paper-empty"},h("span",{class:"paper-feature-icon"},icon("steps")),h("h2",null,"Первый рекорд впереди"),h("p",null,"Запиши рабочие подходы, чтобы увидеть график силы."),btn("btn btn-primary","К тренировке",function(){S.tab="train";save();render();})));
+    root.appendChild(h("section",{class:"paper-empty"},h("span",{class:"paper-feature-icon"},icon("steps")),h("h2",null,"Первый рекорд впереди"),h("p",null,"Запиши рабочие подходы, чтобы увидеть график силы."),btn("btn btn-primary","К тренировке",function(){selectTab("train");render();})));
   }
   var rest=bests.filter(function(o){return o!==top;}).slice(0,8);
   if(rest.length){
@@ -1625,8 +1735,9 @@ function renderExercise(root, id){
   if(x.cue) root.appendChild(h("p",{class:"cue"}, x.cue));
   if(f.active)root.appendChild(btn("swap-entry swap-details",[icon("again","i-sm"),"Заменить упражнение",icon("next","i-sm")],function(){openConstructor(f.di,f.slot);}));
 
-  if(Object.hasOwn(GUIDE_NAMES,x.id))root.appendChild(guideButton(x.id));
-  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name, id:x.id}); })));
+  if(exactGuide(x))root.appendChild(guideButton(x.id));
+  else root.appendChild(h("p",{class:"fine"},NO_VARIANT_GUIDE));
+  if(askOn()) root.appendChild(h("div",{class:"ask-link"}, btn("link", ["Спросить про упражнение", icon("next","i-sm")], function(){ openAsk({exercise:x.name, id:x.id, variant:!exactGuide(x), cue:x.cue}); })));
   var restV=restFor(x);
   root.appendChild(h("section",{class:"group"},
     h("div",{class:"stepper"},
@@ -1751,7 +1862,7 @@ function openConstructor(di,slot){
 
 function renderProgram(root){
   var prog=S.program, p=S.profile;
-  root.appendChild(pageHead("Программа", splitTitle()+" · "+p.days+NB+"×"+NB+p.minutes+NB+"мин", {back:true}));
+  root.appendChild(pageHead("Программа", splitTitle()+" · "+prog.days.filter(playableDay).length+NB+"×"+NB+p.minutes+NB+"мин", {back:true}));
   var vols=[], mxv=1;
   for(var w=1; w<=8; w++){ var t=0; prog.days.forEach(function(_, di){ planFor(di, w).forEach(function(q){ t+=q.n; }); }); vols.push(t); mxv=Math.max(mxv,t); }
   root.appendChild(h("figure",{class:"weeks", "aria-label":"Подходов в неделю по неделям цикла: "+vols.join(", ")},
@@ -1772,6 +1883,7 @@ function renderProgram(root){
     h("h2",{class:"section-title"},"Конструктор программы"),
     h("p",{class:"fine constructor-lead"},"Неделя "+S.week+" · выбери упражнение, чтобы подобрать альтернативу. Выполненные подходы не меняются."),
     prog.days.map(function(d,di){
+      if(!playableDay(d))return null;
       var full=dayExercises(di,S.week), active=planFor(di,S.week).map(q=>q.x.id);
       return h("div",{class:"day-plan"},
         h("h3",null,d.name),
@@ -1870,8 +1982,8 @@ function renderSettings(root){
     btn("btn btn-quiet is-danger", "Удалить все данные", function(){
       confirmSheet({title:"Удалить все данные?", text:"Программа, питание и история тренировок сотрутся с этого телефона.", ok:"Удалить", danger:true, onOk:function(){
         if(S.restPushEnabled)disableRestPush(false);
-        try{ localStorage.removeItem(KEY); localStorage.removeItem(KEY+"_broken"); }catch(e){}
-        clearGuides(); newChat(); setIdCookie(null); S=fresh(); mem=null; dropAwake(); applyTheme(); save(); go(""); render();
+        try{ localStorage.removeItem(KEY+"_broken"); sessionStorage.removeItem(KEY+"_tab"); }catch(e){}
+        clearGuides(); clearChatData(); setIdCookie(null); S=fresh(); S.resetId=newId(); resetPending=true; mem=null; dropAwake(); applyTheme(); save(); go(""); render();
       }});
     })));
   root.appendChild(h("p",{class:"fine about"}, "Программа, питание и история хранятся только на этом телефоне."+(PING_URL ? " Чтобы считать пользователей, раз в день уходит анонимный номер установки." : "")));
@@ -1924,6 +2036,10 @@ var ASK_ERR={offline:"Нет интернета.", net:"Сервер не отв
   blocked:"На это ответить не могу.", size:"Фото слишком большое.", fail:"Не получилось. Попробуй ещё раз."};
 // A new chat drops the conversation and any answer still on its way; the typed text and photo stay.
 function newChat(){ chat=[]; askErr=null; askBusy=false; askCtx=null; askGen++; }
+var photoGen=0;
+function clearChatData(){
+  newChat(); askDraft=""; askImg=null; photoGen++;
+}
 function askOn(){ return !!ASK_URL && S.ask!=="off"; }
 function askBtn(){ return btn("icon-btn", icon("ask"), function(){ openAsk(null); }, {"aria-label":"Спросить"}); }
 function headAct(){ return askOn() ? h("div",{class:"head-acts"}, askBtn(), gearBtn()) : gearBtn(); }
@@ -1936,13 +2052,15 @@ function openAsk(ctx){
 }
 // Photos are shrunk to 1024 px JPEG on the phone: faster to send, and far under the proxy limit.
 function pickPhoto(){
+  var gen=++photoGen;
   var inp=h("input",{type:"file", accept:"image/*", class:"sr-only", tabindex:"-1", "aria-hidden":"true"});
   inp.oncancel=function(){ inp.remove(); };
   inp.onchange=function(){
     var f=inp.files && inp.files[0]; inp.remove();
-    if(!f) return;
+    if(!f || gen!==photoGen)return;
     var url=URL.createObjectURL(f), img=new Image();
     img.onload=function(){
+      if(gen!==photoGen){ URL.revokeObjectURL(url); return; }
       var k=Math.min(1, 1024/Math.max(img.naturalWidth, img.naturalHeight)), c=document.createElement("canvas");
       c.width=Math.max(1, Math.round(img.naturalWidth*k)); c.height=Math.max(1, Math.round(img.naturalHeight*k));
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
@@ -1951,7 +2069,7 @@ function pickPhoto(){
       askImg={mime:"image/jpeg", data:d.slice(d.indexOf(",")+1), url:d}; askErr=null;
       render();
     };
-    img.onerror=function(){ URL.revokeObjectURL(url); askErr="Не получилось открыть фото."; render(); };
+    img.onerror=function(){ URL.revokeObjectURL(url); if(gen!==photoGen)return; askErr="Не получилось открыть фото."; render(); };
     img.src=url;
   };
   document.body.appendChild(inp);
@@ -1962,13 +2080,15 @@ function askSend(text){
   if(askBusy || (!q && !img)) return;
   var prior=chat.slice().reverse().find(m=>m.guides && m.guides.ids.length===1 && !m.guides.alternatives);
   var context=prior ? prior.guides.ids[0] : askCtx && askCtx.id;
+  var variant=!prior && askCtx && askCtx.variant && !guideMentions(q).some(id=>id!==context);
   var local=img ? null : guideChoice(q,context);
   function localAnswer(){
     if(!local || !local.ids.length || local.alternatives)return false;
     var id=local.ids[0], found=findExercise(id);
-    var cue=found && found.x.cue;
-    var a=cue || GUIDE_NAMES[id];
-    chat.push({r:"m",t:a,guides:local,local:true});
+    var adapted=variant && id===context;
+    var cue=adapted ? askCtx.cue : found && exactGuide(found.x) && found.x.cue;
+    var a=adapted ? [askCtx.exercise, cue, NO_VARIANT_GUIDE].filter(Boolean).join(" · ") : cue || GUIDE_NAMES[id];
+    chat.push({r:"m",t:a,guides:adapted ? null : local,local:true});
     announce(a);
     return true;
   }
@@ -1984,7 +2104,7 @@ function askSend(text){
     return;
   }
   var hist=chat.filter((m,i)=>!m.local && !(chat[i+1] && chat[i+1].local)).slice(-6).map(function(m){ return {r:m.r, t:m.r==="u" && m.img ? (m.t||"Фото блюда")+" [фото]" : m.t}; });
-  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:context && GUIDE_NAMES[context] || (askCtx && askCtx.exercise) || null, guides:!img};
+  var ctx={goal:S.profile ? GOAL_RU[S.profile.goal] : null, exercise:(prior && GUIDE_NAMES[context]) || (askCtx && askCtx.exercise) || null, guides:!img && !variant};
   chat.push({r:"u", t:q, img:img ? img.url : null});
   if(text==null) askDraft="";
   askImg=null; askBusy=true; askErr=null;
@@ -1997,7 +2117,7 @@ function askSend(text){
     if(gen!==askGen) return;
     askBusy=false;
     if(!err){
-      chat.push({r:"m",t:a,guides:img ? null : guideChoice(q,context,a,guides)});
+      chat.push({r:"m",t:a,guides:img || variant ? null : guideChoice(q,context,a,guides)});
       announce(a);
     } else if(!["net","timeout","offline","busy","limit","rate"].includes(err) || !localAnswer()){
       // Put the question back so nothing typed or picked is lost.
@@ -2049,7 +2169,7 @@ function renderAsk(root){
       h("span",{class:"paper-eyebrow"},"FORGE · ПОМОЩНИК"),
       h("h2",null,ex?"Разберём упражнение":"Чем помочь?"),
       h("p",null,ex?"Спроси про технику, нагрузку или замену упражнения.":"Спроси про тренировку, питание или восстановление.")));
-    var ideas=ex?[["bar","Как делать правильно?","Техника и 3D-анимация"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
+    var ideas=ex?[["bar","Как делать правильно?",askCtx.variant?"Техника упражнения":"Техника и 3D-анимация"],["again","Чем заменить?","Альтернативные упражнения"]]:[["bar","Сколько отдыхать между подходами?","Тренировки и восстановление"],["bowl","Что съесть перед тренировкой?","Питание"]];
     log.appendChild(h("div",{class:"paper-ask-ideas"},ideas.map(function(idea){
       return btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon(idea[0])),h("span",null,h("b",null,idea[1]),h("small",null,idea[2])),icon("next","i-sm")],function(){askSend(idea[1]);});
     }),ex?null:btn("paper-idea",[h("span",{class:"paper-feature-icon"},icon("photo")),h("span",null,h("b",null,"Фото блюда"),h("small",null,"Оценить калории и КБЖУ")),icon("next","i-sm")],pickPhoto)));
@@ -2086,7 +2206,7 @@ function renderAsk(root){
   root.appendChild(h("div",{class:"ask-bar"},
     askImg ? h("div",{class:"att"},
       h("img",{src:askImg.url, alt:"Выбранное фото"}),
-      btn("att-x", icon("close","i-sm"), function(){ askImg=null; render(); }, {"aria-label":"Убрать фото"})) : null,
+      btn("att-x", icon("close","i-sm"), function(){ photoGen++; askImg=null; render(); }, {"aria-label":"Убрать фото"})) : null,
     h("div",{class:"ask-row"},
       btn("icon-btn", icon("photo"), pickPhoto, {"aria-label":askImg ? "Заменить фото" : "Добавить фото"}),
       ta, send),h("p",{class:"paper-ask-privacy"},"История тренировок остаётся на устройстве.")));
@@ -2360,7 +2480,7 @@ function finishWizard(){
   if(S.program) archiveLog();
   S.profile=p; buildProgram(p); regenNutrition();
   S.week=1; S.day=0; S.focus=null; S.session=null; S.rest=null;
-  S.draft={}; S.wq=0; S.rerun=false; S.tab="train";
+  S.draft={}; S.wq=0; S.rerun=false; selectTab("train");
   S.step=p.redflags.length ? "redflag" : "app";
   save(); go(""); render();
 }
@@ -2374,7 +2494,7 @@ function applyEdit(id){
   if(PROGRAM_STEPS[id]){
     buildProgram(p);
     // With fewer days the open day may be gone or already done: take the first open one.
-    if(S.day>=S.program.days.length || doneDays(S.week)[S.day]) advance(S.week, -1);
+    if(!playableDay(S.program.days[S.day]) || doneDays(S.week)[S.day]) advance(S.week, -1);
     if(S.day>=S.program.days.length) S.day=0;
     S.focus=null;
   }

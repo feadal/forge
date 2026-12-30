@@ -482,6 +482,19 @@ function generateProgram(input){
   const live = (m)=> vol[m]>0 && pats[m]>0;
   const listed = split.days.map(d=> priority.filter(m=> d.muscles.indexOf(m)>=0 && live(m)));
 
+  // Keep the requested frequency when the selected split has an impossible day.
+  // Rotate available muscles before allocating weekly sets, never clone a workout.
+  const available=priority.filter(live);
+  const adapted=available.length>0 && listed.some(ms=>!ms.length);
+  if(adapted){
+    const groups=Math.min(available.length, Math.ceil(input.days/2));
+    split.name="По доступному инвентарю ×"+input.days;
+    split.days.forEach((day,i)=>{
+      listed[i]=available.filter((_,k)=>k%groups===i%groups);
+      day.name="Тренировка "+"АБВГДЕ"[i];
+    });
+  }
+
   // A limit can require a move twice a week (face pull for shoulders): add its muscle to more days,
   // upper-body days with the fewest muscles first.
   const must = {};
@@ -604,7 +617,7 @@ function generateProgram(input){
   const thin = maintaining?[]:MAIN.filter(m=> live(m) && vol[m] >= 9 && sets(m) < 9);
 
   return {
-    meta:{split:split.name, days:input.days, goal:input.goal, level:input.level, minutes:input.minutes, legs:input.legs},
+    meta:{split:split.name, adapted, days:input.days, goal:input.goal, level:input.level, minutes:input.minutes, legs:input.legs},
     days,
     weeklyVolume:achieved,
     target:vol,
@@ -617,7 +630,7 @@ function generateProgram(input){
       : "Добавляй по повтору в рамках диапазона. Выбил верх во всех подходах — прибавь вес: 2,5 кг на базе, 1–2 кг на изоляции.",
     skipped,
     shortfall,
-    notes: buildNotes(input, thin),
+    notes: (adapted ? ["В исходной схеме были пустые дни. Упражнения распределены по доступному инвентарю с учётом ограничений."] : []).concat(buildNotes(input, thin)),
     limitNotes: (input.limits||[]).map(k=> LIMITS[k] ? {title:LIMITS[k].ru, note:LIMITS[k].note} : null).filter(Boolean)
   };
 }

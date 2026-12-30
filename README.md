@@ -18,7 +18,13 @@ Screenshots use a fictional example profile.
 
 </div>
 
-## Latest update · v2.6.0
+## Latest update · v2.6.1
+
+- Switching tabs no longer saves the entire profile. Simultaneous edits trigger a warning when a stale write is rejected.
+- Deleting a profile clears unsent drafts and images. Ask distinguishes exercise variants and keeps adapted exercises without matching videos text-only.
+- New plans redistribute available exercises when a day would be empty. Existing plans skip empty days and keep their original history.
+
+### Exercise constructor · v2.6.0
 
 - Exercise constructor on the workout card and program view: replace an exercise for a single session or remaining eligible weeks. Alternatives account for target muscle, training goal, experience, available equipment, health restrictions and duplicates.
 - Recalculates reps, working sets and rest/warm-up type; preserves the planned target-muscle set budget (an estimate, not guaranteed physiological equivalence). Logged sets and completed days are not changed, and loads are not copied between different exercises.
@@ -84,7 +90,7 @@ On iPhone this requires a Home Screen web app on iOS 16.4 or newer; other browse
 
 ## Privacy and data
 
-No accounts are required. The profile, program, nutrition and training history are stored locally under `forge_v2` in `localStorage`; clearing site data removes them. There is no cross-device synchronization.
+No accounts are required. The profile, program, nutrition and training history are stored locally under `forge_v2` in `localStorage`; clearing site data removes them. There is no cross-device synchronization. A local IndexedDB entry stores only a revision identifier to coordinate writes across windows. The current tab is remembered in sessionStorage.
 
 Three features use the network:
 
@@ -135,7 +141,7 @@ To regenerate assets from a Blender export, run `node tools/import-guides.cjs ..
 
 ```text
 index.html                 generated, self-contained application
-sw.js                      offline cache (forge-shell:<scope>:v32) and push handling
+sw.js                      offline cache (forge-shell:<scope>:v33) and push handling
 manifest.webmanifest       PWA installation metadata
 src/
   engine.js                program generation and exercise library

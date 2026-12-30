@@ -2,6 +2,13 @@
 
 [Русский README](README.ru.md) · [English README](README.md) · [English release notes](#english)
 
+## v2.6.1 · сохранение данных, гайды и программа
+
+- Переход между разделами не перезаписывает тренировку. При одновременных правках в разных вкладках приложение отклоняет устаревшую запись и предупреждает пользователя.
+- Полное удаление данных очищает черновик и вложение, в том числе при незавершённой обработке фото.
+- Исправлен выбор видео для жима узким хватом, жима на наклонной, приседа с гирей и гакк-приседа. Для приседа на ящик сохранены название и текстовая подсказка.
+- Генератор перераспределяет доступные упражнения, если исходная схема оставляет пустые дни. Старые программы пропускают такие дни без перенумерации.
+
 ## v2.6.0 · конструктор упражнений
 
 - Персональные замены на один день или оставшиеся недели с фильтрами исходного генератора и защитой уже выполненных подходов.
@@ -79,6 +86,13 @@
 ---
 
 ## English
+
+### v2.6.1 · storage, guides and workout plans
+
+- Navigation no longer overwrites workouts. Stale cross-tab saves trigger a warning.
+- Full deletion clears unsent drafts and attachments, including pending image decodes.
+- Ask recognizes close-grip and incline presses, goblet and hack squats. Box squats retain their specific name and text cue.
+- New plans redistribute available movements when a day would be empty. Existing plans skip empty days without changing history keys.
 
 ### v2.6.0 · exercise constructor
 
